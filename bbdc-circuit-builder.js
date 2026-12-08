@@ -645,9 +645,9 @@ window.BBDC_CIRCUIT = (function () {
     addDashed(103.5, 103.4, 103.5, 139.2, 0.12, 2.0, 2.0);
     // SOLID STOP LINE WITHOUT STOP SIGN strictly between Blind Walls Stn 46 & Stn 16 (Z=139.4 — p. 128 & p. 131!)
     addStopLine(100.2, 139.4, 106.8, 139.4);
-    addArrow(105.25, 112.0, 0, 'S');   // Southbound left lane (NO left turn into WB parallel lane!)
+    addArrow(105.25, 112.0, 0, 'SL');  // Southbound left lane: straight on, or left AFTER sign 42/43/44 into a two-way parallel lane
     addArrow(101.75, 112.0, 0, 'SR');  // Southbound right lane -> Right turn BEFORE sign 45 (p. 130)!
-    addArrow(105.25, 122.0, 0, 'S');   // Southbound left lane (strictly straight past WB parallel lane!)
+    addArrow(105.25, 122.0, 0, 'SL');
     addArrow(101.75, 122.0, 0, 'SR');
     addArrow(105.25, 134.5, 0, 'L');   // Left lane MUST turn LEFT at Blind Wall stop line (p. 128, 130, 131, 208!)
     addArrow(101.75, 134.5, 0, 'SR');  // Right lane goes Straight or Right at Blind Wall stop line (p. 128, 131!)
@@ -658,7 +658,9 @@ window.BBDC_CIRCUIT = (function () {
       addDashed(50.5, cz, 67.2, cz, 0.12, 2.0, 2.0);
       addStopLine(67.4, cz - 3.3, 67.4, cz);   // EB stop line on North half
       addStopLine(50.2, cz, 50.2, cz + 3.3);   // WB stop line on South half
-      addArrow(62.0, cz - 1.75,  90, 'LR');    // Eastbound (North half)
+      // Eastbound (North half): the p.208 map paints an arrow only in the third corridor. The first two have no arrow,
+      // which is why a car leaving the lane in front of 35 may go left, right or straight across into Dir. Change 23.
+      if (cz > 140) addArrow(62.0, cz - 1.75,  90, 'LR');
       addArrow(55.5, cz + 1.75, -90, 'LR');    // Westbound (South half)
     });
 
@@ -670,10 +672,14 @@ window.BBDC_CIRCUIT = (function () {
     // Note: WB South half (Z=122.85) intentionally has NO lane arrow per Handbook p. 128 ("No lane markings or signs - give way, straight/right/left")!
 
     // Parallel Parking Access Corridors (Handbook p. 130 & p. 208):
-    // Top 3 lanes (Z=110.1, 121.1, 132.1) are ONE-WAY WESTBOUND (-90°) from East Spine (19/18/17/16) toward Southbound Corridor (41–46)!
+    // The 3 lanes (Z=110.1, 121.1, 132.1) are TWO-WAY with a dashed centre line (p.128 lower picture, p.130 lower picture, p.208 map).
+    // South half = Westbound (in from East Spine after sign 18/17/16, lot 18/17/16 on the left); North half = Eastbound
+    // (in from the southbound corridor after sign 42/43/44, or straight across from the Dir. Change 45/46 exit; lot 42/43/44 on the left).
     [[110.1, 'L'], [121.1, 'SL'], [132.1, 'SL']].forEach(([cz, arrType]) => {
-      addStopLine(107.4, cz - 3.3, 107.4, cz + 3.3); // Full-width one-way WB stop line at West exit
-      addArrow(116.0, cz, -90, arrType);
+      addDashed(107.8, cz, 124.4, cz, 0.12, 2.0, 2.0);
+      addStopLine(107.4, cz, 107.4, cz + 3.3);       // WB (South half) stop line at the West exit onto the southbound corridor
+      addStopLine(124.6, cz - 3.3, 124.6, cz);       // EB (North half) stop line at the East Spine (p.208)
+      addArrow(111.6, cz + 1.75, -90, arrType);      // WB arrows as drawn on p.130 & p.208: lane 1 left only, lanes 2 & 3 straight or left
     });
 
     // Blind Wall Major E-W Cross Corridor (Z=139.6..146.6, continuous X=82.6..124.6 — Handbook p. 128, p. 131 & p. 208!):
@@ -828,23 +834,35 @@ window.BBDC_CIRCUIT = (function () {
     bWall.addBox(107.3, 0.0, 136.7, 107.9, 2.35, 139.55);
 
     // =========================================================================
-    // I. 5.50 × 2.50 m CLEAR-INTERIOR PARALLEL PARKING LOTS (19/41, 18/42/43, 17/44, 16) — BBDC Handbook p. 152
+    // I. 5.50 × 2.50 m CLEAR-INTERIOR PARALLEL PARKING LOTS (42, 18/43, 17/44, 16) — BBDC Handbook p. 152
     // =========================================================================
     // Every bay is 5.50 m long x 2.50 m deep, the lot size drawn in the BBDC handbook (p. 152). The 5.50 m runs from the
     // front kerb face to the wheel stopper, which sits at the very rear of the lot against the rear kerb and spans its width.
     // Official BBDC Wheel Stopper (Handbook p. 152–160): PERPENDICULAR to the road at the rear end of the lot,
     // split into BLACK (inner/kerb half) and YELLOW (outer/road half). The rear overhang passes over it and the low kerb.
-    function addParallelIsland(z0, z1, openNorth, customBx0) {
+    function addParallelIsland(z0, z1, openNorth, customBx0, southWestLot) {
       const x0 = 107.0, x1 = 125.0;
       const bx0 = customBx0 != null ? customBx0 : 115.14;
       const bx1 = bx0 + 5.92; // 0.11 kerb + 5.50 m clear (front kerb face to stopper face) + 0.20 stopper + 0.11 kerb
       const depth = 2.61;     // 2.61 - 0.11 = 2.50m exact clear interior depth!
       const sx = bx1 - 0.21;  // stopper centre: its 0.20 m bar sits right against the rear kerb face
       if (openNorth) {
+        // Optional second lot on the SOUTH-WEST side (43 on the 18 island, 44 on the 17 island, p.130 & p.208): it opens south onto
+        // the next lane's Eastbound half, so an eastbound car parks on its LEFT. Wheel stopper at the WEST (rear) end.
+        const sw0 = 108.6, sw1 = sw0 + 5.92;
+        const southEdge = southWestLot
+          ? [[sw1, z1], [sw1, z1 - depth], [sw0, z1 - depth], [sw0, z1]]
+          : [];
         addGrassIsland([
           [x0, z0], [bx0, z0], [bx0, z0 + depth], [bx1, z0 + depth], [bx1, z0], [x1, z0],
-          [x1, z1], [x0, z1]
+          [x1, z1], ...southEdge, [x0, z1]
         ]);
+        if (southWestLot) {
+          bPaintW.addFlatStrip(sw0, z1, sw1, z1, 0.14, 0.020);
+          const sxw = sw0 + 0.21;
+          bKerbB.addBox( sxw - 0.10, 0.0, z1 - depth + 0.12, sxw + 0.10, 0.14, z1 - depth * 0.50);
+          bPaintY.addBox(sxw - 0.10, 0.0, z1 - depth * 0.50, sxw + 0.10, 0.14, z1 - 0.12);
+        }
         bPaintW.addFlatStrip(bx0, z0, bx1, z0, 0.14, 0.020);
         // Outer/road half (North) = YELLOW, Inner/kerb half (South) = BLACK (Handbook p. 154, 157, 160)
         bPaintY.addBox(sx - 0.10, 0.0, z0 + 0.12, sx + 0.10, 0.14, z0 + depth * 0.50);
@@ -861,8 +879,8 @@ window.BBDC_CIRCUIT = (function () {
       }
     }
     addParallelIsland(102.6, 106.6, false, 109.25); // Stn 41/42/19 (SW bay under 42 per p. 208!)
-    addParallelIsland(113.6, 117.6, true);         // Stn 43/18    (opens North onto WB lane -> left-side parallel park!)
-    addParallelIsland(124.6, 128.6, true);         // Stn 44/17    (opens North onto WB lane -> left-side parallel park!)
+    addParallelIsland(113.6, 117.6, true, null, true); // Stn 43/18: lot 18 opens North (lane 1, westbound cars); lot 43 opens South (lane 2, eastbound cars)
+    addParallelIsland(124.6, 128.6, true, null, true); // Stn 44/17: lot 17 opens North (lane 2, westbound cars); lot 44 opens South (lane 3, eastbound cars)
     addParallelIsland(135.6, 139.6, true);         // Stn 16       (opens North onto WB lane Z=133.5 -> left-side parallel park!)
 
     // =========================================================================
@@ -1273,11 +1291,9 @@ window.BBDC_CIRCUIT = (function () {
     }
     addRegSign(99.5, 103.5,  90, 'one_way');   // Faces East toward WB drivers on Z=100.85, arrow points LEFT (South down one-way! p.130)
     addRegSign(99.5, 125.0, -90, 'no_left');   // Faces West toward EB drivers exiting 24/45 (blocks wrong-way left North up 1-way corridor! p.128)
-    addRegSign(99.5, 128.8, 180, 'no_left');   // Faces North toward SB drivers at Stn 45/46 (blocks wrong-way left into WB Parallel lane! p.131)
+    addRegSign(99.5, 131.9, -90, 'no_left');   // Faces West toward drivers leaving Dir. Change 45/46: "No left turn, you may go straight or turn right" (p.128, p.131)
     addRegSign(99.5, 139.4,   0, 'no_entry');  // Faces South at Blind Wall 46 south mouth of one-way southbound corridor (p.128 & p.131!)
-    addRegSign(107.6, 114.0, -90, 'no_entry'); // On Stn 43 grass corner facing West at mouth of one-way WB Parallel lane 41/19
-    addRegSign(107.6, 125.0, -90, 'no_entry'); // On Stn 44 grass corner facing West at mouth of one-way WB Parallel lane 43/18
-    addRegSign(107.6, 136.0, -90, 'no_entry'); // On Stn 16 grass corner facing West at mouth of one-way WB Parallel lane 44/17 & 16
+    // No NO ENTRY signs at the west mouths of the parallel lanes: they are two-way (p.128 shows a car going straight in from the Dir. Change exit).
 
     // Station Number Blue Signposts (physical poles at all 49 stations!)
     SPEC.stations.forEach((st) => {

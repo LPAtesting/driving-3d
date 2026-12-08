@@ -153,7 +153,7 @@ window.STAGE3_DIAGRAMS = (function () {
       <text x="${sx(135.5)}" y="${sz(122)}">↓</text>
     </g>`;
 
-    // Clickable 12 Stage 3.1 Spot Pins!
+    // Clickable Stage 3.1 spot pins (one per entry in stage31Spots)
     spots.forEach((sp, i) => {
       const px = parseFloat(sx(sp.coord.x));
       const py = parseFloat(sz(sp.coord.z));
@@ -365,7 +365,7 @@ window.STAGE3_DIAGRAMS = (function () {
         <!-- Major E-W Cross Corridor (bottom) -->
         <rect x="20" y="140" width="600" height="92" fill="${C.asphalt}"/>
         <line x1="20" y1="186" x2="620" y2="186" stroke="#fff" stroke-dasharray="7,5" stroke-width="1.6"/>
-        <!-- 1-Way Southbound Corridor (Stn 45/46 -> Stop Line Z=139.4) -->
+        <!-- One-way southbound corridor (Stn 41/45 -> stop line Z=139.4): left lane left only, right lane straight or right -->
         <rect x="205" y="10" width="110" height="132" fill="${C.asphalt}"/>
         <line x1="260" y1="10" x2="260" y2="136" stroke="#fff" stroke-dasharray="6,5" stroke-width="1.5"/>
         <!-- Flanking Grass Islands (25/46 West, 16 East) -->
@@ -730,51 +730,135 @@ window.STAGE3_DIAGRAMS = (function () {
         <text x="382" y="210" font-size="9.2" fill="#0f766e" font-weight="700">4. Yield EB car → Turn right clean!</text>
       </svg>`
     },
-    'stn-17-right-to-46-right': {
-      caption: '<strong>Extreme Combo: Station 17 Right Turn → 44 Exit to Right Lane → Blind Wall 46 Right Turn (Handbook p. 128–131 &amp; p. 208).</strong> Hug the NORTH/RIGHT side of 17/44 so you sweep directly into Right Lane X=101.75 (left lane is LEFT-ONLY!) and straighten completely BEFORE Stop Line Z=139.4!',
-      svg: `<svg viewBox="0 0 640 250" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
-        <!-- East Spine (right) -->
-        <rect x="495" y="10" width="115" height="230" fill="${C.asphalt}"/>
-        <line x1="552" y1="10" x2="552" y2="240" stroke="#fff" stroke-width="2"/>
-        <!-- 17/44 1-Way WB lane -->
-        <rect x="245" y="74" width="250" height="58" fill="${C.asphalt}"/>
-        <!-- 1-Way SB Corridor (41/45 -> 46/16) -->
-        <rect x="170" y="10" width="90" height="175" fill="${C.asphalt}"/>
-        <line x1="215" y1="10" x2="215" y2="176" stroke="#fff" stroke-dasharray="6,5" stroke-width="1.4"/>
-        <!-- Major E-W Cross Road (bottom) -->
-        <rect x="20" y="178" width="475" height="62" fill="${C.asphalt}"/>
-        <line x1="20" y1="209" x2="495" y2="209" stroke="#fff" stroke-dasharray="6,5" stroke-width="1.4"/>
-        <!-- Grass blocks -->
-        <rect x="260" y="10" width="235" height="64" fill="${C.grass}" stroke="${C.grassBorder}"/>
-        <rect x="260" y="132" width="235" height="46" fill="${C.grass}" stroke="${C.grassBorder}"/>
-        <rect x="20" y="10" width="150" height="168" fill="${C.grass}" stroke="${C.grassBorder}"/>
-        <!-- Blind Walls 46 & 16 + Stop Line Z=139.4 -->
-        <rect x="108" y="170" width="62" height="8" fill="#dc2626"/>
-        <rect x="260" y="170" width="54" height="8" fill="#dc2626"/>
-        <line x1="170" y1="176" x2="260" y2="176" stroke="#fff" stroke-width="4.2"/>
-        ${signBadge(484, 144, '17')}
-        ${signBadge(272, 62, '44')}
-        ${signBadge(154, 162, '46')}
-        <!-- Left-only arrow trap in X=105.25 -->
-        <text x="237" y="166" text-anchor="middle" font-size="11" font-weight="800" fill="#fca5a5">↳✕</text>
-        <!-- Hero golden-green trajectory: East SB -> right BEFORE 17 hugging North side -> stop at 44 -> sweep directly into Right Lane X=101.75 -> stop Z=139.4 -> 46 right! -->
-        <path d="M 592 22 C 592 50 568 54 568 78 Q 568 92 520 92 L 245 92 Q 192 92 192 145 L 192 195 Q 192 224 145 224 L 45 224" fill="none" stroke="#10b981" stroke-width="3"/>
-        ${carSVG(568, 56, 180, '#e2e8f0', '1', 'R')}
-        ${carSVG(395, 92, -90, '#fef08a', '2')}
-        ${carSVG(192, 152, 180, '#a7f3d0', '3', 'R')}
-        ${carSVG(525, 168, 0, '#60a5fa', 'NB')}
-        ${carSVG(238, 42, 180, '#fb923c', 'SB')}
-        <rect x="28" y="18" width="134" height="132" rx="5" fill="#fff" stroke="#f7b8c0"/>
-        <text x="36" y="34" font-size="9.5" font-weight="800" fill="#c81e32">17 R → 46 R PRO TIPS</text>
-        <text x="36" y="50" font-size="8.6" fill="#181c24">1. Switch R on East SB</text>
-        <text x="36" y="62" font-size="8.6" fill="#181c24">   Yield NB → R BEFORE 17</text>
-        <text x="36" y="78" font-size="8.6" fill="#0f766e" font-weight="700">2. Hug NORTH side of 17/44</text>
-        <text x="36" y="90" font-size="8.6" fill="#525866">   (+2m runway to straighten!)</text>
-        <text x="36" y="106" font-size="8.6" fill="#181c24">3. Yield SB → sweep DIRECT</text>
-        <text x="36" y="118" font-size="8.6" fill="#181c24">   into RIGHT lane (101.75)!</text>
-        <text x="36" y="134" font-size="8.6" fill="#c81e32" font-weight="700">4. 0 km/h stop → Inch → 46 R</text>
+    'east-block-two-exits': (() => {
+      // Drawn from the circuit's own coordinates (metres): 7 px per metre, X 88..131, Z 113..150.
+      const k = 7, X = (x) => +(10 + (x - 88) * k).toFixed(1), Z = (z) => +(8 + (z - 113) * k).toFixed(1);
+      const R = (x0, z0, x1, z1, fill, extra) => `<rect x="${X(x0)}" y="${Z(z0)}" width="${((x1 - x0) * k).toFixed(1)}" height="${((z1 - z0) * k).toFixed(1)}" fill="${fill}" ${extra || ''}/>`;
+      const D = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, z) => X(+x) + ' ' + Z(+z));
+      const Ln = (x0, z0, x1, z1, extra) => `<line x1="${X(x0)}" y1="${Z(z0)}" x2="${X(x1)}" y2="${Z(z1)}" stroke="#fff" ${extra || 'stroke-width="1.3" stroke-dasharray="6,5"'}/>`;
+      const G = `stroke="${C.grassBorder}"`;
+      const items = [
+        ['#a855f7', 'Purple car (the normal way)', ['Turn LEFT into the left lane first, then a short,', 'steep lane change (up to about 45°, at a crawl).']],
+        ['#f97316', 'Orange car (special case)', ['Go out straight. When the centre dotted line meets', 'the left door handle, full lock left: 90° straight', 'into the right lane.']],
+        ['#ec4899', 'Leaving Dir. Change 45/46', ['NO LEFT TURN. Straight across to lot 44 is allowed:', 'no signal, give way to both southbound lanes.']],
+        ['#94a3b8', 'At the stop line', ['Left lane: left turn only. Right lane: straight on', 'into Crank 47, or right. Told "47 next"? Be in the', 'right lane before the line.']],
+        ['#dc2626', 'Blind walls 46 and 16', ['Stop behind the line for 2 seconds even with no', 'stop sign, then inch forward.']]
+      ];
+      let y = 30, legend = '';
+      items.forEach(([col, title, lines]) => {
+        legend += `<rect x="330" y="${y - 8}" width="14" height="5" rx="2" fill="${col}"/><text x="350" y="${y - 2}" font-size="9.6" font-weight="800" fill="#181c24">${title}</text>`;
+        lines.forEach((ln, i) => { legend += `<text x="350" y="${y + 11 + i * 11.5}" font-size="8.8" fill="#3f4654">${ln}</text>`; });
+        y += 22 + lines.length * 11.5;
+      });
+      return {
+        caption: '<strong>East block: three ways through the corridor to the Blind Wall stop line (Handbook p. 128–131 &amp; p. 208).</strong> The parallel parking lanes are two-way with a dotted centre line. Leaving one, you may turn left into the left lane and then change lanes (purple), or turn 90° directly into the right lane (orange). Leaving Dir. Change 45/46 you may go straight across to the parallel lot or turn right, never left (pink).',
+        svg: `<svg viewBox="0 0 640 275" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
+        ${R(88, 113, 131, 150, C.asphalt)}
+        <!-- Dir. Change block (west of the corridor) with the 45/46 exit lane -->
+        ${R(88, 113, 100, 132.6, C.grass, G)}${R(88, 136.2, 100, 139.6, C.grass, G)}
+        <!-- Parallel parking islands with the south-facing lots 43 and 44 -->
+        ${R(107.4, 113.6, 124.6, 117.6, C.grass, G)}${R(108.6, 114.99, 114.52, 117.6, C.asphaltDark)}
+        ${R(107.4, 124.6, 124.6, 128.6, C.grass, G)}${R(108.6, 125.99, 114.52, 128.6, C.asphaltDark)}
+        ${R(107.4, 135.6, 124.6, 139.6, C.grass, G)}
+        <!-- Crank 47 entry south of the cross road -->
+        ${R(88, 146.6, 97.5, 150, C.grass, G)}${R(101, 146.6, 125, 150, C.grass, G)}
+        <!-- Lane lines -->
+        ${Ln(103.5, 113, 103.5, 139.2)}${Ln(107.8, 121.1, 124.4, 121.1)}${Ln(107.8, 132.1, 124.4, 132.1)}${Ln(88, 143.1, 125, 143.1)}
+        ${Ln(128, 113, 128, 150, 'stroke-width="1.6"')}
+        <!-- Stop lines: corridor, lane exits (south half) and the Dir. Change exit -->
+        ${Ln(100, 139.4, 107, 139.4, 'stroke-width="4"')}
+        ${Ln(107.4, 121.1, 107.4, 124.4, 'stroke-width="3"')}${Ln(107.4, 132.1, 107.4, 135.4, 'stroke-width="3"')}${Ln(99.9, 132.7, 99.9, 136.1, 'stroke-width="3"')}
+        <!-- Blind walls 46 (west) and 16 (east) -->
+        ${R(92.5, 138.9, 99.75, 139.65, '#dc2626')}${R(99.0, 136.7, 99.75, 139.6, '#dc2626')}
+        ${R(107.3, 138.9, 113.5, 139.65, '#dc2626')}${R(107.3, 136.7, 108.05, 139.6, '#dc2626')}
+        <!-- Lane arrows at the stop line (cars face down the page) -->
+        <text x="${X(105.25)}" y="${Z(116.6)}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">↳</text>
+        <text x="${X(101.75)}" y="${Z(116.6)}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">↲↓</text>
+        ${signBadge(X(122.4), Z(126.6), '17')}${signBadge(X(122.4), Z(137.6), '16')}
+        ${signBadge(X(111.5), Z(116.3), '43')}${signBadge(X(111.5), Z(127.3), '44')}
+        ${signBadge(X(94.5), Z(137.5), '46')}${signBadge(X(99.25), Z(148.5), '47')}
+        <!-- After the stop line: right at 46, or straight into Crank 47 -->
+        <path d="${D('M 101.75 139.8 Q 101.75 145 96.5 145 L 89 145')}" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <path d="${D('M 101.75 139.8 L 99.6 146.4')}" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <!-- Wrong: left turn out of the Dir. Change exit (against the one-way corridor) -->
+        <path d="${D('M 98.6 133.6 Q 101.75 133.4 101.75 129.6')}" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+        <text x="${X(101.75)}" y="${Z(129.3)}" text-anchor="middle" font-size="14" font-weight="900" fill="#dc2626">✕</text>
+        <!-- Purple: left into the left lane, then the steep short lane change -->
+        <path d="${D('M 124.4 122.85 L 111 122.85 Q 105.25 122.85 105.25 127.6 C 105.25 132.2 101.6 131.8 101.6 136.2 L 101.6 138.4')}" fill="none" stroke="#a855f7" stroke-width="3"/>
+        <!-- Orange: straight out, 90° directly into the right lane -->
+        <path d="${D('M 124.4 133.3 L 107.6 133.3 Q 102 133.3 102 137 L 102 138.4')}" fill="none" stroke="#f97316" stroke-width="3"/>
+        <!-- Pink: straight across from the Dir. Change exit to the lane beside lot 44 -->
+        <path d="${D('M 89 134.4 L 98 134.4 C 104.5 134.4 105 130.35 111.5 130.35 L 121 130.35')}" fill="none" stroke="#ec4899" stroke-width="3"/>
+        ${carSVG(X(117.5), Z(122.85), -90, '#d8b4fe', 'P', 'L')}
+        ${carSVG(X(117.5), Z(133.75), -90, '#fdba74', 'O', 'L')}
+        ${carSVG(X(93.5), Z(134.4), 90, '#f9a8d4', 'DC')}
+        <text x="${X(128)}" y="${Z(118)}" text-anchor="middle" font-size="7.5" font-weight="700" fill="#cbd5e1" transform="rotate(90 ${X(129.6)} ${Z(118)})">EAST SPINE</text>
+        <rect x="320" y="8" width="312" height="${y - 12}" rx="6" fill="#fff" stroke="#e5d9c8"/>
+        ${legend}
       </svg>`
-    },
+      };
+    })(),
+    'straight-across-to-dc23': (() => {
+      // 8 px per metre, X 54..92, Z 97..124.
+      const k = 8, X = (x) => +(10 + (x - 54) * k).toFixed(1), Z = (z) => +(8 + (z - 97) * k).toFixed(1);
+      const R = (x0, z0, x1, z1, fill, extra) => `<rect x="${X(x0)}" y="${Z(z0)}" width="${((x1 - x0) * k).toFixed(1)}" height="${((z1 - z0) * k).toFixed(1)}" fill="${fill}" ${extra || ''}/>`;
+      const D = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, z) => X(+x) + ' ' + Z(+z));
+      const Ln = (x0, z0, x1, z1, extra) => `<line x1="${X(x0)}" y1="${Z(z0)}" x2="${X(x1)}" y2="${Z(z1)}" stroke="#fff" ${extra || 'stroke-width="1.3" stroke-dasharray="6,5"'}/>`;
+      const G = `stroke="${C.grassBorder}"`;
+      const B = (d) => `<path d="${D(d)}" fill="none" stroke="#60a5fa" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#sa23-arr)"/>`;
+      const lines = [
+        ['b', '#0f766e', 'ALLOWED: THIS LANE HAS NO ARROW'],
+        ['', '#3f4654', 'No arrow means left, right or straight. Straight'],
+        ['', '#3f4654', 'takes you into Dir. Change 23 in one move.'],
+        ['gap'],
+        ['b', '#181c24', '1. Stop behind the line. No signal.'],
+        ['', '#3f4654', 'You are not turning and not changing lane.'],
+        ['gap'],
+        ['b', '#181c24', '2. All four streams must be clear'],
+        ['', '#1d4ed8', '• northbound, from your right'],
+        ['', '#1d4ed8', '• southbound, from your left'],
+        ['', '#1d4ed8', '• cars turning left or right off the main road'],
+        ['', '#1d4ed8', '\u00a0\u00a0into the spine: they have right of way'],
+        ['gap'],
+        ['b', '#181c24', '3. Yellow box: go only when the 23 mouth is free'],
+        ['', '#3f4654', 'Cross in one move. Never stop on the spine.']
+      ];
+      let y = 26, legend = '';
+      lines.forEach(([w, col, t]) => {
+        if (w === 'gap') { y += 5; return; }
+        legend += `<text x="346" y="${y}" font-size="${w === 'b' ? 9.6 : 8.9}" font-weight="${w === 'b' ? 800 : 500}" fill="${col}">${t}</text>`;
+        y += 12.5;
+      });
+      return {
+        caption: '<strong>Straight across the central spine from the lane in front of 35 into Dir. Change 23 (Handbook p. 208; instructor-confirmed).</strong> The lane has no arrow, so straight is allowed. It is a crossing of four traffic streams with no signal of your own: wait for all of them, and for the mouth of 23 to be empty, then cross in one move.',
+        svg: `<svg viewBox="0 0 640 232" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
+        <defs><marker id="sa23-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#60a5fa"/></marker></defs>
+        ${R(54, 97, 92, 124, C.asphalt)}
+        <!-- Vertical parking block (west): island with 34/35, the corridor, island with 31 -->
+        ${R(54, 102.6, 68, 110.6, C.grass, G)}${R(54, 117.6, 68, 124, C.grass, G)}
+        <!-- Dir. Change block (east) with the mouth of 23 -->
+        ${R(82, 102.6, 92, 105.85, C.grass, G)}${R(82, 109.35, 92, 124, C.grass, G)}
+        <!-- Spine lane lines, the light's stop line, the corridor centre line and stop line -->
+        ${Ln(75, 102.6, 75, 124, 'stroke-width="1.8"')}${Ln(71.5, 104, 71.5, 124)}${Ln(78.5, 102.6, 78.5, 124)}
+        ${Ln(68, 103.4, 75, 103.4, 'stroke-width="3.5"')}
+        ${Ln(54, 114.1, 67.2, 114.1)}${Ln(67.4, 110.7, 67.4, 114.1, 'stroke-width="3.5"')}
+        ${yellowBoxSVG(X(68), Z(110.6), 3.5 * k, 7 * k, 1.6)}
+        ${signBadge(X(60), Z(108.6), '35')}${signBadge(X(60), Z(119.6), '31')}${signBadge(X(87.5), Z(104.2), '23')}
+        <!-- The four streams with priority -->
+        ${B('M 73.25 123.5 L 73.25 105')}
+        ${B('M 56 99.2 L 70 99.2 Q 76.75 99.2 76.75 104 L 76.75 122.5')}
+        ${B('M 91.5 100.3 L 86 100.3 Q 80.25 100.3 80.25 105 L 80.25 122.5')}
+        <!-- Your path -->
+        <path d="${D('M 55 112.35 L 67.9 112.35 C 74 112.35 74.5 107.6 80.5 107.6 L 90.5 107.6')}" fill="none" stroke="#10b981" stroke-width="3"/>
+        ${carSVG(X(69.75), Z(106.4), 0, '#93c5fd', 'NB')}
+        ${carSVG(X(69.75), Z(120.4), 0, '#93c5fd', 'NB')}
+        ${carSVG(X(62.5), Z(112.35), 90, '#fef08a', '1')}
+        ${carSVG(X(87.3), Z(107.6), 90, '#a7f3d0', '2')}
+        <rect x="336" y="8" width="296" height="${y - 6}" rx="6" fill="#fff" stroke="#e5d9c8"/>
+        ${legend}
+      </svg>`
+      };
+    })(),
     'turn-before-short-switch': {
       caption: '<strong>Extreme Turn Immediately Before Short Lane Switch (Handbook p. 129–130).</strong> Turn strictly into LEFT SB Lane X=80.25 FIRST (never cut across mid-turn!), straighten, let overtaking purple car clear in Right Mirror, then run full M-S-M-BS into Right Lane X=76.75 before Z=86.2!',
       svg: `<svg viewBox="0 0 640 245" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">

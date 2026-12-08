@@ -1,4 +1,4 @@
-// stage3-data.js — Comprehensive BBDC Class 3A Stage 3 Curriculum, 12 Exact Stage 3.1 Real-Circuit Spots,
+// stage3-data.js — Comprehensive BBDC Class 3A Stage 3 Curriculum, 18 Stage 3.1 Real-Circuit Spots,
 // Stage 3.02–3.10 Manoeuvre Keyframes (mapped to bbdc_circuit_real_scale.glb meters), Official TP Checklist (p.204-207),
 // Asset Generation Audit, and Stage 3 Mastery Quiz.
 //
@@ -120,7 +120,8 @@ window.BBDC_STAGE3 = (function () {
         'It arrives only ~7 m before the main traffic light stop line — your eyes lock onto the traffic light ahead and miss the yellow cross-hatch painted directly under your nose.',
         'If 1 car is already stopped behind the traffic light stop line (Z=103.4), there is NOT enough space for a second 4.0 m Honda Jazz between the stop line and the small yellow box (Z=110.6–117.6). You MUST stop BEFORE Z=117.6!',
         'When a vehicle exits Station 31/35 (blue car), it may only move into the small yellow box AFTER confirming you have stopped to give way (Handbook p. 131).',
-        'Bonus trap: If the tester immediately calls "Turn right at the traffic light" while you are queued before the small yellow box, you must execute a compressed lane change to the right lane (X=73.25) — full M-S-M-BS!'
+        'Bonus trap: If the tester immediately calls "Turn right at the traffic light" while you are queued before the small yellow box, you must execute a compressed lane change to the right lane (X=73.25) — full M-S-M-BS!',
+        'Instructor rule of thumb: "one car at a time". Only one car fits between this box and the stop line, so cross the box only after the car ahead has left that space, and stop before the box if it has not.'
       ],
       tpPenalties: [
         { item: '#44', text: 'Fail to Obey Traffic Rule (stopping inside yellow box)', pen: 'IF' },
@@ -224,7 +225,7 @@ window.BBDC_STAGE3 = (function () {
       summary: 'A classic tester stress test: you exit Station 31 or drive north in the left lane (X=69.75), and right as you pass the small yellow box the tester calls "Traffic light turn right!" You have ~12 metres to switch into the right lane (X=73.25), form up straight in the large yellow box on green, yield to oncoming traffic, and clear on amber WITHOUT remaining trapped in the junction.',
       whyHard: [
         'Compressed distance (~12 m): You CANNOT just yank the wheel right! Skipping Right Mirror + Right Blind Spot (~1s) is an Immediate Failure (#38 Change lane without due care).',
-        'Circuit green lights are short — only 2–3 cars pass before amber! Never hesitate when moving into the right-turn pocket.',
+        'Circuit greens are short. The handbook says 2–3 vehicles pass from green to amber (p. 128); instructors say plan on two. If you are third in the queue, expect to stop rather than chase the light.',
         'While waiting inside the Large Yellow Box to turn right (no green right arrow northbound!), keep your front wheels DEAD STRAIGHT so a rear shunt won’t launch you into oncoming traffic.',
         'If the light turns AMBER while you are already inside the yellow box: confirm oncoming traffic is stopping, then clear the junction promptly — staying stuck inside is IF #54 (Remain in the junction)!'
       ],
@@ -311,7 +312,8 @@ window.BBDC_STAGE3 = (function () {
       whyHard: [
         'Because circuit straights are tiny, learners try to cut across diagonally in one sweep — triggering #37 (Change lane abruptly, 4 DP) or #38 (Change lane without due care, IF!).',
         'Even at 15–20 km/h, you MUST slow down first (buys reaction distance!), execute Center Mirror → Signal Right → Right Mirror → Right Blind Spot (~1s), straighten briefly in the inner northbound lane (X=17.25), then re-check safety before turning right past the median!',
-        'Watch oncoming southbound traffic in opposite lanes (X=20.75–24.25) coming down past S-Course Station 3/2!'
+        'Watch oncoming southbound traffic in opposite lanes (X=20.75–24.25) coming down past S-Course Station 3/2!',
+        'Turning point (instructor tip): start steering right when the kerb is at the middle of your right front window. The lane you are entering is two lanes away, so this turn need not be a square 90° at full lock; a steadier, more gradual arc is accepted. It must still pass the keep-left median on the correct side and finish in your lane without cutting the corner.'
       ],
       tpPenalties: [
         { item: '#38', text: 'Change lane without due care (cutting across without checks)', pen: 'IF' },
@@ -392,7 +394,9 @@ window.BBDC_STAGE3 = (function () {
         'Double trap back-to-back: First, "Turn left AFTER number 41" (not before!). Second, immediately after completing the turn, you have a tiny stretch to change to the RIGHT lane before Station 45!',
         'Handbook p. 130 Rule #1: "Do not use the left lane to turn right" — Fail to form up correctly is an IMMEDIATE FAILURE (#53)!',
         'Handbook p. 130 Rule #2: "Right turns should be done BEFORE number sign" (turn BEFORE sign 45, not after!) and "delay right turn slightly to avoid making a sharp turn" in narrow 3.5 m lanes!',
-        'Also watch the ONE WAY blue arrow & NO LEFT TURN prohibitory signs right along this corridor!'
+        'Also watch the ONE WAY blue arrow & NO LEFT TURN prohibitory signs right along this corridor!',
+        'Instructor tip for a very short lane change: after the signal and blind-spot check, crawl and steer across at up to about 45° to the lane line, then straighten at once. Treat 45° as the limit for crawl speed only: a jerk across at speed is #37 (abrupt lane change, 4 DP).',
+        'Think one junction ahead: at the 46/16 stop line the left lane is LEFT-ONLY and the right lane is "straight or right". Crank Course 47 is straight across, so if the tester has said 47 is next you must already be in the right lane.'
       ],
       tpPenalties: [
         { item: '#53', text: 'Fail to form up correctly (turning right from left lane at 45)', pen: 'IF' },
@@ -556,10 +560,11 @@ window.BBDC_STAGE3 = (function () {
       diagram: 'blind-wall-stop-line',
       summary: 'Directly highlighted on Handbook p. 128 & p. 131! Two 2.35-metre L-shaped solid blind walls at Station 46 and Station 16 completely block your view of cross traffic as you exit the one-way southbound corridor. Worse, there is a SOLID WHITE STOP LINE painted at Z=139.4 WITH NO RED OCTAGONAL STOP SIGN — rolling past it is an Instant Failure (#52)!',
       whyHard: [
-        'Handbook p. 128: "Stop line, Stop! even if there is no stop sign." Failing to come to a COMPLETE standstill (0 km/h) behind the solid white line = IMMEDIATE FAILURE (#52)!',
+        'Handbook p. 128: "Stop line, Stop! even if there is no stop sign." Failing to come to a COMPLETE standstill (0 km/h) behind the solid white line = IMMEDIATE FAILURE (#52)! Instructor rule: hold every stop-line stop for at least 2 seconds (count "one thousand, two thousand") so the stop is unmistakable. The handbook itself only says "Stop!".',
         'Because the 2.35 m blind walls flanking Station 46 & Station 16 block your sightline FROM behind the stop line, you must do a TWO-STAGE manoeuvre: (1) Full dead stop behind the stop line (Z=139.4); (2) Release brake slightly and INCH FORWARD slowly past the wall edge while scanning left & right!',
-        'Right beside these walls sit NO ENTRY (at Stn 46 facing South) and NO LEFT TURN (along the 1-way corridor) regulatory signs — obeying them is mandatory (IF #44)!',
-        'At adjacent unmarked side roads with no lane markings/signs (p. 128 bottom), you MUST still give way to traffic on the major road!'
+        'Signs here: NO ENTRY at Stn 46 facing the cross road (the corridor is one-way southbound), and NO LEFT TURN facing cars that leave Dir. Change 45/46 (p. 128: "No left turn, you may go straight or turn right"). Obeying them is mandatory (IF #44).',
+        'At adjacent unmarked side roads with no lane markings/signs (p. 128 bottom), you MUST still give way to traffic on the major road!',
+        'Lane choice at this stop line: left lane = LEFT turn only; right lane = straight or right. Crank Course 47 is straight ahead across the cross road, so if the tester says the crank at 47 is next you must be in the right lane. Only that lane may go straight.'
       ],
       tpPenalties: [
         { item: '#52', text: 'Fail to stop at Stop-line (even without a STOP sign!)', pen: 'IF' },
@@ -572,7 +577,7 @@ window.BBDC_STAGE3 = (function () {
         start: {"x": 101.75, "z": 124.0, "yaw": 0, "gear": "D"},
         maneuvers: [
           {"op": "straight", "dist": 12.9, "v0": 4.0, "v1": 0, "brake": 1},
-          {"op": "hold", "dur": 1.8, "brake": 1},
+          {"op": "hold", "dur": 2.2, "brake": 1},
           {"op": "straight", "dist": 0.95, "v0": 0, "v1": 0, "vPeak": 0.9, "brake": 1},
           {"op": "hold", "dur": 3.4, "brake": 1},
           {"op": "straight", "dist": 2.75, "v0": 0, "v1": 2.2},
@@ -583,7 +588,7 @@ window.BBDC_STAGE3 = (function () {
       steps: [
         {"seg": 0, "frac": 0, "hb": 0, "sig": 0, "focus": "center", "title": "SOUTHBOUND ONE-WAY CORRIDOR · APPROACH BLIND WALL 46/16", "desc": "Heading south in right lane (X=101.75) toward the 2.35 m L-shaped Blind Walls at Stn 46 & Stn 16 (p.128 & p.131). Check Center Mirror & slow early!"},
         {"seg": 0, "frac": 0.55, "hb": 0, "sig": -1, "focus": "right", "title": "SPOT SOLID STOP LINE (NO STOP SIGN!) · SIGNAL R", "desc": "Signal RIGHT (↓) for E-W major cross-corridor. Spot the solid white stop line at Z=139.4 — MUST COME TO A COMPLETE STOP!"},
-        {"seg": 1, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "title": "STAGE 1: COMPLETE 0 km/h STOP BEHIND STOP LINE!", "desc": "Full stop ~0.5 m behind solid white line Z=139.4 (IF #52 if you roll!). The 2.35 m blind wall at Stn 46 hides traffic on your right!"},
+        {"seg": 1, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "title": "STAGE 1: COMPLETE 0 km/h STOP BEHIND STOP LINE!", "desc": "Full stop ~0.5 m behind solid white line Z=139.4 and hold it at least 2 seconds (IF #52 if you roll!). The 2.35 m blind wall at Stn 46 hides traffic on your right!"},
         {"seg": 2, "frac": 0.15, "hb": 0, "sig": -1, "focus": "bs_right", "title": "STAGE 2: INCH FORWARD PAST BLIND WALL TO SCAN!", "desc": "Handbook p.131: \"After stopping behind stop line, inch forward slowly to check for oncoming traffic.\" A hidden red Eastbound car comes out from behind the wall, slows and passes cautiously — give way to it!"},
         {"seg": 3, "frac": 0.15, "hb": 0, "sig": -1, "focus": "bs_left", "title": "GIVE WAY TO HIDDEN CROSS TRAFFIC", "desc": "Nose only just past the line — hold clear of the Eastbound lane (Z=141.35) until the red car passes completely, then re-scan both Left & Right!"},
         {"seg": 5, "frac": 0, "hb": 0, "sig": -1, "focus": "right", "title": "CLEAR! DELAYED RIGHT TURN INTO WESTBOUND LANE", "desc": "Cross-road clear both ways. Check Right Blind Spot & turn cleanly into the South/Westbound lane (Z=144.85)."},
@@ -718,9 +723,10 @@ window.BBDC_STAGE3 = (function () {
       diagram: 'central-junction-signals',
       summary: 'Directly shown on Handbook p. 128 top-right! Unlike the northbound side, the southbound approach has a dedicated RIGHT-TURN GREEN ARROW signal (5 s solid → 3 s blinking → amber). Treating a blinking green arrow as "hurry up!" costs 8 Demerit Points (#66), and crossing on red is Immediate Failure (#67)!',
       whyHard: [
-        'BBDC’s real 38-second traffic light cycle gives ONLY 5 seconds of solid right-turn green arrow followed by 3 seconds of flashing arrow — barely 2–3 cars!',
+        'BBDC’s real 38-second traffic light cycle gives ONLY 5 seconds of solid right-turn green arrow followed by 3 seconds of flashing arrow — barely 2–3 cars (instructors say plan on two)!',
         'Handbook p. 128: When the green right-turn arrow begins BLINKING (flashing), it means "Slow down, prepare to stop — signal about to change." Do NOT accelerate to beat it!',
-        'When the solid green right arrow IS lit, move off briskly without delaying behind the stop line (otherwise #24 Delay in moving off, 2 DP!).'
+        'When the solid green right arrow IS lit, move off briskly without delaying behind the stop line (otherwise #24 Delay in moving off, 2 DP!).',
+        'After this turn you are heading west to the West Ring T-junction, where each lane has ONE arrow: left lane (Z=100.85) is LEFT-ONLY, right lane (Z=97.35) is RIGHT-ONLY. Instructor tip: if the tester gives no instruction there, follow your lane’s arrow and signal for it. Asking "turn where?" gets no answer, because the lane has already decided.'
       ],
       tpPenalties: [
         { item: '#66', text: 'Proceed on Amber Light / Blinking Green Arrow', pen: '8 DP' },
@@ -1166,121 +1172,106 @@ window.BBDC_STAGE3 = (function () {
       code: 'S3.1-14',
       priority: true,
       badge: 'EXTREME COMBO',
-      title: 'Extreme Back-to-Back: Station 17 Right Turn → Station 46 Blind Wall Right Turn',
+      title: 'Back-to-Back: Right at 17 → Left Lane First → Steep Short Lane Change → Right at Blind Wall 46',
       shortTitle: '17 Right → 46 Right',
-      location: 'East Spine SB (X=137.25→133.75) → Right BEFORE Stn 17 (Z=130.8) → Exit 44 Directly to Right Lane (X=101.75) → Blind Wall 46 Right Turn',
-      handbookRef: 'Handbook p. 128, p. 130 (Right BEFORE Sign), p. 131 (Blind Wall) & p. 208',
-      coord: { x: 112.0, z: 132.5 },
-      camOffset: { x: 18, y: 18, z: 18 },
-      lookAt: { x: 111.0, z: 135.5 },
+      location: 'East Spine SB (X=137.25→133.75) → Right BEFORE Sign 17 into the two-way 17/43 lane (Z=122.85) → Left into the corridor’s LEFT lane (X=105.25) → short switch to X=101.75 → Blind Wall 46',
+      handbookRef: 'Handbook p. 128, p. 130 (Right BEFORE Sign, Short Lane Change), p. 131 (Blind Wall) & p. 208',
+      coord: {"x": 112.0, "z": 128.0},
+      camOffset: {"x": 16, "y": 19, "z": 20},
+      lookAt: {"x": 108, "z": 130},
       signalMode: 'auto',
-      diagram: 'stn-17-right-to-46-right',
-      summary: 'One of the toughest real BBDC test combos: "Turn RIGHT at 17, then turn RIGHT at 46!" You must switch right on East Perimeter SB, yield to oncoming NB cars, turn RIGHT BEFORE sign 17 keeping to the NORTH (right) side of the 1-way 17/44 corridor, then at 44 exit DIRECTLY into the RIGHT Southbound lane (X=101.75 — because Left lane X=105.25 is LEFT-ONLY and you only have ~7 m to Blind Wall 46 Stop Line Z=139.4!), stop 0 km/h, inch past Blind Wall 46, and turn right!',
+      diagram: 'east-block-two-exits',
+      summary: '"Turn right at 17, then right at 46." Right turns are made BEFORE the number sign, so 17 means the lane just north of sign 17 (lot 17 is in it). That lane is two-way: keep to its left half. Leaving it, turn left into the corridor’s LEFT lane as usual, then make a steep short lane change into the right lane, because the left lane is LEFT-ONLY at the Blind Wall stop line about 9 m ahead.',
       whyHard: [
-        '4 high-fail traps chained in one sequence: (1) Short switch right on East Spine; (2) Right turn BEFORE sign 17 yielding to oncoming NB traffic; (3) Exiting 44 directly into Right Lane X=101.75; (4) Full 0 km/h Blind Wall 46 stop & two-stage right turn!',
-        'PRO SECRET at Station 17/44: Keep toward the RIGHT (North, Z≈130.8) side of the 1-way Westbound lane! That buys an extra ~2 metres of runway so your car straightens completely in Right Lane X=101.75 BEFORE Stop Line Z=139.4!',
-        'Exiting 44 into Left Lane X=105.25 traps you in a LEFT-ONLY arrow — turning right from there is IF #53 (Fail to form up correctly)!',
-        'Before exiting 44 across BOTH Southbound lanes (X=105.25 & X=101.75), STOP before X=107.0 and check RIGHT carefully for cars descending from Station 41/45!'
+        "Four traps in a row: (1) short switch right on the East Spine; (2) right turn BEFORE sign 17 while giving way to oncoming northbound cars; (3) left turn into the left lane, then a lane change in about 9 m; (4) full stop and two-stage exit at Blind Wall 46.",
+        "The parallel-parking lanes are two-way with a dashed centre line (p. 128 & p. 130 pictures, p. 208 map). Westbound cars keep to the south half; the north half belongs to cars coming in from the corridor to lots 42/43/44.",
+        "From this lane you have room to do it the normal way: finish the left turn in the LEFT lane (X=105.25), straighten, signal right, mirror, blind spot, then cross. Instructor tip: for a change this short, crawl and steer across at up to about 45° to the lane line, then straighten at once.",
+        "Staying in the left lane traps you under a LEFT-ONLY arrow; turning right from it is IF #53. Spot 16 shows the one exit (the 16/44 lane) where there is no room for this and you turn directly into the right lane instead.",
       ],
       tpPenalties: [
-        { item: '#46', text: 'Fail to give way to East Spine NB traffic or 41/45 SB corridor cars', pen: 'IF' },
-        { item: '#53', text: 'Fail to form up in Right Lane X=101.75 before 46 Right Turn', pen: 'IF' },
-        { item: '#52', text: 'Fail to come to full 0 km/h stop at Blind Wall 46 Stop Line Z=139.4', pen: 'IF' },
-        { item: '#38', text: 'Skip Right Mirror / Right Blind Spot on East Spine short switch', pen: 'IF' }
+        {"item": "#46", "text": "Fail to give way to East Spine NB traffic or to southbound cars in the corridor", "pen": "IF"},
+        {"item": "#53", "text": "Fail to form up in Right Lane X=101.75 before the 46 right turn", "pen": "IF"},
+        {"item": "#38", "text": "Change lane without due care (no mirror / blind spot on the short switch)", "pen": "IF"},
+        {"item": "#52", "text": "Fail to come to a full stop at Blind Wall 46 Stop Line Z=139.4", "pen": "IF"},
       ],
-      duration: 54.29,
+      duration: 59.98,
       kinematics: {
-        start: {"x": 137.25, "z": 105.0, "yaw": 0, "gear": "D"},
+        start: {"x": 137.25, "z": 99.5, "yaw": 0, "gear": "D"},
         maneuvers: [
-          {"op": "straight", "dist": 5.0, "v0": 4.2, "v1": 3.0},
+          {"op": "straight", "dist": 4.0, "v0": 4.2, "v1": 3.0},
           {"op": "laneChange", "dist": 11.0, "lat": -3.5, "v0": 3.0, "v1": 2.2},
-          {"op": "straight", "dist": 1.5, "v0": 2.2, "v1": 0, "brake": 1},
-          {"op": "hold", "dur": 2.0, "brake": 1},
+          {"op": "straight", "dist": 2.3, "v0": 2.2, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 2.4, "brake": 1},
           {"op": "straight", "dist": 1.1, "v0": 0, "v1": 2.2},
-          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 380, "v0": 2.2, "v1": 2.8},
-          {"op": "straight", "dist": 14.5, "v0": 2.8, "v1": 0, "brake": 1},
+          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 500, "v0": 2.2, "v1": 2.8},
+          {"op": "straight", "dist": 16.2, "v0": 2.8, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 3.0, "brake": 1},
+          {"op": "straight", "dist": 2.6, "v0": 0, "v1": 1.8},
+          {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 720, "v0": 1.8, "v1": 1.8, "rampIn": 0.1, "rampOut": 0.1},
+          {"op": "straight", "dist": 0.3, "v0": 1.8, "v1": 1.6},
+          {"op": "laneChange", "dist": 8.4, "lat": -3.37, "v0": 1.6, "v1": 1.4},
+          {"op": "straight", "dist": 0.5, "v0": 1.4, "v1": 0, "brake": 1},
           {"op": "hold", "dur": 2.2, "brake": 1},
-          {"op": "straight", "dist": 4.9, "v0": 0, "v1": 1.8},
-          {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 660, "v0": 1.8, "v1": 0, "brake": 1, "rampIn": 0.08, "rampOut": 0.08},
+          {"op": "straight", "dist": 0.95, "v0": 0, "v1": 0, "vPeak": 1.0, "brake": 1},
           {"op": "hold", "dur": 1.8, "brake": 1},
-          {"op": "straight", "dist": 1.8, "v0": 0, "v1": 0, "vPeak": 1.0, "brake": 1},
-          {"op": "hold", "dur": 1.6, "brake": 1},
-          {"op": "straight", "dist": 2.9, "v0": 0, "v1": 2.4},
-          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 540, "v0": 2.4, "v1": 3.4, "rampIn": 0.12, "rampOut": 0.12},
-          {"op": "straight", "dist": 10.0, "v0": 3.4, "v1": 4.2},
+          {"op": "straight", "dist": 2.75, "v0": 0, "v1": 2.2},
+          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 540, "v0": 2.2, "v1": 3.2, "rampIn": 0.12, "rampOut": 0.12},
+          {"op": "straight", "dist": 10.0, "v0": 3.2, "v1": 4.0},
         ]
       },
       steps: [
-        {"seg": 0, "frac": 0, "hb": 0, "sig": -1, "focus": "right", "mark": "Outer East Spine SB (X=137.25) · Stn 17 ahead on right", "action": "Center Mirror → Signal RIGHT (↓) → check Right Side Mirror", "sight": {"part": "mirror_r", "target": [133.75, 114.0], "label": "R MIRROR: INNER SB LANE"}, "title": "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 17", "desc": "Instruction: \"Turn right at 17, then right at 46!\" Slow down early, signal RIGHT & check Right Mirror!"},
-        {"seg": 1, "frac": 0.1, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Right lane X=133.75 clear", "action": "Right Blind Spot (~1s) → move cleanly into inner SB lane X=133.75", "sight": {"part": "mirror_r", "target": [133.75, 121.0], "label": "R BLIND SPOT → INNER LANE"}, "title": "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "desc": "Complete full short lane change into X=133.75 BEFORE approaching Sign 17!"},
-        {"seg": 3, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Opposite NB lane X=126.75 occupied by blue car", "action": "STOP with wheels straight before Sign 17; yield until blue NB car passes", "sight": {"part": "front", "target": [126.75, 130.0], "label": "YIELD TO ONCOMING NB CAR"}, "title": "HOLD BEFORE SIGN 17 · YIELD TO ONCOMING NB TRAFFIC", "desc": "Keep wheels DEAD STRAIGHT while blue Northbound car passes on East Spine! Remember: RIGHT turns are BEFORE the number sign!"},
-        {"seg": 5, "frac": 0.15, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Oncoming clear · Aim for RIGHT (North) side of 17/44 lane", "action": "Right Blind Spot → turn RIGHT BEFORE Sign 17, hugging Z≈130.8 (North kerb side!)", "sight": {"part": "mirror_r", "target": [123.8, 128.6], "label": "HUG NORTH SIDE OF 17/44"}, "title": "TURN RIGHT BEFORE SIGN 17 → HUG NORTH (RIGHT) SIDE!", "desc": "PRO TIP: Keep closer to the right/north side (Z≈130.8) of the 1-way 17/44 lane — gives +2 m extra runway to straighten before Stop Line 46!"},
-        {"seg": 7, "frac": 0, "hb": 0, "sig": 1, "focus": "right", "mark": "Front bumper behind 44 mouth X=107.0 · Orange car descending 41/45", "action": "STOP before X=107.0! Check RIGHT (North) across BOTH SB lanes until orange car clears!", "sight": {"part": "mirror_r", "target": [105.25, 126.0], "label": "LOOK RIGHT: BOTH SB LANES"}, "title": "STOP AT 44 MOUTH · YIELD TO BOTH 41/45 SB LANES!", "desc": "Only ~7 m separate 44 from Stop Line 46! Wait behind X=107.0 while orange car clears Southbound — do NOT stick nose into corridor!"},
-        {"seg": 9, "frac": 0.1, "hb": 0, "sig": 1, "focus": "left", "mark": "Both SB lanes clear · Left lane X=105.25 is LEFT-ONLY!", "action": "Keep LEFT signal on, cross Left lane & turn firmly LEFT directly into RIGHT SB lane X=101.75; switch to RIGHT signal (↓) once straight!", "sight": {"part": "door_fl", "target": [101.75, 136.0], "label": "AIM DIRECTLY FOR RIGHT LANE"}, "title": "SWEEP DIRECTLY INTO RIGHT LANE (X=101.75) FOR 46 RIGHT!", "desc": "Left lane (X=105.25) is LEFT-ONLY! Form up straight inside Right lane (X=101.75) BEFORE reaching Stop Line Z=139.4!"},
-        {"seg": 10, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Solid Stop Line Z=139.4 between Blind Walls 46 & 16", "action": "STAGE 1: Full 0 km/h stop BEHIND Stop Line Z=139.4 (NO STOP sign — IF #52!)", "sight": {"part": "front", "target": [101.75, 139.4], "label": "STAGE 1: 0 km/h STOP LINE"}, "title": "STAGE 1: FULL 0 km/h STOP BEHIND 46 STOP LINE!", "desc": "Wheels dead straight in Right lane, full stop behind solid line Z=139.4! 2.35 m Blind Wall 46 blocks your view right."},
-        {"seg": 11, "frac": 0.45, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Nose creeping just past Blind Wall 46 edge (Z=139.55)", "action": "STAGE 2: Inch slowly forward, scan Left & Right past both Blind Walls!", "sight": {"part": "mirror_r", "target": [96.0, 141.35], "label": "SCAN PAST BLIND WALL 46"}, "title": "STAGE 2: INCH PAST BLIND WALL 46 TO SCAN CROSS ROAD", "desc": "Creep slowly past wall edge (keeping clear of Eastbound lane Z=141.35) to confirm cross-road completely clear both ways!"},
-        {"seg": 14, "frac": 0.1, "hb": 0, "sig": -1, "focus": "right", "mark": "Cross road clear both ways", "action": "Right Blind Spot → smooth delayed RIGHT turn into Westbound lane Z=144.85", "sight": {"part": "mirror_r", "target": [92.0, 144.85], "label": "TURN INTO WB LANE Z=144.85"}, "title": "46 RIGHT TURN INTO WESTBOUND LANE (Z=144.85)", "desc": "Delayed right turn cleanly into South/Westbound lane without clipping Blind Wall 46 corner or south kerb!"},
-        {"seg": 15, "frac": 0.35, "hb": 0, "sig": 0, "focus": "center", "mark": "Straightened in Z=144.85 Westbound", "action": "Cancel right signal & glance Center Mirror", "title": "STRAIGHTEN & CANCEL SIGNAL — EXTREME COMBO MASTERED!", "desc": "Textbook execution of one of BBDC's hardest back-to-back test instructions: 17 Right → 46 Right!"}
+        {"seg": 0, "frac": 0, "hb": 0, "sig": -1, "focus": "right", "mark": "Outer East Spine SB (X=137.25) · sign 17 ahead on the right", "action": "Center Mirror → Signal RIGHT (↓) → check Right Side Mirror", "sight": {"part": "mirror_r", "target": [133.75, 108.0], "label": "R MIRROR: INNER SB LANE"}, "title": "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 17", "desc": "Instruction: \"Turn right at 17, then right at 46.\" Slow down early, signal RIGHT and check the Right Mirror."},
+        {"seg": 1, "frac": 0.1, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Right lane X=133.75 clear", "action": "Right Blind Spot (~1s) → move into the inner SB lane", "sight": {"part": "mirror_r", "target": [133.75, 113.0], "label": "R BLIND SPOT → INNER LANE"}, "title": "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "desc": "Finish the lane change into X=133.75 before you reach the lane north of sign 17."},
+        {"seg": 3, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Oncoming NB lane X=126.75 occupied by blue car", "action": "STOP with wheels straight; give way until the blue car has passed", "sight": {"part": "front", "target": [126.75, 122.0], "label": "GIVE WAY TO ONCOMING NB CAR"}, "title": "HOLD BEFORE SIGN 17 · GIVE WAY TO ONCOMING NB TRAFFIC", "desc": "Wheels straight while the blue northbound car passes. Right turns are made BEFORE the number sign, so your lane is the one just before sign 17."},
+        {"seg": 5, "frac": 0.15, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Oncoming clear · two-way lane ahead", "action": "Right Blind Spot → turn right before sign 17 into the south half of the lane", "sight": {"part": "mirror_r", "target": [123.8, 122.85], "label": "LEFT HALF OF THE LANE"}, "title": "TURN RIGHT BEFORE SIGN 17 · FINISH IN THE LEFT HALF", "desc": "The lane is two-way with a dashed centre line: finish in its left (south) half, Z=122.85. Lot 17 is on your left."},
+        {"seg": 7, "frac": 0, "hb": 0, "sig": 1, "focus": "right", "mark": "Front bumper behind the exit line X=107.4 · orange car coming from the right", "action": "Signal LEFT (↑). Look right up the corridor across BOTH lanes; wait", "sight": {"part": "mirror_r", "target": [105.25, 116.0], "label": "LOOK RIGHT: BOTH SB LANES"}, "title": "STOP AT THE LANE EXIT · GIVE WAY TO BOTH SOUTHBOUND LANES", "desc": "Stop behind the line and signal LEFT. The orange car is coming down the corridor from your right: wait until it has passed."},
+        {"seg": 9, "frac": 0.1, "hb": 0, "sig": 1, "focus": "left", "mark": "Both SB lanes clear", "action": "Left Blind Spot → left turn, finishing in the left lane X=105.25", "sight": {"part": "door_fl", "target": [107.0, 124.6], "label": "KERB CORNER AT DOOR LEVER"}, "title": "TURN LEFT INTO THE LEFT LANE FIRST (THE NORMAL WAY)", "desc": "From this lane there is room, so turn into the LEFT lane (X=105.25) as usual. Do not sweep across two lanes in one go."},
+        {"seg": 10, "frac": 0, "hb": 0, "sig": -1, "focus": "right", "mark": "Straight in X=105.25 · LEFT-ONLY arrow ahead", "action": "Cancel left → Signal RIGHT (↓) → Right Side Mirror", "sight": {"part": "mirror_r", "target": [101.75, 126.0], "label": "R MIRROR: RIGHT LANE CLEAR"}, "title": "STRAIGHT → SIGNAL RIGHT AT ONCE · RIGHT MIRROR", "desc": "About 9 m to the stop line and this lane is LEFT-ONLY. Signal RIGHT the moment the wheels are straight and check the Right Mirror."},
+        {"seg": 11, "frac": 0.06, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Right lane clear · crawl speed", "action": "Right Blind Spot (~1s) → steer across steeply → straighten in X=101.75", "sight": {"part": "mirror_r", "target": [101.75, 132.0], "label": "STRAIGHTEN IN RIGHT LANE"}, "title": "RIGHT BLIND SPOT → STEEP SHORT LANE CHANGE (UP TO ~45°)", "desc": "Crawl. Steer across at up to about 45° to the lane line, then straighten at once in the right lane (X=101.75), the \"straight or right\" lane."},
+        {"seg": 13, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Solid Stop Line Z=139.4 between Blind Walls 46 & 16", "action": "Full stop behind the line; hold at least 2 seconds", "sight": {"part": "front", "target": [101.75, 139.4], "label": "STAGE 1: FULL STOP, 2 s"}, "title": "STAGE 1: FULL STOP BEHIND THE STOP LINE · HOLD 2 SECONDS", "desc": "Complete stop behind solid line Z=139.4 (no STOP sign, IF #52 if you roll). Count two seconds. Blind Wall 46 hides the cross road on your right."},
+        {"seg": 14, "frac": 0.45, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Nose just past the wall edge", "action": "Inch forward slowly; scan left and right past both Blind Walls", "sight": {"part": "mirror_r", "target": [96.0, 141.35], "label": "SCAN PAST BLIND WALL 46"}, "title": "STAGE 2: INCH PAST BLIND WALL 46 TO SEE", "desc": "Creep forward until you can see past both walls, staying clear of the eastbound lane (Z=141.35). Look left and right."},
+        {"seg": 17, "frac": 0.1, "hb": 0, "sig": -1, "focus": "right", "mark": "Cross road clear both ways", "action": "Right Blind Spot → delayed right turn into Z=144.85", "sight": {"part": "mirror_r", "target": [92.0, 144.85], "label": "TURN INTO WB LANE"}, "title": "RIGHT TURN AT 46 INTO THE WESTBOUND LANE", "desc": "Cross road clear both ways: Right Blind Spot, then a delayed right turn into the westbound lane (Z=144.85)."},
+        {"seg": 18, "frac": 0.35, "hb": 0, "sig": 0, "focus": "center", "mark": "Straight in Z=144.85 westbound", "action": "Cancel right signal & glance Center Mirror", "title": "STRAIGHTEN & CANCEL SIGNAL", "desc": "Cancel the signal and check the Center Mirror."},
       ],
       frames: [
-        [0, 137.25, 0, 105, 0, 0, 0, 0, -1, "D", 0, "right", "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 17", "Instruction: \"Turn right at 17, then right at 46!\" Slow down early, signal RIGHT & check Right Mirror!"],
-        [1.84, 137.05, 0, 111.34, -6.3, 0, 366, 0, -1, "D", 0, "bs_right", "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "Complete full short lane change into X=133.75 BEFORE approaching Sign 17!"],
-        [7.27, 133.75, 0, 122.5, 0, 0, 0, 0, -1, "D", 1, "none", "HOLD BEFORE SIGN 17 · YIELD TO ONCOMING NB TRAFFIC", "Keep wheels DEAD STRAIGHT while blue Northbound car passes on East Spine! Remember: RIGHT turns are BEFORE the number sign!"],
-        [11.11, 133.63, 0, 125.46, -3.8, 0, 246, 0, -1, "D", 0, "bs_right", "TURN RIGHT BEFORE SIGN 17 → HUG NORTH (RIGHT) SIDE!", "PRO TIP: Keep closer to the right/north side (Z≈130.8) of the 1-way 17/44 lane — gives +2 m extra runway to straighten before Stop Line 46!"],
-        [26.22, 109.38, 0, 130.8, -90, 0, 0, 0, 1, "D", 1, "right", "STOP AT 44 MOUTH · YIELD TO BOTH 41/45 SB LANES!", "Only ~7 m separate 44 from Stop Line 46! Wait behind X=107.0 while orange car clears Southbound — do NOT stick nose into corridor!"],
-        [34.54, 103.31, 0, 131.28, -74.7, 0, -660, 0, -1, "D", 1, "left", "SWEEP DIRECTLY INTO RIGHT LANE (X=101.75) FOR 46 RIGHT!", "Left lane (X=105.25) is LEFT-ONLY! Form up straight inside Right lane (X=101.75) BEFORE reaching Stop Line Z=139.4!"],
-        [40.76, 101.92, 0, 136.03, 0, 0, 0, 0, -1, "D", 1, "none", "STAGE 1: FULL 0 km/h STOP BEHIND 46 STOP LINE!", "Wheels dead straight in Right lane, full stop behind solid line Z=139.4! 2.35 m Blind Wall 46 blocks your view right."],
-        [43.67, 101.92, 0, 136.91, 0, -0.1, 0, 0, -1, "D", 1, "bs_right", "STAGE 2: INCH PAST BLIND WALL 46 TO SCAN CROSS ROAD", "Creep slowly past wall edge (keeping clear of Eastbound lane Z=141.35) to confirm cross-road completely clear both ways!"],
-        [49.07, 101.85, 0, 141.42, -2.5, -0.1, 410, 0, -1, "D", 0, "right", "46 RIGHT TURN INTO WESTBOUND LANE (Z=144.85)", "Delayed right turn cleanly into South/Westbound lane without clipping Blind Wall 46 corner or south kerb!"],
-        [52.58, 92.2, 0, 144.58, -90, -0.1, 0, 0, 0, "D", 0, "center", "STRAIGHTEN & CANCEL SIGNAL — EXTREME COMBO MASTERED!", "Textbook execution of one of BBDC's hardest back-to-back test instructions: 17 Right → 46 Right!"],
+        [0, 137.25, 0, 99.5, 0, 0, 0, 0, -1, "D", 0, "right", "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 17", "Instruction: \"Turn right at 17, then right at 46.\" Slow down early, signal RIGHT and check the Right Mirror."],
+        [1.66, 137.1, 0, 104.66, -4.91, -0.37, 213, 0, -1, "D", 0, "bs_right", "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "Finish the lane change into X=133.75 before you reach the lane north of sign 17."],
+        [7.89, 133.75, 0, 116.8, 0, 0.07, 0, 0, -1, "D", 1, "none", "HOLD BEFORE SIGN 17 · GIVE WAY TO ONCOMING NB TRAFFIC", "Wheels straight while the blue northbound car passes. Right turns are made BEFORE the number sign, so your lane is the one just before sign 17."],
+        [11.91, 133.64, 0, 119.27, -3.7, -0.03, 202, 0, -1, "D", 0, "bs_right", "TURN RIGHT BEFORE SIGN 17 · FINISH IN THE LEFT HALF", "The lane is two-way with a dashed centre line: finish in its left (south) half, Z=122.85. Lot 17 is on your left."],
+        [26.99, 109.92, 0, 122.86, -90, 0.02, 0, 0, 1, "D", 1, "right", "STOP AT THE LANE EXIT · GIVE WAY TO BOTH SOUTHBOUND LANES", "Stop behind the line and signal LEFT. The orange car is coming down the corridor from your right: wait until it has passed."],
+        [33.41, 107.02, 0, 122.88, -89.05, 0.15, -233, 0, 1, "D", 0, "left", "TURN LEFT INTO THE LEFT LANE FIRST (THE NORMAL WAY)", "From this lane there is room, so turn into the LEFT lane (X=105.25) as usual. Do not sweep across two lanes in one go."],
+        [37.48, 105.11, 0, 127.74, 0, -0.35, 0, 0, -1, "D", 0, "right", "STRAIGHT → SIGNAL RIGHT AT ONCE · RIGHT MIRROR", "About 9 m to the stop line and this lane is LEFT-ONLY. Signal RIGHT the moment the wheels are straight and check the Right Mirror."],
+        [38.14, 105.06, 0, 128.51, -1.93, -0.36, 222, 0, -1, "D", 0, "bs_right", "RIGHT BLIND SPOT → STEEP SHORT LANE CHANGE (UP TO ~45°)", "Crawl. Steer across at up to about 45° to the lane line, then straighten at once in the right lane (X=101.75), the \"straight or right\" lane."],
+        [44.82, 101.74, 0, 136.94, 0, 0.34, 0, 0, -1, "D", 1, "none", "STAGE 1: FULL STOP BEHIND THE STOP LINE · HOLD 2 SECONDS", "Complete stop behind solid line Z=139.4 (no STOP sign, IF #52 if you roll). Count two seconds. Blind Wall 46 hides the cross road on your right."],
+        [47.72, 101.74, 0, 137.34, 0, -0.24, 0, 0, -1, "D", 1, "bs_right", "STAGE 2: INCH PAST BLIND WALL 46 TO SEE", "Creep forward until you can see past both walls, staying clear of the eastbound lane (Z=141.35). Look left and right."],
+        [53.3, 101.7, 0, 141.2, -1.43, 0.23, 192, 0, -1, "D", 0, "right", "RIGHT TURN AT 46 INTO THE WESTBOUND LANE", "Cross road clear both ways: Right Blind Spot, then a delayed right turn into the westbound lane (Z=144.85)."],
+        [57.98, 92.67, 0, 144.49, -90, -0.39, 0, 0, 0, "D", 0, "center", "STRAIGHTEN & CANCEL SIGNAL", "Cancel the signal and check the Center Mirror."],
       ],
       npcs: [
         {
           id: "east_nb_car", color: 0x2563eb, label: "Oncoming East Spine NB Car",
           kinematics: {
-            start: {"x": 126.75, "z": 168.0, "yaw": 180, "gear": "D"},
+            start: {"x": 126.75, "z": 163.0, "yaw": 180, "gear": "D"},
             maneuvers: [
               {"op": "hold", "dur": 0.5, "brake": 1},
               {"op": "straight", "dist": 72.0, "v0": 4.6, "v1": 4.6},
             ]
-          },
-          frames: [
-            [0, 126.75, 0, 168, 180, 0, 0, 0],
-            [2.02, 126.75, 0, 161.01, 180, 0, 0, 0],
-            [4.04, 126.75, 0, 151.72, 180, 0, 0, 0],
-            [6.06, 126.75, 0, 142.44, 180, 0, 0, 0],
-            [8.08, 126.75, 0, 133.15, 180, 0, 0, 0],
-            [10.1, 126.75, 0, 123.86, 180, 0, 0, 0],
-            [12.12, 126.75, 0, 114.57, 180, 0, 0, 0],
-            [14.14, 126.75, 0, 105.29, 180, 0, 0, 0],
-            [16.16, 126.75, 0, 96, 180, 0, 0, 0],
-          ]
+          }
         },
         {
-          id: "corridor_sb_car", color: 0xf97316, label: "Southbound Car in 41/45 Corridor",
+          id: "corridor_sb_car", color: 0xf97316, label: "Southbound Car in the Corridor (Left Lane)",
           kinematics: {
             start: {"x": 105.25, "z": 108.0, "yaw": 0, "gear": "D"},
             maneuvers: [
-              {"op": "hold", "dur": 19.4, "brake": 1},
+              {"op": "hold", "dur": 22.0, "brake": 1},
               {"op": "straight", "dist": 28.8, "v0": 3.8, "v1": 0, "brake": 1, "sig": 1},
-              {"op": "hold", "dur": 1.2, "brake": 1, "sig": 1},
+              {"op": "hold", "dur": 2.0, "brake": 1, "sig": 1},
               {"op": "straight", "dist": 2.25, "v0": 0, "v1": 2.2, "sig": 1},
               {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 680, "v0": 2.2, "v1": 3.2, "sig": 1, "rampIn": 0.12, "rampOut": 0.12},
               {"op": "straight", "dist": 12.0, "v0": 3.2, "v1": 4.0, "sig": 0},
             ]
-          },
-          frames: [
-            [0, 105.25, 0, 108, 0, 0, 0, 0],
-            [5.4, 105.25, 0, 108, 0, 0, 0, 1],
-            [10.81, 105.25, 0, 108, 0, 0, 0, 1],
-            [16.21, 105.25, 0, 108, 0, 0, 0, 1],
-            [21.61, 105.25, 0, 116.23, 0, 0.1, 1, 1],
-            [27.01, 105.25, 0, 131.46, 0, 0.1, 1, 1],
-            [32.42, 105.25, 0, 136.63, 0, 0.1, 1, 1],
-            [37.82, 105.33, 0, 139.37, 3, -0.1, 1, 0],
-            [43.22, 122.48, 0, 141.36, 90, 0, 0, 0],
-          ]
-        }
+          }
+        },
       ]
     },
     {
@@ -1366,6 +1357,308 @@ window.BBDC_STAGE3 = (function () {
             [23.32, 76.75, 0, 144, 0, 0, 0, 0],
           ]
         }
+      ]
+    },
+    {
+      id: 'spot-16',
+      code: 'S3.1-16',
+      priority: true,
+      badge: 'SPECIAL CASE',
+      title: 'Right at 16 → Straight Out and 90° Directly into the RIGHT Lane → Right at Blind Wall 46',
+      shortTitle: '16 Right → 46 (Direct Turn)',
+      location: 'East Spine SB → Right BEFORE Sign 16 into the two-way 16/44 lane (Z≈133.2) → exit straight, full lock left into the corridor’s RIGHT lane (X=101.75) → Blind Wall 46',
+      handbookRef: 'Handbook p. 128 (lane arrows at the stop line), p. 130, p. 131 & p. 208',
+      coord: {"x": 116.0, "z": 133.6},
+      camOffset: {"x": 14, "y": 17, "z": 18},
+      lookAt: {"x": 106, "z": 135},
+      signalMode: 'auto',
+      diagram: 'east-block-two-exits',
+      summary: 'The one exit where the normal "left lane first, then change lanes" does not fit. The 16/44 lane meets the corridor only a few metres before the Blind Wall stop line, and the left lane there is LEFT-ONLY. If you need to go straight (Crank 47) or right (46), turn out directly into the RIGHT lane: drive straight out, and when the corridor’s centre dotted line reaches your left door handle, go full lock left.',
+      whyHard: [
+        "Instructor special case: from every other exit you turn left into the left lane first (Spot 14). Here the stop line is too close for a lane change, so the turn itself must finish in the right lane.",
+        "Reference point: go out straight; when the centre dotted line of the corridor meets your LEFT door handle, full lock LEFT. In this model that lands the car on the right-lane centre (X=101.75) to within a few centimetres.",
+        "You cross the left lane to do it, so give way to BOTH southbound lanes before you leave the line, and check that no car is waiting in the left lane at the stop line.",
+        "Limit of this model: starting from the proper (south) half of the lane, a full-lock turn is still about 15° short of straight when the bumper reaches the stop line. Keep to the right of your half, stop at the line as you are, hold 2 seconds, then straighten while you inch forward past the wall. The real circuit may give a little more room.",
+        "Keep the left signal on for the turn out, then signal for your next move (right for 46; none for straight into 47).",
+      ],
+      tpPenalties: [
+        {"item": "#46", "text": "Fail to give way to southbound cars in either corridor lane", "pen": "IF"},
+        {"item": "#53", "text": "Fail to form up: turning right, or going straight, from the LEFT-ONLY lane", "pen": "IF"},
+        {"item": "#52", "text": "Fail to come to a full stop at Blind Wall 46 Stop Line Z=139.4", "pen": "IF"},
+        {"item": "#51a", "text": "Wide turn: nose swings to the far kerb beside Dir. Change 46", "pen": "2 DP (1st free)"},
+      ],
+      duration: 63.44,
+      kinematics: {
+        start: {"x": 137.25, "z": 109.84, "yaw": 0, "gear": "D"},
+        maneuvers: [
+          {"op": "straight", "dist": 4.0, "v0": 4.2, "v1": 3.0},
+          {"op": "laneChange", "dist": 11.0, "lat": -3.5, "v0": 3.0, "v1": 2.2},
+          {"op": "straight", "dist": 2.3, "v0": 2.2, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 2.0, "brake": 1},
+          {"op": "straight", "dist": 1.1, "v0": 0, "v1": 2.2},
+          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 500, "v0": 2.2, "v1": 2.8},
+          {"op": "straight", "dist": 16.22, "v0": 2.8, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 6.5, "brake": 1},
+          {"op": "straight", "dist": 5.85, "v0": 0, "v1": 1.5},
+          {"op": "turn", "dir": "L", "arcDeg": 76, "steerMag": 720, "v0": 1.5, "v1": 0, "brake": 1, "rampIn": 0.07, "keepSteer": true},
+          {"op": "hold", "dur": 2.2, "brake": 1},
+          {"op": "turn", "dir": "L", "arcDeg": 14, "steerMag": 720, "v0": 0, "v1": 0, "vPeak": 0.9, "rampIn": 0, "rampOut": 0.3, "brake": 1},
+          {"op": "hold", "dur": 1.8, "brake": 1},
+          {"op": "straight", "dist": 2.75, "v0": 0, "v1": 2.2},
+          {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 540, "v0": 2.2, "v1": 3.2, "rampIn": 0.12, "rampOut": 0.12},
+          {"op": "straight", "dist": 10.0, "v0": 3.2, "v1": 4.0},
+        ]
+      },
+      steps: [
+        {"seg": 0, "frac": 0, "hb": 0, "sig": -1, "focus": "right", "mark": "Outer East Spine SB (X=137.25) · sign 16 ahead on the right", "action": "Center Mirror → Signal RIGHT (↓) → check Right Side Mirror", "sight": {"part": "mirror_r", "target": [133.75, 118.0], "label": "R MIRROR: INNER SB LANE"}, "title": "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 16", "desc": "Instruction: \"Turn right at 16, then right at 46.\" Slow down early, signal RIGHT and check the Right Mirror."},
+        {"seg": 1, "frac": 0.1, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Right lane X=133.75 clear", "action": "Right Blind Spot (~1s) → move into the inner SB lane", "sight": {"part": "mirror_r", "target": [133.75, 124.0], "label": "R BLIND SPOT → INNER LANE"}, "title": "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "desc": "Finish the lane change into X=133.75 before the lane north of sign 16."},
+        {"seg": 3, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Oncoming NB lane X=126.75 occupied by blue car", "action": "STOP with wheels straight; give way until the blue car has passed", "sight": {"part": "front", "target": [126.75, 132.0], "label": "GIVE WAY TO ONCOMING NB CAR"}, "title": "HOLD BEFORE SIGN 16 · GIVE WAY TO ONCOMING NB TRAFFIC", "desc": "Wheels straight while the blue northbound car passes. Right turns are made BEFORE the number sign."},
+        {"seg": 5, "frac": 0.15, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Oncoming clear · two-way lane ahead", "action": "Right Blind Spot → turn right before sign 16; settle just left of the centre line", "sight": {"part": "mirror_r", "target": [123.8, 133.2], "label": "LEFT HALF · NEAR CENTRE LINE"}, "title": "TURN RIGHT BEFORE SIGN 16 · LEFT HALF, NEAR THE CENTRE LINE", "desc": "Two-way lane: stay in the left (south) half, but keep to the right of it, close to the dashed centre line. That buys room for the turn out."},
+        {"seg": 7, "frac": 0, "hb": 0, "sig": 1, "focus": "right", "mark": "Front bumper behind the exit line X=107.4 · orange car coming from the right", "action": "Signal LEFT (↑). Look right up the corridor across BOTH lanes; wait", "sight": {"part": "mirror_r", "target": [105.25, 126.0], "label": "LOOK RIGHT: BOTH SB LANES"}, "title": "STOP AT THE LANE EXIT · GIVE WAY TO BOTH SOUTHBOUND LANES", "desc": "Signal LEFT. You are about to cross the left lane, so both lanes must be clear. The orange car passes and stops at the line in the left lane: wait until it has gone."},
+        {"seg": 8, "frac": 0.55, "hb": 0, "sig": 1, "focus": "left", "mark": "Both SB lanes clear · crossing the left lane", "action": "Creep straight out; no steering yet", "sight": {"part": "door_fl", "target": [103.5, 133.6], "label": "DOOR HANDLE ↔ CENTRE DOTTED LINE"}, "title": "GO OUT STRAIGHT · WATCH THE CENTRE DOTTED LINE", "desc": "Drive straight out across the left lane. Watch the corridor’s centre dotted line come toward your left door handle."},
+        {"seg": 9, "frac": 0.04, "hb": 0, "sig": 1, "focus": "left", "mark": "Centre dotted line X=103.5 level with the left door handle", "action": "FULL LOCK LEFT at crawl speed", "sight": {"part": "door_fl", "target": [103.5, 133.9], "label": "FULL LOCK LEFT NOW"}, "title": "LINE AT LEFT DOOR HANDLE → FULL LOCK LEFT", "desc": "Centre dotted line at the left door handle: full lock LEFT, hand over hand. The car turns 90° directly into the RIGHT lane (X=101.75)."},
+        {"seg": 10, "frac": 0, "hb": 0, "sig": -1, "focus": "none", "mark": "Solid Stop Line Z=139.4 · car in the right lane, a few degrees short of straight", "action": "Full stop behind the line; hold 2 seconds; signal RIGHT (↓)", "sight": {"part": "front", "target": [101.75, 139.4], "label": "STAGE 1: FULL STOP, 2 s"}, "title": "STAGE 1: STOP AT THE LINE (EVEN IF NOT QUITE STRAIGHT) · 2 SECONDS", "desc": "Bumper at the stop line before the car is fully straight: stop here anyway (IF #52 if you roll) and hold 2 seconds. Now signal RIGHT for 46."},
+        {"seg": 11, "frac": 0.3, "hb": 0, "sig": -1, "focus": "bs_right", "mark": "Nose just past the wall edge", "action": "Inch forward and straighten; scan left and right past both Blind Walls", "sight": {"part": "mirror_r", "target": [96.0, 141.35], "label": "SCAN PAST BLIND WALL 46"}, "title": "STAGE 2: STRAIGHTEN AS YOU INCH PAST BLIND WALL 46", "desc": "Creep forward, unwinding the wheel so the car is straight in the right lane, until you can see past both walls. Stay clear of the eastbound lane."},
+        {"seg": 14, "frac": 0.1, "hb": 0, "sig": -1, "focus": "right", "mark": "Cross road clear both ways", "action": "Right Blind Spot → delayed right turn into Z=144.85", "sight": {"part": "mirror_r", "target": [92.0, 144.85], "label": "TURN INTO WB LANE"}, "title": "RIGHT TURN AT 46 INTO THE WESTBOUND LANE", "desc": "Cross road clear both ways: Right Blind Spot, then a delayed right turn into Z=144.85. (For Crank 47 you would go straight across from this same lane.)"},
+        {"seg": 15, "frac": 0.35, "hb": 0, "sig": 0, "focus": "center", "mark": "Straight in Z=144.85 westbound", "action": "Cancel right signal & glance Center Mirror", "title": "STRAIGHTEN & CANCEL SIGNAL", "desc": "Cancel the signal and check the Center Mirror."},
+      ],
+      frames: [
+        [0, 137.25, 0, 109.84, 0, 0, 0, 0, -1, "D", 0, "right", "EAST SPINE SB · SHORT SWITCH RIGHT FOR STN 16", "Instruction: \"Turn right at 16, then right at 46.\" Slow down early, signal RIGHT and check the Right Mirror."],
+        [1.66, 137.1, 0, 115, -4.91, -0.37, 213, 0, -1, "D", 0, "bs_right", "RIGHT BLIND SPOT (~1s) → INNER SB LANE", "Finish the lane change into X=133.75 before the lane north of sign 16."],
+        [7.89, 133.75, 0, 127.14, 0, 0.07, 0, 0, -1, "D", 1, "none", "HOLD BEFORE SIGN 16 · GIVE WAY TO ONCOMING NB TRAFFIC", "Wheels straight while the blue northbound car passes. Right turns are made BEFORE the number sign."],
+        [11.51, 133.64, 0, 129.61, -3.7, -0.03, 202, 0, -1, "D", 0, "bs_right", "TURN RIGHT BEFORE SIGN 16 · LEFT HALF, NEAR THE CENTRE LINE", "Two-way lane: stay in the left (south) half, but keep to the right of it, close to the dashed centre line. That buys room for the turn out."],
+        [26.6, 109.9, 0, 133.2, -90, 0.02, 0, 0, 1, "D", 1, "right", "STOP AT THE LANE EXIT · GIVE WAY TO BOTH SOUTHBOUND LANES", "Signal LEFT. You are about to cross the left lane, so both lanes must be clear. The orange car passes and stops at the line in the left lane: wait until it has gone."],
+        [37.44, 108.41, 0, 133.2, -90, -0.08, 0, 0, 1, "D", 0, "left", "GO OUT STRAIGHT · WATCH THE CENTRE DOTTED LINE", "Drive straight out across the left lane. Watch the corridor’s centre dotted line come toward your left door handle."],
+        [41.26, 103.93, 0, 133.21, -89.78, 0.33, -133, 0, 1, "D", 1, "left", "LINE AT LEFT DOOR HANDLE → FULL LOCK LEFT", "Centre dotted line at the left door handle: full lock LEFT, hand over hand. The car turns 90° directly into the RIGHT lane (X=101.75)."],
+        [47.74, 101.75, 0, 136.95, -14, 0.01, -450, 0, -1, "D", 1, "none", "STAGE 1: STOP AT THE LINE (EVEN IF NOT QUITE STRAIGHT) · 2 SECONDS", "Bumper at the stop line before the car is fully straight: stop here anyway (IF #52 if you roll) and hold 2 seconds. Now signal RIGHT for 46."],
+        [50.57, 101.81, 0, 137.24, -9.21, -0.3, -450, 0, -1, "D", 1, "bs_right", "STAGE 2: STRAIGHTEN AS YOU INCH PAST BLIND WALL 46", "Creep forward, unwinding the wheel so the car is straight in the right lane, until you can see past both walls. Stay clear of the eastbound lane."],
+        [56.75, 101.94, 0, 141.23, -1.43, 0.23, 192, 0, -1, "D", 0, "right", "RIGHT TURN AT 46 INTO THE WESTBOUND LANE", "Cross road clear both ways: Right Blind Spot, then a delayed right turn into Z=144.85. (For Crank 47 you would go straight across from this same lane.)"],
+        [61.43, 92.91, 0, 144.52, -90, -0.39, 0, 0, 0, "D", 0, "center", "STRAIGHTEN & CANCEL SIGNAL", "Cancel the signal and check the Center Mirror."],
+      ],
+      npcs: [
+        {
+          id: "east_nb_car", color: 0x2563eb, label: "Oncoming East Spine NB Car",
+          kinematics: {
+            start: {"x": 126.75, "z": 168.0, "yaw": 180, "gear": "D"},
+            maneuvers: [
+              {"op": "hold", "dur": 0.5, "brake": 1},
+              {"op": "straight", "dist": 72.0, "v0": 4.6, "v1": 4.6},
+            ]
+          }
+        },
+        {
+          id: "corridor_sb_car", color: 0xf97316, label: "Southbound Car in the Corridor (Left Lane)",
+          kinematics: {
+            start: {"x": 105.25, "z": 108.0, "yaw": 0, "gear": "D"},
+            maneuvers: [
+              {"op": "hold", "dur": 17.5, "brake": 1},
+              {"op": "straight", "dist": 28.8, "v0": 3.8, "v1": 0, "brake": 1, "sig": 1},
+              {"op": "hold", "dur": 2.0, "brake": 1, "sig": 1},
+              {"op": "straight", "dist": 2.25, "v0": 0, "v1": 2.2, "sig": 1},
+              {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 680, "v0": 2.2, "v1": 3.2, "sig": 1, "rampIn": 0.12, "rampOut": 0.12},
+              {"op": "straight", "dist": 12.0, "v0": 3.2, "v1": 4.0, "sig": 0},
+            ]
+          }
+        },
+      ]
+    },
+    {
+      id: 'spot-17',
+      code: 'S3.1-17',
+      priority: false,
+      badge: 'ALLOWED · GIVE WAY',
+      title: 'Straight Across the Central Spine: Lane in Front of 35 → Dir. Change 23',
+      shortTitle: 'Straight Across to DC 23',
+      location: 'Vertical Parking lane in front of 35 (eastbound, Z=112.35) → across the small yellow box and all 4 spine lanes → Dir. Change 23/24 mouth (Z=107.6)',
+      handbookRef: 'Handbook p. 128 (top picture: yellow box at 31, Dir. Change 23/24 opposite), p. 131 (yellow box) & p. 208',
+      coord: {"x": 79.0, "z": 110.5},
+      camOffset: {"x": -4, "y": 20, "z": 20},
+      lookAt: {"x": 75, "z": 110},
+      signalMode: 'spot1_cycle',
+      signalPhases: {"greenAt": 60},
+      diagram: 'straight-across-to-dc23',
+      summary: 'From the lane in front of 35 you are allowed to go straight across the Central Spine into Dir. Change 23. The eastbound half of this lane has no arrow marking (p. 208 map), which means left, right and straight are all open. No signal and no lane change: stop at the line, make sure traffic from all four directions is clear, then cross in one move without stopping in the yellow box or in a lane.',
+      whyHard: [
+        "You cross four lanes. Give way to: northbound traffic from your RIGHT, southbound traffic from your LEFT, and cars turning off the Central E-W road into the southbound lanes (left-turners from the east arm and right-turners from the west arm). All of them have right of way over you.",
+        "The small yellow box at your exit is what makes the gap: northbound cars queuing for the light must stop BEFORE it. Cross it only when you can clear the whole spine in one go, since stopping in the box is IF #44.",
+        "Look into the Dir. Change mouth before you leave the line. If a car is still using Dir. Change 23, there is nowhere for you to go and you would be left across live lanes.",
+        "Going straight needs no signal. Signalling left or right here would tell other drivers the wrong thing.",
+        "In this model the Dir. Change mouth sits about 5 m north of the lane, so \"straight\" is a gentle drift left as you cross. On the real circuit the two are closer to opposite each other.",
+      ],
+      tpPenalties: [
+        {"item": "#46", "text": "Fail to give way to traffic with right of way (any of the four directions)", "pen": "IF"},
+        {"item": "#44", "text": "Stop inside the small yellow box", "pen": "IF"},
+        {"item": "#60b", "text": "Fail to look out for traffic at junction", "pen": "4 DP (1st free)"},
+        {"item": "#47", "text": "Cause other vehicles to slow down or take evasive action", "pen": "8 DP"},
+      ],
+      duration: 33.99,
+      kinematics: {
+        start: {"x": 56.0, "z": 112.35, "yaw": 90, "gear": "D"},
+        maneuvers: [
+          {"op": "straight", "dist": 6.0, "v0": 2.4, "v1": 1.6},
+          {"op": "straight", "dist": 2.9, "v0": 1.6, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 11.0, "brake": 1},
+          {"op": "straight", "dist": 3.0, "v0": 0, "v1": 2.0},
+          {"op": "laneChange", "dist": 12.6, "lat": 4.75, "v0": 2.0, "v1": 2.6, "offsetOnly": true},
+          {"op": "straight", "dist": 4.4, "v0": 2.6, "v1": 1.4},
+          {"op": "straight", "dist": 2.6, "v0": 1.4, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 1.5, "brake": 1},
+        ]
+      },
+      steps: [
+        {"seg": 0, "frac": 0, "hb": 0, "sig": 0, "focus": "center", "mark": "Eastbound half of the lane (Z=112.35) · no lane arrow", "action": "Center Mirror; slow down; NO signal for going straight", "title": "LANE IN FRONT OF 35 · EASTBOUND TO THE SPINE", "desc": "Instruction: \"Go straight to Directional Change 23.\" No arrow is painted in this half of the lane, so straight is allowed. No signal."},
+        {"seg": 1, "frac": 0.2, "hb": 0, "sig": 0, "focus": "none", "mark": "Stop line X=67.4 · small yellow box just beyond", "action": "Full stop; hold 2 seconds", "sight": {"part": "front", "target": [67.4, 112.35], "label": "FULL STOP, 2 s"}, "title": "STOP BEHIND THE LINE · HOLD 2 SECONDS", "desc": "Full stop behind the stop line, short of the small yellow box. Hold at least 2 seconds."},
+        {"seg": 2, "frac": 0.05, "hb": 0, "sig": 0, "focus": "right", "mark": "Northbound car slowing to stop before the yellow box", "action": "Look right down the spine: both northbound lanes", "sight": {"part": "mirror_r", "target": [69.75, 121.0], "label": "RIGHT: NORTHBOUND"}, "title": "LOOK RIGHT: NORTHBOUND TRAFFIC", "desc": "The light is red for northbound. One car waits at the stop line; the next one stops BEFORE the yellow box and leaves you the gap."},
+        {"seg": 2, "frac": 0.32, "hb": 0, "sig": 0, "focus": "left", "mark": "Blue and orange cars turning into the southbound lanes", "action": "Look left to the junction; wait for both turning cars to pass", "sight": {"part": "mirror_l", "target": [78.5, 100.0], "label": "LEFT: TURNING + SOUTHBOUND"}, "title": "LOOK LEFT: CARS TURNING IN FROM THE E-W ROAD", "desc": "E-W has green: a blue car turns right and an orange car turns left into the southbound lanes, straight across your path. They have right of way. Wait."},
+        {"seg": 2, "frac": 0.78, "hb": 0, "sig": 0, "focus": "center", "mark": "All four spine lanes clear · Dir. Change 23 empty", "action": "Final check: right, left, ahead, right", "sight": {"part": "front", "target": [82.0, 107.6], "label": "DC 23 MOUTH EMPTY"}, "title": "LOOK AHEAD: IS DIR. CHANGE 23 EMPTY?", "desc": "Both turning cars have gone south. Check the mouth of Dir. Change 23 is empty, then look right, left, right again."},
+        {"seg": 3, "frac": 0.1, "hb": 0, "sig": 0, "focus": "none", "mark": "Clear in all four directions", "action": "Cross without stopping; drift gently left toward the Dir. Change mouth", "title": "GO: STRAIGHT ACROSS IN ONE MOVE", "desc": "Move off briskly through the yellow box and across all four lanes. Do not stop in the box or in a lane."},
+        {"seg": 5, "frac": 0.1, "hb": 0, "sig": 0, "focus": "center", "mark": "Dir. Change 23 mouth X=82.0", "action": "Straighten; ease off", "title": "INTO THE MOUTH OF DIR. CHANGE 23", "desc": "Straighten in the middle of the 4 m bay and slow down."},
+        {"seg": 6, "frac": 0.6, "hb": 0, "sig": 0, "focus": "none", "mark": "Rear bumper well inside the bay", "action": "Stop; continue with Stage 3.04", "title": "CLEAR OF THE SPINE · READY FOR THE MANOEUVRE", "desc": "Whole car inside the bay, clear of the road behind. Carry on with the Directional Change (Stage 3.04)."},
+      ],
+      frames: [
+        [0, 56, 0, 112.35, 90, 0, 0, 0, 0, "D", 0, "center", "LANE IN FRONT OF 35 · EASTBOUND TO THE SPINE", "Instruction: \"Go straight to Directional Change 23.\" No arrow is painted in this half of the lane, so straight is allowed. No signal."],
+        [3.72, 63.11, 0, 112.35, 90, 0.1, 0, 0, 0, "D", 1, "none", "STOP BEHIND THE LINE · HOLD 2 SECONDS", "Full stop behind the stop line, short of the small yellow box. Hold at least 2 seconds."],
+        [7.16, 64.9, 0, 112.35, 90, 0, 0, 0, 0, "D", 1, "right", "LOOK RIGHT: NORTHBOUND TRAFFIC", "The light is red for northbound. One car waits at the stop line; the next one stops BEFORE the yellow box and leaves you the gap."],
+        [10.13, 64.9, 0, 112.35, 90, 0, 0, 0, 0, "D", 1, "left", "LOOK LEFT: CARS TURNING IN FROM THE E-W ROAD", "E-W has green: a blue car turns right and an orange car turns left into the southbound lanes, straight across your path. They have right of way. Wait."],
+        [15.19, 64.9, 0, 112.35, 90, 0, 0, 0, 0, "D", 1, "center", "LOOK AHEAD: IS DIR. CHANGE 23 EMPTY?", "Both turning cars have gone south. Check the mouth of Dir. Change 23 is empty, then look right, left, right again."],
+        [17.91, 64.91, 0, 112.35, 90, -0.04, 0, 0, 0, "D", 0, "none", "GO: STRAIGHT ACROSS IN ONE MOVE", "Move off briskly through the yellow box and across all four lanes. Do not stop in the box or in a lane."],
+        [26.81, 81.06, 0, 107.6, 90, 0.01, 0, 0, 0, "D", 0, "center", "INTO THE MOUTH OF DIR. CHANGE 23", "Straighten in the middle of the 4 m bay and slow down."],
+        [31.01, 87.22, 0, 107.6, 90, 0.16, 0, 0, 0, "D", 1, "none", "CLEAR OF THE SPINE · READY FOR THE MANOEUVRE", "Whole car inside the bay, clear of the road behind. Carry on with the Directional Change (Stage 3.04)."],
+      ],
+      npcs: [
+        {
+          id: "nb_queue_car", color: 0xf1f5f9, label: "Northbound Car Waiting at the Red Light",
+          kinematics: {
+            start: {"x": 69.75, "z": 106.4, "yaw": 180, "gear": "D", "brake": 1},
+            maneuvers: [
+              {"op": "hold", "dur": 45.0, "brake": 1},
+            ]
+          }
+        },
+        {
+          id: "nb_second_car", color: 0x94a3b8, label: "Northbound Car Stopping Before the Yellow Box",
+          kinematics: {
+            start: {"x": 69.75, "z": 142.0, "yaw": 180, "gear": "D"},
+            maneuvers: [
+              {"op": "hold", "dur": 1.0, "brake": 1},
+              {"op": "straight", "dist": 21.9, "v0": 3.6, "v1": 0, "brake": 1},
+              {"op": "hold", "dur": 40.0, "brake": 1},
+            ]
+          }
+        },
+        {
+          id: "ew_right_turner", color: 0x2563eb, label: "Car Turning Right from the West Arm",
+          kinematics: {
+            start: {"x": 50.0, "z": 92.25, "yaw": 90, "gear": "D", "sig": -1},
+            maneuvers: [
+              {"op": "hold", "dur": 3.4, "brake": 1, "sig": -1},
+              {"op": "straight", "dist": 20.43, "v0": 3.6, "v1": 2.6, "sig": -1},
+              {"op": "turn", "dir": "R", "arcDeg": 90, "steerMag": 420, "v0": 2.6, "v1": 3.0, "sig": -1},
+              {"op": "straight", "dist": 44.0, "v0": 3.0, "v1": 4.4, "sig": 0},
+            ]
+          }
+        },
+        {
+          id: "ew_left_turner", color: 0xf97316, label: "Car Turning Left from the East Arm",
+          kinematics: {
+            start: {"x": 100.0, "z": 100.3, "yaw": -90, "gear": "D", "sig": 1},
+            maneuvers: [
+              {"op": "hold", "dur": 5.6, "brake": 1, "sig": 1},
+              {"op": "straight", "dist": 17.2, "v0": 3.4, "v1": 2.2, "sig": 1},
+              {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 720, "v0": 2.2, "v1": 2.6, "sig": 1, "rampIn": 0.12, "rampOut": 0.12},
+              {"op": "straight", "dist": 44.0, "v0": 2.6, "v1": 4.4, "sig": 0},
+            ]
+          }
+        },
+      ]
+    },
+    {
+      id: 'spot-18',
+      code: 'S3.1-18',
+      priority: false,
+      badge: 'ALLOWED · NO LEFT',
+      title: 'Leaving Dir. Change 45/46: Straight Across to Parallel Lot 44 (No Left Turn)',
+      shortTitle: 'DC 46 Exit → Straight to 44',
+      location: 'Dir. Change 25/45/46 exit (eastbound, Z=134.4) → across both southbound corridor lanes → eastbound half of the 16/44 lane (Z=130.35), lot 44 on the left',
+      handbookRef: 'Handbook p. 128 (lower picture: "No left turn, you may go straight or turn right"), p. 131 & p. 208',
+      coord: {"x": 96.0, "z": 134.4},
+      camOffset: {"x": -2, "y": 18, "z": 18},
+      lookAt: {"x": 106, "z": 132},
+      signalMode: 'auto',
+      diagram: 'east-block-two-exits',
+      summary: 'Drawn on Handbook p. 128: a car leaving Dir. Change 45/46 may go STRAIGHT across the corridor into the parallel-parking lane opposite, or turn RIGHT. It may never turn left, because the corridor is one-way southbound. Going straight takes you into the eastbound half of the 16/44 lane with parallel lot 44 on your left. No signal; give way to both southbound lanes first.',
+      whyHard: [
+        "NO LEFT TURN: left is against the one-way corridor (IF #44). Your only choices are straight, or right toward the Blind Wall stop line.",
+        "Straight means no signal. Stop at the give-way line, look LEFT up the corridor (both lanes come from there) and ahead into the parallel lane, then cross in one move.",
+        "The parallel lane is two-way. Enter its LEFT (north) half; a car coming out toward you will be in the other half. Lot 44 is then on your left, just inside: drive past it and stop ahead of the lot to reverse in (Stage 3.05).",
+        "If you turn right instead: left lane = LEFT-ONLY at the stop line, right lane = straight or right. For Crank 47 (straight ahead), take the right lane. The blue car here does exactly that.",
+      ],
+      tpPenalties: [
+        {"item": "#44", "text": "Fail to obey NO LEFT TURN sign / drive against the one-way corridor", "pen": "IF"},
+        {"item": "#46", "text": "Fail to give way to southbound cars in the corridor", "pen": "IF"},
+        {"item": "#60a", "text": "Fail to look out for traffic at side road", "pen": "2 DP (2 free)"},
+        {"item": "#51c", "text": "Enter the wrong half of the two-way parallel lane", "pen": "4 DP"},
+      ],
+      duration: 32.78,
+      kinematics: {
+        start: {"x": 93.5, "z": 134.4, "yaw": 90, "gear": "D"},
+        maneuvers: [
+          {"op": "straight", "dist": 3.85, "v0": 1.6, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 12.0, "brake": 1},
+          {"op": "straight", "dist": 2.15, "v0": 0, "v1": 1.8},
+          {"op": "laneChange", "dist": 12.0, "lat": 4.05, "v0": 1.8, "v1": 2.4, "offsetOnly": true},
+          {"op": "straight", "dist": 4.4, "v0": 2.4, "v1": 1.4},
+          {"op": "straight", "dist": 2.55, "v0": 1.4, "v1": 0, "brake": 1},
+          {"op": "hold", "dur": 1.5, "brake": 1},
+        ]
+      },
+      steps: [
+        {"seg": 0, "frac": 0, "hb": 0, "sig": 0, "focus": "center", "mark": "Dir. Change bay, heading east to the give-way line", "action": "Center Mirror; slow; NO signal", "title": "LEAVING DIR. CHANGE 45/46 · \"GO STRAIGHT TO PARALLEL PARKING 44\"", "desc": "Directional Change done, heading out east. Straight is allowed here; left is not. No signal for straight."},
+        {"seg": 1, "frac": 0, "hb": 0, "sig": 0, "focus": "none", "mark": "Give-way line X=99.75 · NO LEFT TURN sign on the left corner", "action": "Stop; hold", "sight": {"part": "front", "target": [99.75, 134.4], "label": "STOP AT THE LINE"}, "title": "STOP AT THE GIVE-WAY LINE · NO LEFT TURN SIGN", "desc": "Stop at the line. The NO LEFT TURN sign on your left is for you: the corridor is one-way southbound."},
+        {"seg": 1, "frac": 0.18, "hb": 0, "sig": 0, "focus": "left", "mark": "Orange and blue cars coming down the corridor", "action": "Look left up the corridor across both lanes; wait", "sight": {"part": "mirror_l", "target": [103.5, 120.0], "label": "LEFT: BOTH SB LANES"}, "title": "LOOK LEFT: BOTH SOUTHBOUND LANES", "desc": "All corridor traffic comes from your left. The orange car (left lane) and the blue car (right lane) pass first. Give way to both."},
+        {"seg": 1, "frac": 0.72, "hb": 0, "sig": 0, "focus": "center", "mark": "Corridor clear · parallel lane clear", "action": "Check ahead, then left again", "sight": {"part": "front", "target": [108.0, 131.0], "label": "AHEAD: 16/44 LANE"}, "title": "LOOK AHEAD: THE PARALLEL LANE", "desc": "Both cars are past. Check nobody is coming out of the parallel lane toward you, then look left once more."},
+        {"seg": 2, "frac": 0.1, "hb": 0, "sig": 0, "focus": "none", "mark": "Clear both ways", "action": "Cross without stopping; aim for the left half of the lane (Z=130.35)", "title": "GO STRAIGHT ACROSS · INTO THE LEFT HALF", "desc": "Cross both lanes in one move and enter the LEFT (north) half of the two-way lane. No signal."},
+        {"seg": 4, "frac": 0.0, "hb": 0, "sig": 0, "focus": "left", "mark": "Lot 44 alongside on the left", "action": "Left Mirror: about 1 m from the kerb; drive past the lot", "sight": {"part": "mirror_l", "target": [111.5, 128.6], "label": "LOT 44 ON THE LEFT"}, "title": "LOT 44 ON YOUR LEFT · DRIVE PAST IT", "desc": "Parallel lot 44 is the bay on your left. Keep about 1 m from the kerb and drive past the lot."},
+        {"seg": 5, "frac": 0.6, "hb": 0, "sig": 0, "focus": "none", "mark": "Rear of the car ahead of the lot", "action": "Stop; continue with Stage 3.05", "title": "STOP AHEAD OF THE LOT · READY TO REVERSE IN", "desc": "Stop parallel to the kerb, ahead of the lot. Continue with Parallel Parking (Stage 3.05)."},
+      ],
+      frames: [
+        [0, 93.5, 0, 134.4, 90, 0, 0, 0, 0, "D", 0, "center", "LEAVING DIR. CHANGE 45/46 · \"GO STRAIGHT TO PARALLEL PARKING 44\"", "Directional Change done, heading out east. Straight is allowed here; left is not. No signal for straight."],
+        [4.8, 97.35, 0, 134.4, 90, 0, 0, 0, 0, "D", 1, "none", "STOP AT THE GIVE-WAY LINE · NO LEFT TURN SIGN", "Stop at the line. The NO LEFT TURN sign on your left is for you: the corridor is one-way southbound."],
+        [6.96, 97.35, 0, 134.4, 90, 0, 0, 0, 0, "D", 1, "left", "LOOK LEFT: BOTH SOUTHBOUND LANES", "All corridor traffic comes from your left. The orange car (left lane) and the blue car (right lane) pass first. Give way to both."],
+        [13.44, 97.35, 0, 134.4, 90, 0, 0, 0, 0, "D", 1, "center", "LOOK AHEAD: THE PARALLEL LANE", "Both cars are past. Check nobody is coming out of the parallel lane toward you, then look left once more."],
+        [17.04, 97.36, 0, 134.4, 90, -0.03, 0, 0, 0, "D", 0, "none", "GO STRAIGHT ACROSS · INTO THE LEFT HALF", "Cross both lanes in one move and enter the LEFT (north) half of the two-way lane. No signal."],
+        [25.33, 111.5, 0, 130.35, 90, 0, 0, 0, 0, "D", 0, "left", "LOT 44 ON YOUR LEFT · DRIVE PAST IT", "Parallel lot 44 is the bay on your left. Keep about 1 m from the kerb and drive past the lot."],
+        [29.83, 118.18, 0, 130.35, 90, 0.16, 0, 0, 0, "D", 1, "none", "STOP AHEAD OF THE LOT · READY TO REVERSE IN", "Stop parallel to the kerb, ahead of the lot. Continue with Parallel Parking (Stage 3.05)."],
+      ],
+      npcs: [
+        {
+          id: "sb_left_car", color: 0xf97316, label: "Southbound Car, Left Lane (Turns Left at the Stop Line)",
+          kinematics: {
+            start: {"x": 105.25, "z": 124.0, "yaw": 0, "gear": "D", "sig": 1},
+            maneuvers: [
+              {"op": "straight", "dist": 12.9, "v0": 3.4, "v1": 0, "brake": 1, "sig": 1},
+              {"op": "hold", "dur": 2.0, "brake": 1, "sig": 1},
+              {"op": "straight", "dist": 2.25, "v0": 0, "v1": 2.2, "sig": 1},
+              {"op": "turn", "dir": "L", "arcDeg": 90, "steerMag": 680, "v0": 2.2, "v1": 3.2, "sig": 1, "rampIn": 0.12, "rampOut": 0.12},
+              {"op": "straight", "dist": 12.0, "v0": 3.2, "v1": 4.0, "sig": 0},
+            ]
+          }
+        },
+        {
+          id: "sb_right_car", color: 0x2563eb, label: "Southbound Car, Right Lane (Straight On into Crank 47)",
+          kinematics: {
+            start: {"x": 101.75, "z": 122.0, "yaw": 0, "gear": "D"},
+            maneuvers: [
+              {"op": "straight", "dist": 14.9, "v0": 3.4, "v1": 0, "brake": 1},
+              {"op": "hold", "dur": 2.0, "brake": 1},
+              {"op": "straight", "dist": 0.95, "v0": 0, "v1": 0, "vPeak": 1.0, "brake": 1},
+              {"op": "hold", "dur": 1.4, "brake": 1},
+              {"op": "straight", "dist": 1.5, "v0": 0, "v1": 1.6},
+              {"op": "laneChange", "dist": 7.0, "lat": -2.5, "v0": 1.6, "v1": 2.0, "offsetOnly": true},
+              {"op": "straight", "dist": 6.0, "v0": 2.0, "v1": 1.2},
+            ]
+          }
+        },
       ]
     }
   ];
@@ -1460,7 +1753,8 @@ window.BBDC_STAGE3 = (function () {
         'Entry & Every 90° Turn Sighting (p.137–139): Keep ~1 m from the kerb you are turning toward; when that kerb meets the FRONT DOOR LEVER (front wheel in line with kerb) → FULL LOCK (≈1¼ turns) hand-over-hand!',
         'After completing each 90° bend, unwind steering QUICKLY to straighten and position ~1 m from the NEXT inner kerb.',
         'Do NOT stare rigidly at sighting points (p.139 note): scan around to sense course width & vehicle size.',
-        'CRITICAL SCORING SECRET (p.204): Your 1st reverse correction in Crank Course carries 0 DEMERIT POINTS (free diagonal box!), whereas striking the kerb = 10 DP and mounting = IMMEDIATE FAILURE!'
+        'CRITICAL SCORING SECRET (p.204): Your 1st reverse correction in Crank Course carries 0 DEMERIT POINTS (free diagonal box!), whereas striking the kerb = 10 DP and mounting = IMMEDIATE FAILURE!',
+        'Leaving the crank at 15 with a right turn (instructor tip): stop at the give-way line, then drive straight out; when your door handle passes the centre dotted line of the cross road, go full lock right. That gives a clean 90° turn into the far (eastbound) lane without swinging wide.'
       ],
       sightings: [
         { tag: 'ENTRY', title: '1st Turn (Left into Crank, p.137)', desc: 'Position ~1 m from left kerb. When left kerb meets the front-left DOOR LEVER → FULL LOCK LEFT (≈1¼ turns).' },
@@ -1533,7 +1827,8 @@ window.BBDC_STAGE3 = (function () {
         'Golden rule: Hug the OUTER kerb in each arc (keep closer to right kerb during left curve; closer to left kerb during right curve) so the cutting rear wheel clears the inner kerb!',
         'Keep ultra-slow creep speed — Handbook p. 141 lists "Fail to maintain low speed (turning too wide)" as Common Mistake #1!',
         'Use the EXACT Honda Jazz dashboard markers across Sections A–F (p. 143–144): Centre of dash over right kerb → Right-end tip meets right kerb (straighten!) → Move dash over left kerb → ¼ dash from right in-line with left kerb!',
-        'Just like Crank Course, your 1st reverse correction is 0 DP (free warning) — ALWAYS stop before touching the kerb!'
+        'Just like Crank Course, your 1st reverse correction is 0 DP (free warning) — ALWAYS stop before touching the kerb!',
+        'Entering S-Course 4/5 from the West Ring northbound is a right turn across both southbound lanes and through the small yellow box. Instructor turning point: begin steering when the kerb is at the middle of your right window / door. Go only when you can clear the box without stopping in it.'
       ],
       sightings: [
         { tag: 'ENTRY', title: 'Entry Turn (p.142)', desc: 'Keep ~1 m from left kerb, signal left, Left Blind Spot. When left kerb meets front-left DOOR LEVER → FULL LOCK LEFT.' },
@@ -1609,7 +1904,8 @@ window.BBDC_STAGE3 = (function () {
         'Signal RIGHT (↓), engage R, check ALL-ROUND SAFETY (left blind spot, right blind spot, and rear windscreen!).',
         'Turning Point (p.147 Step 8): Reverse slowly until the horizontal kerb meets the CENTRE OF THE REAR-RIGHT DOOR WINDOW → check LEFT side (nose swings left!) → FULL LOCK RIGHT (≈1¼ turns)!',
         'When almost straight inside the recess, straighten wheels, look through rear windscreen, and stop when the front bumper is fully inside the recess (kerb covered by side mirror, p.148).',
-        'Exit (p.148 Step 14–16): Select D, look out for vehicles turning in from main road, signal LEFT (↑), check right & left blind spots; creep out until DOOR LEVER aligns with horizontal kerb → FULL LOCK LEFT out!'
+        'Exit (p.148 Step 14–16): Select D, look out for vehicles turning in from main road, signal LEFT (↑), check right & left blind spots; creep out until DOOR LEVER aligns with horizontal kerb → FULL LOCK LEFT out!',
+        'Capacity (instructor note for Dir. Change 9–12): at most two cars in a bay at any time, one manoeuvring and one waiting. Once the car ahead has reversed into the lot, the waiting car moves forward. A third car waits outside on the road, clear of the mouth.'
       ],
       sightings: [
         { tag: 'STOP 1', title: 'Front Kerb Under Right Mirror (p.147)', desc: 'Stop before front kerb when it appears directly underneath your Right Side Mirror.' },
@@ -1670,7 +1966,7 @@ window.BBDC_STAGE3 = (function () {
       title: 'Parallel Parking (In & Out ≤ 5 Min)',
       subtitle: 'All 3 official turning points, wheel-stopper sighting, Early/Late 2nd-turn compensation & 4-step exit.',
       handbookRef: 'Handbook p. 152–160',
-      stationLabel: 'Parallel Parking Stations 16, 17, 18, 19, 41, 44 (East Block)',
+      stationLabel: 'Parallel Parking Stations 16–19 & 41–44 (East Block)',
       timeLimit: '5 MINUTES MAX (In + Out) — Exceeding 5 min = IMMEDIATE FAILURE (#9)!',
       coord: { x: 118.0, z: 135.6 },
       camOffset: { x: -9, y: 11, z: -11 },
@@ -1847,7 +2143,8 @@ window.BBDC_STAGE3 = (function () {
         'Position on the RIGHT side of the lane (~half a car length past the lot). Signal LEFT (↑), check mirrors & Right Blind Spot, engage R (mirrors may be adjusted slightly down BEFORE starting!).',
         'Honda Jazz Exact Sighting Point (p.164): Reverse slowly (~2.5 m from kerb edge) until the kerb on the RIGHT of the parking lot meets HALF OF THE VERTICAL BAR ON THE REAR-LEFT DOOR → check Right Blind Spot (stop if any car passes!) → FULL LOCK LEFT (≈1¼ turns)!',
         'Monitor BOTH side mirrors as the car swings in. Straighten wheels when almost parallel using the kerbs ahead as guides; stop when SIDE MIRROR COVERS THE KERB LINE, apply Handbrake + P (doors must be able to open wide on both sides!).',
-        'Moving Out — Delayed Turn (p.165): Signal LEFT, shift to D, check left & right traffic; creep straight forward until the horizontal kerb on your left passes APPROX. ¾ OF THE FRONT-LEFT DOOR → FULL LOCK LEFT out (guards rear-left wheel, watch wide nose swing!).'
+        'Moving Out — Delayed Turn (p.165): Signal LEFT, shift to D, check left & right traffic; creep straight forward until the horizontal kerb on your left passes APPROX. ¾ OF THE FRONT-LEFT DOOR → FULL LOCK LEFT out (guards rear-left wheel, watch wide nose swing!).',
+        'Queueing (instructor note): on the lane beside 5/52 leading to lot 37 there is room for only two waiting cars. If you are first in the queue, move forward a little so a second car can wait behind you without its tail blocking the West Ring road.'
       ],
       sightings: [
         { tag: 'REV TURN', title: 'Honda Jazz Rear-Left Door Vertical Bar (p.164)', desc: 'Right kerb of the vertical lot aligns with HALF of the vertical window bar on the rear-left passenger door (~2.5 m) → check Right Blind Spot → FULL LOCK LEFT!' },
