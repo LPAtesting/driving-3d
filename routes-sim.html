@@ -7,7 +7,7 @@
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/GLTFLoader.js"></script>
   <script src="./bbdc-circuit-builder.js"></script>
-  <script src="./bbdc-road-ground-truth.js"></script>
+  <script src="./bbdc-road-ground-truth.js?v=2"></script>
   <script src="./honda-cockpit-rig.js?v=5"></script>
   <style>
     * { box-sizing: border-box; }
@@ -1057,87 +1057,159 @@
 
       const RAW_NODES = {
         // BBDC Complex & Immediate Neighbours
-        // Road point on Ave 5 in front of BBDC. It used to sit on the BBDC building, 27 m off the road line, which put a false 49° turn into Ave 5.
-        BBDC:            { lat: 1.3670043, lng: 103.7502941, label: 'Bukit Batok West Ave 5 (BBDC frontage)', kind: 'landmark' },
-        GATE_50:         { lat: 1.3674909, lng: 103.7496966, label: 'BBDC Gate 50 Stop Line (Perpendicular Exit)', kind: 'landmark', stopSign: true, stopSignFrom: ['BBDC_GATE_EXIT'] },
+        // Gate 50 and the main entrance sit where OSM and the LTA kerb lines put them: the circuit exit road meets Ave 5
+        // beside Zu-Lin Temple, 155 m from Bukit Batok Rd; the main entrance is 53 m further south-east.
+        BBDC:            { lat: 1.3678446, lng: 103.7499497, label: 'Bukit Batok West Ave 5 (BBDC Main Entrance)', kind: 'landmark' },
+        GATE_50:         { lat: 1.3681608, lng: 103.7495892, label: 'BBDC Circuit Exit Road · Gate 50 (Beside Zu-Lin Temple)', kind: 'landmark', stopSign: true, stopSignFrom: ['BBDC_GATE_EXIT'] },
         ZULIN_TEMPLE:    { lat: 1.3678097, lng: 103.7495459, label: 'Zu-Lin Temple (817 Ave 5)', kind: 'temple' },
-        ESSO_AVE5:       { lat: 1.3666651, lng: 103.7507078, label: 'Esso (813 Ave 5)' },
+        ESSO_AVE5:       { lat: 1.3667599, lng: 103.7508709, label: 'Esso (813 Ave 5)' },
         HOMETEAM_NS:     { lat: 1.3658117, lng: 103.7502174, label: 'HomeTeamNS Bukit Batok' },
         BLK_395A:        { lat: 1.3638968, lng: 103.7518910, label: 'HDB Blk 395A' },
 
         // Major Road Junctions & U-Turns (Audited Across ALL 3 Checks: LTA GIS Nov 2026 + OSM Dec 2026 + Street View Jul 2024!)
-        J_BB_AVE5:       { lat: 1.3690996, lng: 103.7486465, label: 'Bukit Batok Rd / Ave 5', signal: true },
-        J_BB_CCKWAY:     { lat: 1.3762172, lng: 103.7537184, label: 'Bukit Batok Rd / CCK Way', signal: true },
-        J_CCK_TWLN:      { lat: 1.3768625, lng: 103.7547667, label: 'CCK Rd / Teck Whye Ln (STOP · Left Turn Only)', stopSign: true, stopSignFrom: ['TWLN_FORK'] },
+        J_BB_AVE5:       { lat: 1.3690812, lng: 103.7485446, label: 'Bukit Batok Rd / Ave 5', signal: true },
+        J_BB_CCKWAY:     { lat: 1.3762259, lng: 103.7538005, label: 'Bukit Batok Rd / CCK Way', signal: true },
+        J_CCK_TWLN:      { lat: 1.3768651, lng: 103.7547853, label: 'CCK Rd / Teck Whye Ln (STOP · Left Turn Only)', stopSign: true, stopSignFrom: ['TWLN_FORK'] },
         // Teck Whye Lane is a ring road with a stem to CCK Rd, an arm to CCK Ave 1 and a link to Teck Whye Ave.
         // Node positions and STOP approaches are taken from the LTA road centre-lines (TEL13D) and LTA traffic signs.
         // `bend: true` = the road itself bends here (no junction): follow the road, no signal, no "turn" step.
-        TWLN_FORK:       { lat: 1.3781700, lng: 103.7546500, label: 'Teck Whye Ln (Stem / Ring · STOP)', stopSign: true, stopSignFrom: ['J_CCK_TWLN'] },
-        TWLN_SW:         { lat: 1.3781200, lng: 103.7539000, label: 'Teck Whye Ln (Bend)', bend: true },
-        TWLN_W1:         { lat: 1.3785470, lng: 103.7533050, label: 'Teck Whye Ln (Blk 108 Bend)', bend: true },
-        TWLN_W2:         { lat: 1.3785300, lng: 103.7528130, label: 'Teck Whye Ln (Bend)', bend: true },
-        M_TWLN_MID:      { lat: 1.3786730, lng: 103.7526160, label: 'Teck Whye Ln (Silver Zone 40)', kind: 'silver', bend: true },
-        TWLN_NW:         { lat: 1.3796960, lng: 103.7525080, label: 'Teck Whye Ln (North-West Corner · STOP)', stopSign: true, stopSignFrom: ['M_TWLN_MID'] },
-        TWLN_N2:         { lat: 1.3796540, lng: 103.7517550, label: 'Teck Whye Ln (Bend)', bend: true },
-        TWLN_NE:         { lat: 1.3800490, lng: 103.7535470, label: 'Teck Whye Ln (North-East Corner · STOP from East Side)', stopSign: true, stopSignFrom: ['TWLN_E3'] },
-        TWLN_E3:         { lat: 1.3795100, lng: 103.7550810, label: 'Teck Whye Ln (Bend)', bend: true },
-        TWLN_E2:         { lat: 1.3792770, lng: 103.7552960, label: 'Teck Whye Ln (Bend)', bend: true },
-        TWLN_E1:         { lat: 1.3786270, lng: 103.7553520, label: 'Teck Whye Ln (Bend)', bend: true },
-        TWLN_SE:         { lat: 1.3782220, lng: 103.7550510, label: 'Teck Whye Ln (Blk 25 Bend)', bend: true },
-        J_TWLN_CCKA1:    { lat: 1.3806509, lng: 103.7494502, label: 'Teck Whye Ln / CCK Ave 1 (STOP)', stopSign: true, stopSignFrom: ['TWLN_N2'] },
-        J_CCKA1_TWAVE:   { lat: 1.3820908, lng: 103.7502161, label: 'CCK Ave 1 / Teck Whye Ave', signal: true },
+        TWLN_FORK:       { lat: 1.3781233, lng: 103.7546359, label: 'Teck Whye Ln (Stem / Ring · STOP)', stopSign: true, stopSignFrom: ['J_CCK_TWLN'] },
+        TWLN_SW:         { lat: 1.3780836, lng: 103.7538939, label: 'Teck Whye Ln (Bend)', bend: true },
+        TWLN_W1:         { lat: 1.3785200, lng: 103.7532937, label: 'Teck Whye Ln (Blk 108 Bend)', bend: true },
+        TWLN_W2:         { lat: 1.3785078, lng: 103.7528156, label: 'Teck Whye Ln (Bend)', bend: true },
+        M_TWLN_MID:      { lat: 1.3786690, lng: 103.7526036, label: 'Teck Whye Ln (Silver Zone 40)', kind: 'silver', bend: true },
+        TWLN_NW:         { lat: 1.3796745, lng: 103.7524972, label: 'Teck Whye Ln (North-West Corner · STOP)', stopSign: true, stopSignFrom: ['M_TWLN_MID'] },
+        TWLN_N2:         { lat: 1.3796320, lng: 103.7517472, label: 'Teck Whye Ln (Bend)', bend: true },
+        TWLN_NE:         { lat: 1.3800252, lng: 103.7534944, label: 'Teck Whye Ln (North-East Corner · STOP from East Side)', stopSign: true, stopSignFrom: ['TWLN_E3'] },
+        TWLN_E3:         { lat: 1.3794805, lng: 103.7550697, label: 'Teck Whye Ln (Bend)', bend: true },
+        TWLN_E2:         { lat: 1.3792679, lng: 103.7552734, label: 'Teck Whye Ln (Bend)', bend: true },
+        TWLN_E1:         { lat: 1.3786301, lng: 103.7553393, label: 'Teck Whye Ln (Bend)', bend: true },
+        TWLN_SE:         { lat: 1.3782153, lng: 103.7550594, label: 'Teck Whye Ln (Blk 25 Bend)', bend: true },
+        J_TWLN_CCKA1:    { lat: 1.3806500, lng: 103.7495049, label: 'Teck Whye Ln / CCK Ave 1 (STOP)', stopSign: true, stopSignFrom: ['TWLN_N2'] },
+        J_CCKA1_TWAVE:   { lat: 1.3821069, lng: 103.7502147, label: 'CCK Ave 1 / Teck Whye Ave', signal: true },
         // LTA has no traffic lights here. This is the unsignalised T-junction where the Teck Whye Lane link meets Teck Whye Ave (STOP for the lane).
-        M_TWAVE_MID:     { lat: 1.3812378, lng: 103.7539061, label: 'Teck Whye Ave / Teck Whye Ln (STOP from the Lane)', stopSign: true, stopSignFrom: ['TWLN_NE'] },
-        J_TWAVE_CRES:    { lat: 1.3810850, lng: 103.7546250, label: 'Teck Whye Ave / Teck Whye Cres (Signal)', signal: true, pedSignal: true },
-        TWAVE_B1:        { lat: 1.3806570, lng: 103.7555140, label: 'Teck Whye Ave (Bend)', bend: true },
-        TWAVE_B2:        { lat: 1.3799680, lng: 103.7560120, label: 'Teck Whye Ave (Bend)', bend: true },
-        TWAVE_PED:       { lat: 1.3788500, lng: 103.7562200, label: 'Teck Whye Ave (Signalised Crossing · Blks 13/14)', signal: true, pedSignal: true },
-        J_CCK_TWAVE:     { lat: 1.3774237, lng: 103.7562835, label: 'CCK Rd / Teck Whye Ave', signal: true },
-        U_PHOENIX:       { lat: 1.3786664, lng: 103.7580276, label: 'U-Turn · Phoenix LRT (Unsignalised)', kind: 'uturn' },
-        U_PHOENIX_EXT:   { lat: 1.3794200, lng: 103.7591200, label: 'Choa Chu Kang Rd (NE)' },
-        J_CCKWAY_CCKA1:  { lat: 1.3785721, lng: 103.7486439, label: 'CCK Way / CCK Ave 1 · Keat Hong LRT', signal: true },
-        J_CCKWAY_GROVE:  { lat: 1.3771363, lng: 103.7518028, label: 'CCK Way / CCK Grove', signal: true },
+        M_TWAVE_MID:     { lat: 1.3812390, lng: 103.7539400, label: 'Teck Whye Ave / Teck Whye Ln (STOP from the Lane)', stopSign: true, stopSignFrom: ['TWLN_NE'] },
+        J_TWAVE_CRES:    { lat: 1.3810117, lng: 103.7545947, label: 'Teck Whye Ave / Teck Whye Cres (Signal)', signal: true, pedSignal: true },
+        TWAVE_PED:       { lat: 1.3788122, lng: 103.7562337, label: 'Teck Whye Ave (Signalised Crossing · Blks 13/14)', signal: true, pedSignal: true },
+        J_CCK_TWAVE:     { lat: 1.3773863, lng: 103.7562638, label: 'CCK Rd / Teck Whye Ave', signal: true },
+        U_PHOENIX:       { lat: 1.3782340, lng: 103.7578421, label: 'U-Turn · Phoenix LRT (Unsignalised Median Opening)', kind: 'uturn' },
+        U_PHOENIX_EXT:   { lat: 1.3787575, lng: 103.7591290, label: 'Choa Chu Kang Rd (NE)' },
+        J_CCKWAY_CCKA1:  { lat: 1.3786113, lng: 103.7486045, label: 'CCK Way / CCK Ave 1 · Keat Hong LRT', signal: true },
+        J_CCKWAY_GROVE:  { lat: 1.3771834, lng: 103.7517806, label: 'CCK Way / CCK Grove', signal: true },
         M_ITE:           { lat: 1.3754113, lng: 103.7521285, label: 'ITE College West', kind: 'landmark' },
         LRT_TECKWHYE:    { lat: 1.3766960, lng: 103.7536750, label: 'Teck Whye LRT (BP4)' },
         LRT_KEATHONG:    { lat: 1.3786322, lng: 103.7489965, label: 'Keat Hong LRT (BP3)' },
         TW_SHOPPING:     { lat: 1.3811374, lng: 103.7523181, label: 'Teck Whye Shopping Ctr' },
-        J_BRICK_GROVE:   { lat: 1.3710539, lng: 103.7463972, label: 'Brickland Rd / CCK Grove', signal: true },
-        J_GROVE_AVE7:    { lat: 1.3730200, lng: 103.7481200, label: 'CCK Grove / CCK Ave 7', signal: true },
-        J_CCKA1_AVE7:    { lat: 1.3768162, lng: 103.7461210, label: 'CCK Ave 1 / CCK Ave 7 (Yellow Box)', signal: true },
-        M_CCKAVE7_U:     { lat: 1.3749472, lng: 103.7466605, label: 'U-Turn · CCK Ave 7 / Keat Hong Link (Signalised)', kind: 'uturn', signal: true },
-        J_CCKA1_AVE6:    { lat: 1.3761341, lng: 103.7423176, label: 'CCK Ave 1 / CCK Ave 6', signal: true },
-        J_BRICK_AVE6:    { lat: 1.3727667, lng: 103.7412992, label: 'Brickland Rd / CCK Ave 6 (Red Light Cam)', signal: true },
-        J_BB_AVE2:       { lat: 1.3626558, lng: 103.7421910, label: 'Bukit Batok Rd / W Ave 2 (Speed & Red Light Cam)', signal: true },
-        U_BBRD_S:        { lat: 1.3602320, lng: 103.7402300, label: 'U-Turn · Bukit Batok Rd (Signalised)', kind: 'uturn', signal: true },
-        U_BBRD_S_EXT:    { lat: 1.3594000, lng: 103.7393800, label: 'Bukit Batok Rd (SW)' },
-        J_AVE2_AVE4:     { lat: 1.3608576, lng: 103.7454901, label: 'Bukit Batok W Ave 2 / Ave 4 (STOP)', stopSign: true, stopSignFrom: ['M_AVE4'] },
-        M_AVE4:          { lat: 1.3620140, lng: 103.7465880, label: 'Bukit Batok W Ave 4 / St 33 (STOP)', stopSign: true, stopSignFrom: ['M_ST33'] },
-        PED_AVE4:        { lat: 1.3634360, lng: 103.7471930, label: 'Bukit Batok W Ave 4 (Signalised Crossing)', signal: true, pedSignal: true },
-        J_AVE7_AVE4:     { lat: 1.3651730, lng: 103.7470490, label: 'Bukit Batok W Ave 7 / Ave 4', signal: true },
-        M_ST33:          { lat: 1.3619270, lng: 103.7483150, label: 'St 33 / St 32 (STOP · 40 Friendly St)', kind: 'friendly', stopSign: true, stopSignFrom: ['M_AVE4'] },
-        J_ST31_ST32:     { lat: 1.3596170, lng: 103.7491970, label: 'St 31 / St 32 · Hong Kah N CC (STOP · 40)', kind: 'friendly', stopSign: true, stopSignFrom: ['M_ST33'] },
-        J_ST34_ST32:     { lat: 1.3637500, lng: 103.7489200, label: "St 32 / St 34 · St. Anthony's (40)", kind: 'friendly', stopSign: true, stopSignFrom: ['PED_ST34_STANTHONY'] },
-        PED_ST34_STANTHONY: { lat: 1.3637700, lng: 103.7498500, label: "St 34 · St. Anthony's Pri Crossing (40)", kind: 'friendly', signal: true, pedSignal: true },
-        J_AVE5_AVE7:     { lat: 1.3654440, lng: 103.7513160, label: 'Bukit Batok W Ave 5 / Ave 7', signal: true },
-        J_AVE5_ST34:     { lat: 1.3637970, lng: 103.7514060, label: 'Bukit Batok W Ave 5 / St 34 (Blk 395A)', signal: true },
-        J_AVE2_AVE5:     { lat: 1.3565068, lng: 103.7472761, label: 'Bukit Batok W Ave 2 / Ave 5', signal: true },
-        M_GOMBAK:        { lat: 1.3595000, lng: 103.7516000, label: 'Bukit Gombak MRT (NS3) · Ave 5 / St 31', kind: 'landmark', signal: true },
-        // Real line of Ave 5 south of the MRT (LTA centre-line BUA12U). As one straight edge it ran up to 114 m off the road
-        // and made the turn from St 31 look like a 143° hairpin; it is a normal right turn followed by a long right-hand curve.
-        AVE5_S1:         { lat: 1.3581080, lng: 103.7514530, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
-        AVE5_S2:         { lat: 1.3567990, lng: 103.7502150, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
-        AVE5_S3:         { lat: 1.3565510, lng: 103.7496200, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        J_BRICK_GROVE:   { lat: 1.3710183, lng: 103.7463155, label: 'Brickland Rd / CCK Grove', signal: true },
+        J_GROVE_AVE7:    { lat: 1.3730201, lng: 103.7480866, label: 'CCK Grove / CCK Ave 7', signal: true },
+        J_CCKA1_AVE7:    { lat: 1.3768054, lng: 103.7460776, label: 'CCK Ave 1 / CCK Ave 7 (Yellow Box)', signal: true },
+        M_CCKAVE7_U:     { lat: 1.3751621, lng: 103.7465556, label: 'U-Turn · CCK Ave 7 / Keat Hong Link (Signalised)', kind: 'uturn', signal: true },
+        J_CCKA1_AVE6:    { lat: 1.3761806, lng: 103.7423773, label: 'CCK Ave 1 / CCK Ave 6', signal: true },
+        J_BRICK_AVE6:    { lat: 1.3726971, lng: 103.7413193, label: 'Brickland Rd / CCK Ave 6 (Red Light Cam)', signal: true },
+        J_BB_AVE2:       { lat: 1.3627487, lng: 103.7421753, label: 'Bukit Batok Rd / W Ave 2 (Speed & Red Light Cam)', signal: true },
+        U_BBRD_S:        { lat: 1.3602796, lng: 103.7401747, label: 'U-Turn · Bukit Batok Rd (Signalised)', kind: 'uturn', signal: true },
+        U_BBRD_S_EXT:    { lat: 1.3594861, lng: 103.7395016, label: 'Bukit Batok Rd (SW)' },
+        J_AVE2_AVE4:     { lat: 1.3608070, lng: 103.7454638, label: 'Bukit Batok W Ave 2 / Ave 4 (STOP)', stopSign: true, stopSignFrom: ['B_AVE4_1'] },
+        M_AVE4:          { lat: 1.3620178, lng: 103.7466134, label: 'Bukit Batok W Ave 4 / St 33 (STOP)', stopSign: true, stopSignFrom: ['B_ST33_1'] },
+        PED_AVE4:        { lat: 1.3634239, lng: 103.7471328, label: 'Bukit Batok W Ave 4 (Signalised Crossing)', signal: true, pedSignal: true },
+        J_AVE7_AVE4:     { lat: 1.3651604, lng: 103.7470668, label: 'Bukit Batok W Ave 7 / Ave 4', signal: true },
+        M_ST33:          { lat: 1.3619099, lng: 103.7484008, label: 'St 33 / St 32 (STOP · 40 Friendly St)', kind: 'friendly', stopSign: true, stopSignFrom: ['B_ST33_1'] },
+        J_ST31_ST32:     { lat: 1.3594692, lng: 103.7493244, label: 'St 31 / St 32 · Hong Kah N CC (STOP · 40)', kind: 'friendly', stopSign: true, stopSignFrom: ['B_ST32_3'] },
+        J_ST34_ST32:     { lat: 1.3636918, lng: 103.7488329, label: "St 32 / St 34 · St. Anthony's (40)", kind: 'friendly', stopSign: true, stopSignFrom: ['PED_ST34_STANTHONY'] },
+        PED_ST34_STANTHONY: { lat: 1.3637180, lng: 103.7497222, label: "St 34 · St. Anthony's Pri Crossing (40)", kind: 'friendly', signal: true, pedSignal: true },
+        J_AVE5_AVE7:     { lat: 1.3654441, lng: 103.7513164, label: 'Bukit Batok W Ave 5 / Ave 7', signal: true },
+        J_AVE5_ST34:     { lat: 1.3637974, lng: 103.7514059, label: 'Bukit Batok W Ave 5 / St 34 (Blk 395A)', signal: true },
+        J_AVE2_AVE5:     { lat: 1.3564428, lng: 103.7473085, label: 'Bukit Batok W Ave 2 / Ave 5', signal: true },
+        M_GOMBAK:        { lat: 1.3598239, lng: 103.7515638, label: 'Bukit Batok W Ave 5 / St 31 (Signal · Bukit Gombak)', kind: 'landmark', signal: true },
         GOMBAK_STADIUM:  { lat: 1.3584904, lng: 103.7528245, label: 'Bukit Gombak Stadium' },
-        J_AVE7_ST32:     { lat: 1.3652120, lng: 103.7487660, label: 'Bukit Batok W Ave 7 / St 32 (STOP · 40)', stopSign: true, stopSignFrom: ['J_ST34_ST32'] },
-        J_BB_AVE7:       { lat: 1.3663250, lng: 103.7454820, label: 'Bukit Batok Rd / W Ave 7 (Red Light Cam)', signal: true },
-        AVE5_CURVE:      { lat: 1.3618080, lng: 103.7514010, label: 'Bukit Batok W Ave 5 (Friendly St Crossing)', kind: 'friendly', signal: true, pedSignal: true },
-        SCH_STANTHONY:   { lat: 1.3641835, lng: 103.7489471, label: "School Zone 40 · St. Anthony's Pri", kind: 'school' },
-        SCH_DAZHONG:     { lat: 1.3592200, lng: 103.7479191, label: 'School Zone 40 · Dazhong Pri', kind: 'school' },
+        J_AVE7_ST32:     { lat: 1.3652120, lng: 103.7487658, label: 'Bukit Batok W Ave 7 / St 32 (STOP from St 32)', stopSign: true, stopSignFrom: ['PED_ST32_STANTHONY'] },
+        J_BB_AVE7:       { lat: 1.3663762, lng: 103.7454381, label: 'Bukit Batok Rd / W Ave 7 (Red Light Cam)', signal: true },
+        AVE5_CURVE:      { lat: 1.3618035, lng: 103.7514823, label: 'Bukit Batok W Ave 5 (Signalised Crossing · Blk 395)', signal: true, pedSignal: true },
+        SCH_STANTHONY:   { lat: 1.3641835, lng: 103.7489471, label: "St. Anthony's Pri · School Zone (40 When Lights Flash)", kind: 'school' },
+        SCH_DAZHONG:     { lat: 1.3592200, lng: 103.7479191, label: 'Dazhong Pri', kind: 'school' },
         SCH_SWISSCOT:    { lat: 1.3646741, lng: 103.7506408, label: 'Swiss Cottage Sec', kind: 'school' },
-        SCH_DUNEARN:     { lat: 1.3618900, lng: 103.7434580, label: 'School Zone 40 · Hong Kah Pri / Dunearn Sec', kind: 'school' },
-        SCH_TECKWHYE:    { lat: 1.3837636, lng: 103.7537174, label: 'School Zone 40 · Teck Whye Pri', kind: 'school' },
-        SCH_SOUTHVIEW:   { lat: 1.3813240, lng: 103.7471451, label: 'School Zone 40 · South View Pri', kind: 'school' },
-        SCH_CCKSEC:      { lat: 1.3832504, lng: 103.7551628, label: 'Chua Chu Kang Sec', kind: 'school' }
+        SCH_DUNEARN:     { lat: 1.3618900, lng: 103.7434580, label: 'Hong Kah Pri / Dunearn Sec · School Zone', kind: 'school' },
+        SCH_TECKWHYE:    { lat: 1.3837636, lng: 103.7537174, label: 'Teck Whye Pri', kind: 'school' },
+        SCH_SOUTHVIEW:   { lat: 1.3813240, lng: 103.7471451, label: 'South View Pri', kind: 'school' },
+        SCH_CCKSEC:      { lat: 1.3832504, lng: 103.7551628, label: 'Chua Chu Kang Sec', kind: 'school' },
+
+        // Traffic lights that stand on the test routes but were missing from the model (3-check rebuild, 8 Dec 2026).
+        // Positions are the centre of the LTA TrafficLight cluster. `sideJunction` = signalised junction whose side road is not
+        // part of the test routes (only the main road is drawn); `alwaysGreen` = fire-station signal that only turns red for a turnout.
+        J_BB_PAVILION:   { lat: 1.3712246, lng: 103.7507397, label: 'Bukit Batok Rd / Pavilion Circle (Signal)', signal: true, sideJunction: true },
+        SIG_BB_FIRE:     { lat: 1.3733040, lng: 103.7522499, label: 'Bukit Batok Rd (Fire Station Signal · Normally Green)', signal: true, pedSignal: true, alwaysGreen: true },
+        J_AVE5_ST51:     { lat: 1.3565128, lng: 103.7491349, label: 'Bukit Batok W Ave 5 / St 31 · St 51 (Signal)', signal: true, sideJunction: true },
+        J_AVE5_EAVE5:    { lat: 1.3581113, lng: 103.7514326, label: 'Bukit Batok W Ave 5 / E Ave 5 · Bukit Gombak MRT (Signal)', signal: true, sideJunction: true },
+        PED_AVE5_MRT:    { lat: 1.3590371, lng: 103.7515886, label: 'Bukit Batok W Ave 5 (Signalised Crossing · Bukit Gombak)', signal: true, pedSignal: true },
+        PED_AVE5_S:      { lat: 1.3573219, lng: 103.7507529, label: 'Bukit Batok W Ave 5 (Signalised Crossing · Blk 374)', signal: true, pedSignal: true },
+        PED_ST31_CC:     { lat: 1.3596275, lng: 103.7494971, label: 'St 31 · Hong Kah North CC (Signalised Crossing)', signal: true, pedSignal: true },
+        PED_AVE2_W:      { lat: 1.3597707, lng: 103.7464177, label: 'Bukit Batok W Ave 2 (Signalised Crossing)', signal: true, pedSignal: true },
+        PED_AVE2_E:      { lat: 1.3578170, lng: 103.7472649, label: 'Bukit Batok W Ave 2 (Signalised Crossing · Blk 3xx)', signal: true, pedSignal: true },
+        J_CCKA1_CENTRAL: { lat: 1.3799611, lng: 103.7491965, label: 'CCK Ave 1 / CCK Central (Signal)', signal: true, sideJunction: true },
+        PED_TWAVE_W:     { lat: 1.3816895, lng: 103.7526230, label: 'Teck Whye Ave (Signalised Crossing · Teck Whye Pri)', signal: true, pedSignal: true },
+        PED_CCKWAY:      { lat: 1.3780169, lng: 103.7499211, label: 'CCK Way (Signalised Crossing)', signal: true, pedSignal: true },
+        J_GROVE_KHLINK:  { lat: 1.3754007, lng: 103.7510020, label: 'CCK Grove / Keat Hong Link (Signal)', signal: true, sideJunction: true },
+        PED_GROVE:       { lat: 1.3739572, lng: 103.7490516, label: 'CCK Grove (Signalised Crossing)', signal: true, pedSignal: true },
+        J_AVE6_AVE5:     { lat: 1.3746783, lng: 103.7419228, label: 'CCK Ave 6 / CCK Ave 5 (Signal)', signal: true, sideJunction: true },
+        PED_ST32_STANTHONY: { lat: 1.3643984, lng: 103.7487911, label: 'St 32 · St. Anthony\'s Pri (Signalised Crossing)', signal: true, pedSignal: true },
+
+        // Bends: points on the real centre line of each road (OSM geometry, both carriageways averaged, cross-checked against
+        // LTA kerb lines) so that no road runs more than about 6 m from where it really is. No junction, no turn step.
+        B_AVE5_1:        { lat: 1.3673784, lng: 103.7504239, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_AVE5_2:        { lat: 1.3661847, lng: 103.7511258, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_BBRD_1:        { lat: 1.3684657, lng: 103.7478874, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_BBRD_2:        { lat: 1.3720665, lng: 103.7515584, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_BBRD_3:        { lat: 1.3727933, lng: 103.7520395, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_BBRD_4:        { lat: 1.3747140, lng: 103.7527366, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_BBRD_5:        { lat: 1.3751851, lng: 103.7530100, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_AVE5_3:        { lat: 1.3586495, lng: 103.7515881, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_AVE5_4:        { lat: 1.3568826, lng: 103.7503406, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_AVE5_5:        { lat: 1.3566611, lng: 103.7500313, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_AVE5_6:        { lat: 1.3565506, lng: 103.7496681, label: 'Bukit Batok W Ave 5 (Bend)', bend: true },
+        B_AVE2_1:        { lat: 1.3585195, lng: 103.7472311, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE2_2:        { lat: 1.3589403, lng: 103.7471178, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE2_3:        { lat: 1.3592899, lng: 103.7469070, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE2_4:        { lat: 1.3603313, lng: 103.7458296, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_BBRD_6:        { lat: 1.3652702, lng: 103.7442305, label: 'Bukit Batok Road (Bend)', bend: true },
+        B_AVE2_5:        { lat: 1.3622938, lng: 103.7426447, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE2_6:        { lat: 1.3619555, lng: 103.7430717, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE2_7:        { lat: 1.3610994, lng: 103.7450738, label: 'Bukit Batok W Ave 2 (Bend)', bend: true },
+        B_AVE7_1:        { lat: 1.3653321, lng: 103.7463373, label: 'Bukit Batok W Ave 7 (Bend)', bend: true },
+        B_AVE7_2:        { lat: 1.3651775, lng: 103.7466565, label: 'Bukit Batok W Ave 7 (Bend)', bend: true },
+        B_CCKRD_1:       { lat: 1.3765082, lng: 103.7541069, label: 'CCK Road (Bend)', bend: true },
+        B_CCKRD_2:       { lat: 1.3766750, lng: 103.7543951, label: 'CCK Road (Bend)', bend: true },
+        B_CCKWAY_1:      { lat: 1.3764708, lng: 103.7533770, label: 'CCK Way (Bend)', bend: true },
+        B_CCKRD_3:       { lat: 1.3770418, lng: 103.7556369, label: 'CCK Road (Bend)', bend: true },
+        B_TWAVE_1:       { lat: 1.3779345, lng: 103.7561182, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_2:       { lat: 1.3793172, lng: 103.7562063, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_3:       { lat: 1.3796905, lng: 103.7561229, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_4:       { lat: 1.3801386, lng: 103.7559214, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_5:       { lat: 1.3804355, lng: 103.7557278, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_6:       { lat: 1.3807290, lng: 103.7553739, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWLN_1:        { lat: 1.3797658, lng: 103.7532524, label: 'Teck Whye Lane (Bend)', bend: true },
+        B_TWAVE_7:       { lat: 1.3816066, lng: 103.7517304, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_TWAVE_8:       { lat: 1.3817912, lng: 103.7509416, label: 'Teck Whye Ave (Bend)', bend: true },
+        B_GROVE_1:       { lat: 1.3748964, lng: 103.7507587, label: 'CCK Grove (Bend)', bend: true },
+        B_GROVE_2:       { lat: 1.3746475, lng: 103.7505519, label: 'CCK Grove (Bend)', bend: true },
+        B_GROVE_3:       { lat: 1.3745004, lng: 103.7502931, label: 'CCK Grove (Bend)', bend: true },
+        B_GROVE_4:       { lat: 1.3742094, lng: 103.7494206, label: 'CCK Grove (Bend)', bend: true },
+        B_CCKA1_1:       { lat: 1.3776902, lng: 103.7481760, label: 'CCK Ave 1 (Bend)', bend: true },
+        B_CCKA1_2:       { lat: 1.3774106, lng: 103.7479182, label: 'CCK Ave 1 (Bend)', bend: true },
+        B_CCKA1_3:       { lat: 1.3772605, lng: 103.7475674, label: 'CCK Ave 1 (Bend)', bend: true },
+        B_CCKA1_4:       { lat: 1.3764183, lng: 103.7446556, label: 'CCK Ave 1 (Bend)', bend: true },
+        B_CCKA7_1:       { lat: 1.3746008, lng: 103.7467041, label: 'CCK Ave 7 (Bend)', bend: true },
+        B_CCKA7_2:       { lat: 1.3741389, lng: 103.7469375, label: 'CCK Ave 7 (Bend)', bend: true },
+        B_BRICK_1:       { lat: 1.3716266, lng: 103.7456202, label: 'Brickland Road (Bend)', bend: true },
+        B_BRICK_2:       { lat: 1.3718209, lng: 103.7452336, label: 'Brickland Road (Bend)', bend: true },
+        B_AVE4_1:        { lat: 1.3612990, lng: 103.7460575, label: 'Bukit Batok W Ave 4 (Bend)', bend: true },
+        B_AVE4_2:        { lat: 1.3616729, lng: 103.7463840, label: 'Bukit Batok W Ave 4 (Bend)', bend: true },
+        B_AVE4_3:        { lat: 1.3625837, lng: 103.7469477, label: 'Bukit Batok W Ave 4 (Bend)', bend: true },
+        B_ST33_1:        { lat: 1.3618768, lng: 103.7470256, label: 'Bukit Batok St 33 (Bend)', bend: true },
+        B_ST32_1:        { lat: 1.3611396, lng: 103.7484265, label: 'Bukit Batok St 32 (Bend)', bend: true },
+        B_ST32_2:        { lat: 1.3606818, lng: 103.7483311, label: 'Bukit Batok St 32 (Bend)', bend: true },
+        B_ST32_3:        { lat: 1.3602569, lng: 103.7484832, label: 'Bukit Batok St 32 (Bend)', bend: true },
+        B_ST32_4:        { lat: 1.3627966, lng: 103.7483840, label: 'Bukit Batok St 32 (Bend)', bend: true },
+        B_ST32_5:        { lat: 1.3633663, lng: 103.7487704, label: 'Bukit Batok St 32 (Bend)', bend: true }
       };
 
       const NODES = {};
@@ -1160,9 +1232,9 @@
         const c = Math.cos(circuitRotY), s = Math.sin(circuitRotY);
         return { x: lx * c + lz * s, z: -lx * s + lz * c };
       }
-      // Place circuit Gate 50 mouth midpoint (local 126, 20) flush at Ave 5 SW kerb (6.2m SW of GATE_50 centerline)
-      const mouthWorldX = NODES.GATE_50.x - uOUT.x * 6.2;
-      const mouthWorldZ = NODES.GATE_50.z - uOUT.z * 6.2;
+      // Place circuit Gate 50 mouth midpoint (local 126, 20) flush at Ave 5 SW kerb (7.5 m SW of the Ave 5 centre line; Ave 5 is 15.4 m kerb to kerb)
+      const mouthWorldX = NODES.GATE_50.x - uOUT.x * 7.5;
+      const mouthWorldZ = NODES.GATE_50.z - uOUT.z * 7.5;
       const rMouth = rotLocal(126.0, 20.0);
       const circuitOrigin = { x: mouthWorldX - rMouth.x, z: mouthWorldZ - rMouth.z };
 
@@ -1187,16 +1259,18 @@
       //    (Check 1: LTA GIS Nov 2026 | Check 2: OSM Dec 2026 | Check 3: Street View Jul 2024)
       // =========================================================================
       const ROAD_CLASSES = {
-        major_arterial:      { name: 'Major Arterial', totalWidth: 24.4, medianWidth: 3.0, lanesPerDir: 3, lanesText: '3+3', speedLimit: 70, asphaltColor: 0x3b414a, friendly: false },
-        arterial_3lane_60:   { name: 'Arterial (3+3)', totalWidth: 23.2, medianWidth: 2.6, lanesPerDir: 3, lanesText: '3+3', speedLimit: 60, asphaltColor: 0x3d434c, friendly: false },
-        minor_arterial:      { name: 'Minor Arterial', totalWidth: 16.4, medianWidth: 2.0, lanesPerDir: 2, lanesText: '2+2', speedLimit: 60, asphaltColor: 0x414750, friendly: false },
-        primary_access:      { name: 'Primary Access', totalWidth: 12.8, medianWidth: 0.7, lanesPerDir: 2, lanesText: '2+2', speedLimit: 50, asphaltColor: 0x444b54, friendly: false },
-        friendly_ave5:       { name: 'Friendly Arterial (2+2)', totalWidth: 12.8, medianWidth: 0.7, lanesPerDir: 2, lanesText: '2+2', speedLimit: 40, asphaltColor: 0x434a53, friendly: true },
-        friendly_st33:       { name: 'LTA Friendly Street', totalWidth: 9.2, medianWidth: 0.75, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x454c55, friendly: true, raisedWhiteMedian: true },
-        friendly_street_wide:{ name: 'LTA Friendly Street', totalWidth: 9.2, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x454c55, friendly: true },
+        major_arterial:      { name: 'Major Arterial', totalWidth: 25.6, medianWidth: 3.6, lanesPerDir: 3, lanesText: '3+3', speedLimit: 70, asphaltColor: 0x3b414a, friendly: false },
+        arterial_3lane_60:   { name: 'Arterial (3+3)', totalWidth: 25.6, medianWidth: 3.6, lanesPerDir: 3, lanesText: '3+3', speedLimit: 60, asphaltColor: 0x3d434c, friendly: false },
+        arterial_3lane_50:   { name: 'Arterial (3+3)', totalWidth: 25.6, medianWidth: 3.6, lanesPerDir: 3, lanesText: '3+3', speedLimit: 50, asphaltColor: 0x3d434c, friendly: false },
+        arterial_2lane_60:   { name: 'Arterial (2+2)', totalWidth: 19.6, medianWidth: 4.8, lanesPerDir: 2, lanesText: '2+2', speedLimit: 60, asphaltColor: 0x3f454e, friendly: false },
+        minor_arterial:      { name: 'Minor Arterial', totalWidth: 15.8, medianWidth: 0.8, lanesPerDir: 2, lanesText: '2+2', speedLimit: 60, asphaltColor: 0x414750, friendly: false },
+        primary_access:      { name: 'Primary Access', totalWidth: 15.4, medianWidth: 0.8, lanesPerDir: 2, lanesText: '2+2', speedLimit: 50, asphaltColor: 0x444b54, friendly: false },
+        friendly_ave5:       { name: 'Friendly Arterial (2+2)', totalWidth: 15.4, medianWidth: 0.8, lanesPerDir: 2, lanesText: '2+2', speedLimit: 40, asphaltColor: 0x434a53, friendly: true },
+        friendly_st33:       { name: 'LTA Friendly Street', totalWidth: 10.2, medianWidth: 0.75, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x454c55, friendly: true, raisedWhiteMedian: true },
+        friendly_street_wide:{ name: 'LTA Friendly Street', totalWidth: 10.2, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x454c55, friendly: true },
         friendly_street:     { name: 'LTA Friendly Street', totalWidth: 8.2, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x454c55, friendly: true },
-        silver_zone:         { name: 'LTA Silver Zone', totalWidth: 9.2, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x444b54, friendly: false, silver: true },
-        local_access:        { name: 'Local Access', totalWidth: 8.8, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 50, asphaltColor: 0x454c55, friendly: false },
+        silver_zone:         { name: 'LTA Silver Zone', totalWidth: 10.0, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 40, asphaltColor: 0x444b54, friendly: false, silver: true },
+        local_access:        { name: 'Local Access', totalWidth: 10.4, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 50, asphaltColor: 0x454c55, friendly: false },
         circuit_access:      { name: 'BBDC Circuit Gate 50', totalWidth: 14.0, medianWidth: 0, lanesPerDir: 1, lanesText: '1+1', speedLimit: 20, asphaltColor: 0x3e444d, friendly: false }
       };
 
@@ -1206,93 +1280,273 @@
         { a: 'BBDC_GATE_EXIT', b: 'BBDC_RETURN_CURVE', name: 'BBDC Circuit Return (Left Turn Past Workshop)', cls: 'circuit_access', corridor: 'BBDC_CIRCUIT', skipRoadMesh: true },
         { a: 'BBDC_RETURN_CURVE', b: 'BBDC_ZEBRA_20', name: 'BBDC Circuit East Spine (To Stn 20 / Main Office)', cls: 'circuit_access', corridor: 'BBDC_CIRCUIT', skipRoadMesh: true },
 
-        // Bukit Batok West Ave 5 (3-Check Verified: 2+2 divided ALL THE WAY; 50 km/h past BBDC/Esso -> 40 km/h Friendly Stretch by St 34 / Blk 395A / MRT -> 50!)
-        { a: 'GATE_50', b: 'J_BB_AVE5', name: 'Bukit Batok West Ave 5 (Past Zu-Lin Temple)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        // Bukit Batok West Avenue 5
+        { a: 'J_BB_AVE5', b: 'GATE_50', name: 'Bukit Batok West Ave 5 (Past Zu-Lin Temple)', cls: 'primary_access', corridor: 'BB_AVE5' },
         { a: 'GATE_50', b: 'BBDC', name: 'Bukit Batok West Ave 5 (BBDC Frontage)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'BBDC', b: 'ESSO_AVE5', name: 'Bukit Batok West Ave 5 (Past Esso)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'ESSO_AVE5', b: 'J_AVE5_AVE7', name: 'Bukit Batok West Ave 5 (HomeTeamNS · 50)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'J_AVE5_AVE7', b: 'J_AVE5_ST34', name: 'Bukit Batok West Ave 5 (Blk 395A · 50)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'J_AVE5_ST34', b: 'AVE5_CURVE', name: 'Bukit Batok West Ave 5 (Friendly 40 · 2+2)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
-        { a: 'AVE5_CURVE', b: 'M_GOMBAK', name: 'Bukit Batok West Ave 5 (Friendly 40 · 2+2)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
-        { a: 'M_GOMBAK', b: 'AVE5_S1', name: 'Bukit Batok West Ave 5 (Bukit Gombak MRT)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'AVE5_S1', b: 'AVE5_S2', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'AVE5_S2', b: 'AVE5_S3', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
-        { a: 'AVE5_S3', b: 'J_AVE2_AVE5', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        { a: 'BBDC', b: 'B_AVE5_1', name: 'Bukit Batok West Ave 5 (Past Esso)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_1', b: 'ESSO_AVE5', name: 'Bukit Batok West Ave 5 (Past Esso)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        { a: 'ESSO_AVE5', b: 'B_AVE5_2', name: 'Bukit Batok West Ave 5 (HomeTeamNS · 50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_2', b: 'J_AVE5_AVE7', name: 'Bukit Batok West Ave 5 (HomeTeamNS · 50)', cls: 'primary_access', corridor: 'BB_AVE5' },
 
-        // Bukit Batok Road (70 km/h Major Arterial, 3+3 white dashed lanes — 3-Check Verified: NO yellow bus lane! Speed & Red Light Cameras!)
+        // Bukit Batok Road
+        { a: 'J_BB_AVE5', b: 'B_BBRD_1', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_1', b: 'J_BB_AVE7', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'J_BB_AVE5', b: 'J_BB_PAVILION', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'J_BB_PAVILION', b: 'B_BBRD_2', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_2', b: 'B_BBRD_3', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_3', b: 'SIG_BB_FIRE', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'SIG_BB_FIRE', b: 'B_BBRD_4', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_4', b: 'B_BBRD_5', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_5', b: 'J_BB_CCKWAY', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+
+        // Brickland Road
+        { a: 'J_BB_AVE5', b: 'J_BRICK_GROVE', name: 'Brickland Road (3+3 · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
+
+        // Bukit Batok West Avenue 5
+        { a: 'J_AVE5_AVE7', b: 'J_AVE5_ST34', name: 'Bukit Batok West Ave 5 (Blk 395A · 50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+
+        // Bukit Batok West Avenue 7
+        { a: 'J_AVE5_AVE7', b: 'J_AVE7_ST32', name: 'Bukit Batok West Ave 7 (School Zone)', cls: 'friendly_street_wide', corridor: 'BB_AVE7' },
+
+        // Bukit Batok West Avenue 5
+        { a: 'J_AVE5_ST34', b: 'AVE5_CURVE', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+        { a: 'AVE5_CURVE', b: 'M_GOMBAK', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+
+        // Bukit Batok Street 34
+        { a: 'J_AVE5_ST34', b: 'PED_ST34_STANTHONY', name: "Bukit Batok St 34 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST34' },
+        { a: 'PED_ST34_STANTHONY', b: 'J_ST34_ST32', name: "Bukit Batok St 34 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST34' },
+
+        // Bukit Batok West Avenue 5
+        { a: 'M_GOMBAK', b: 'PED_AVE5_MRT', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'PED_AVE5_MRT', b: 'B_AVE5_3', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_3', b: 'J_AVE5_EAVE5', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'J_AVE5_EAVE5', b: 'PED_AVE5_S', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'PED_AVE5_S', b: 'B_AVE5_4', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_4', b: 'B_AVE5_5', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_5', b: 'B_AVE5_6', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'B_AVE5_6', b: 'J_AVE5_ST51', name: 'Bukit Batok West Ave 5 (Friendly Street 40 · Bukit Gombak MRT)', cls: 'friendly_ave5', corridor: 'BB_AVE5' },
+        { a: 'J_AVE5_ST51', b: 'J_AVE2_AVE5', name: 'Bukit Batok West Ave 5 (50)', cls: 'primary_access', corridor: 'BB_AVE5' },
+
+        // Bukit Batok Street 31
+        { a: 'M_GOMBAK', b: 'PED_ST31_CC', name: 'Bukit Batok St 31 (40)', cls: 'friendly_street_wide', corridor: 'BB_ST31' },
+        { a: 'PED_ST31_CC', b: 'J_ST31_ST32', name: 'Bukit Batok St 31 (40)', cls: 'friendly_street_wide', corridor: 'BB_ST31' },
+
+        // Bukit Batok West Avenue 2
+        { a: 'J_AVE2_AVE5', b: 'PED_AVE2_E', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'PED_AVE2_E', b: 'B_AVE2_1', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_1', b: 'B_AVE2_2', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_2', b: 'B_AVE2_3', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_3', b: 'PED_AVE2_W', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'PED_AVE2_W', b: 'B_AVE2_4', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_4', b: 'J_AVE2_AVE4', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+
+        // Bukit Batok Road
         { a: 'U_BBRD_S_EXT', b: 'U_BBRD_S', name: 'Bukit Batok Road (South · 70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
         { a: 'U_BBRD_S', b: 'J_BB_AVE2', name: 'Bukit Batok Road (Speed Camera · 70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
-        { a: 'J_BB_AVE2', b: 'J_BB_AVE7', name: 'Bukit Batok Road (Red Light Cameras · 70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
-        { a: 'J_BB_AVE7', b: 'J_BB_AVE5', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
-        { a: 'J_BB_AVE5', b: 'J_BB_CCKWAY', name: 'Bukit Batok Road (70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'J_BB_AVE2', b: 'B_BBRD_6', name: 'Bukit Batok Road (Red Light Cameras · 70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_BBRD_6', b: 'J_BB_AVE7', name: 'Bukit Batok Road (Red Light Cameras · 70)', cls: 'major_arterial', corridor: 'BB_CCK_SPINE' },
 
-        // Choa Chu Kang Road (60 km/h Arterial, 3+3 white dashed lanes + Give-Way-to-Buses bays & Red Light Camera — NO yellow bus lane!)
-        { a: 'J_BB_CCKWAY', b: 'J_CCK_TWLN', name: 'Choa Chu Kang Road (60)', cls: 'arterial_3lane_60', corridor: 'BB_CCK_SPINE' },
-        { a: 'J_CCK_TWLN', b: 'J_CCK_TWAVE', name: 'Choa Chu Kang Road (Give-Way Buses · 60)', cls: 'arterial_3lane_60', corridor: 'BB_CCK_SPINE' },
+        // Bukit Batok West Avenue 2
+        { a: 'J_BB_AVE2', b: 'B_AVE2_5', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_5', b: 'B_AVE2_6', name: 'Bukit Batok West Ave 2 (School Zone · Hong Kah Pri)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_6', b: 'B_AVE2_7', name: 'Bukit Batok West Ave 2 (School Zone · Hong Kah Pri)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+        { a: 'B_AVE2_7', b: 'J_AVE2_AVE4', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
+
+        // Bukit Batok West Avenue 7
+        { a: 'J_BB_AVE7', b: 'B_AVE7_1', name: 'Bukit Batok West Ave 7 (50)', cls: 'primary_access', corridor: 'BB_AVE7' },
+        { a: 'B_AVE7_1', b: 'B_AVE7_2', name: 'Bukit Batok West Ave 7 (50)', cls: 'primary_access', corridor: 'BB_AVE7' },
+        { a: 'B_AVE7_2', b: 'J_AVE7_AVE4', name: 'Bukit Batok West Ave 7 (50)', cls: 'primary_access', corridor: 'BB_AVE7' },
+
+        // Choa Chu Kang Road
+        { a: 'J_BB_CCKWAY', b: 'B_CCKRD_1', name: 'Choa Chu Kang Road (3+3 · 50)', cls: 'arterial_3lane_50', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_CCKRD_1', b: 'B_CCKRD_2', name: 'Choa Chu Kang Road (3+3 · 50)', cls: 'arterial_3lane_50', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_CCKRD_2', b: 'J_CCK_TWLN', name: 'Choa Chu Kang Road (3+3 · 50)', cls: 'arterial_3lane_50', corridor: 'BB_CCK_SPINE' },
+
+        // Choa Chu Kang Way
+        { a: 'J_BB_CCKWAY', b: 'B_CCKWAY_1', name: 'Choa Chu Kang Way (2+2 · 60)', cls: 'arterial_2lane_60', corridor: 'CCK_WAY' },
+        { a: 'B_CCKWAY_1', b: 'J_CCKWAY_GROVE', name: 'Choa Chu Kang Way (2+2 · 60)', cls: 'arterial_2lane_60', corridor: 'CCK_WAY' },
+
+        // Choa Chu Kang Road
+        { a: 'J_CCK_TWLN', b: 'B_CCKRD_3', name: 'Choa Chu Kang Road (3+3 · 50)', cls: 'arterial_3lane_50', corridor: 'BB_CCK_SPINE' },
+        { a: 'B_CCKRD_3', b: 'J_CCK_TWAVE', name: 'Choa Chu Kang Road (Give-Way Buses · 60)', cls: 'arterial_3lane_60', corridor: 'BB_CCK_SPINE' },
+
+        // Teck Whye Lane
+        { a: 'J_CCK_TWLN', b: 'TWLN_FORK', name: 'Teck Whye Lane (LTA Silver Zone 40 · Stem)', cls: 'silver_zone', corridor: 'TW_LN_STEM' },
+
+        // Choa Chu Kang Road
         { a: 'J_CCK_TWAVE', b: 'U_PHOENIX', name: 'Choa Chu Kang Road (Phoenix LRT · 60)', cls: 'arterial_3lane_60', corridor: 'BB_CCK_SPINE' },
         { a: 'U_PHOENIX', b: 'U_PHOENIX_EXT', name: 'Choa Chu Kang Road (NE · 60)', cls: 'arterial_3lane_60', corridor: 'BB_CCK_SPINE' },
 
-        // Teck Whye Estate Loop (Teck Whye Lane = Official LTA Silver Zone 40 km/h!)
-        { a: 'J_CCK_TWLN', b: 'TWLN_FORK', name: 'Teck Whye Lane (LTA Silver Zone 40 · Stem)', cls: 'silver_zone', corridor: 'TW_LN_STEM' },
+        // Teck Whye Avenue
+        { a: 'J_CCK_TWAVE', b: 'B_TWAVE_1', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_1', b: 'TWAVE_PED', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'TWAVE_PED', b: 'B_TWAVE_2', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_2', b: 'B_TWAVE_3', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_3', b: 'B_TWAVE_4', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_4', b: 'B_TWAVE_5', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_5', b: 'B_TWAVE_6', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_6', b: 'J_TWAVE_CRES', name: 'Teck Whye Ave (50 · Hump)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'J_TWAVE_CRES', b: 'M_TWAVE_MID', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+
+        // Teck Whye Lane
         { a: 'TWLN_FORK', b: 'TWLN_SW', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN' },
         { a: 'TWLN_SW', b: 'TWLN_W1', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN' },
         { a: 'TWLN_W1', b: 'TWLN_W2', name: 'Teck Whye Lane (LTA Silver Zone 40 · Blk 108)', cls: 'silver_zone', corridor: 'TW_LN' },
         { a: 'TWLN_W2', b: 'M_TWLN_MID', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN' },
         { a: 'M_TWLN_MID', b: 'TWLN_NW', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN' },
+        { a: 'TWLN_FORK', b: 'TWLN_SE', name: 'Teck Whye Lane (LTA Silver Zone 40 · Blk 25)', cls: 'silver_zone', corridor: 'TW_LN' },
+        { a: 'TWLN_SE', b: 'TWLN_E1', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
+        { a: 'TWLN_E1', b: 'TWLN_E2', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
+        { a: 'TWLN_E2', b: 'TWLN_E3', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
+        { a: 'TWLN_E3', b: 'TWLN_NE', name: 'Teck Whye Lane (LTA Silver Zone 40 · Blk 9)', cls: 'silver_zone', corridor: 'TW_LN_E' },
         { a: 'TWLN_NW', b: 'TWLN_N2', name: 'Teck Whye Lane (LTA Silver Zone 40 · Raised Zebra)', cls: 'silver_zone', corridor: 'TW_LN_N' },
         { a: 'TWLN_N2', b: 'J_TWLN_CCKA1', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_N' },
-        { a: 'TWLN_NW', b: 'TWLN_NE', name: 'Teck Whye Lane (LTA Silver Zone 40 · North Side)', cls: 'silver_zone', corridor: 'TW_LN_N' },
-        { a: 'TWLN_NE', b: 'TWLN_E3', name: 'Teck Whye Lane (LTA Silver Zone 40 · Blk 9)', cls: 'silver_zone', corridor: 'TW_LN_E' },
-        { a: 'TWLN_E3', b: 'TWLN_E2', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
-        { a: 'TWLN_E2', b: 'TWLN_E1', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
-        { a: 'TWLN_E1', b: 'TWLN_SE', name: 'Teck Whye Lane (LTA Silver Zone 40)', cls: 'silver_zone', corridor: 'TW_LN_E' },
-        { a: 'TWLN_SE', b: 'TWLN_FORK', name: 'Teck Whye Lane (LTA Silver Zone 40 · Blk 25)', cls: 'silver_zone', corridor: 'TW_LN' },
-        { a: 'TWLN_NE', b: 'M_TWAVE_MID', name: 'Teck Whye Lane (LTA Silver Zone 40 · Link to Teck Whye Ave)', cls: 'silver_zone', corridor: 'TW_LN_LINK' },
+        { a: 'TWLN_NW', b: 'B_TWLN_1', name: 'Teck Whye Lane (LTA Silver Zone 40 · North Side)', cls: 'silver_zone', corridor: 'TW_LN_N' },
+        { a: 'B_TWLN_1', b: 'TWLN_NE', name: 'Teck Whye Lane (LTA Silver Zone 40 · North Side)', cls: 'silver_zone', corridor: 'TW_LN_N' },
+
+        // Choa Chu Kang Avenue 1
         { a: 'J_TWLN_CCKA1', b: 'J_CCKA1_TWAVE', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
-        { a: 'J_CCKA1_TWAVE', b: 'M_TWAVE_MID', name: 'Teck Whye Ave (50 · Humps & School Zone)', cls: 'primary_access', corridor: 'TW_AVE' },
-        { a: 'M_TWAVE_MID', b: 'J_TWAVE_CRES', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
-        { a: 'J_TWAVE_CRES', b: 'TWAVE_B1', name: 'Teck Whye Ave (50 · Hump)', cls: 'primary_access', corridor: 'TW_AVE' },
-        { a: 'TWAVE_B1', b: 'TWAVE_B2', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
-        { a: 'TWAVE_B2', b: 'TWAVE_PED', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
-        { a: 'TWAVE_PED', b: 'J_CCK_TWAVE', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'J_TWLN_CCKA1', b: 'J_CCKA1_CENTRAL', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'J_CCKA1_CENTRAL', b: 'J_CCKWAY_CCKA1', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
 
-        // Choa Chu Kang Way (60, 3+3) & Choa Chu Kang Ave 1 (50, 2+2)
-        { a: 'J_BB_CCKWAY', b: 'J_CCKWAY_GROVE', name: 'Choa Chu Kang Way (60)', cls: 'arterial_3lane_60', corridor: 'CCK_WAY' },
-        { a: 'J_CCKWAY_GROVE', b: 'J_CCKWAY_CCKA1', name: 'Choa Chu Kang Way (Keat Hong LRT · 60)', cls: 'arterial_3lane_60', corridor: 'CCK_WAY' },
-        { a: 'J_CCKWAY_CCKA1', b: 'J_TWLN_CCKA1', name: 'Choa Chu Kang Ave 1 (South View Pri)', cls: 'primary_access', corridor: 'CCK_AVE1' },
-        { a: 'J_CCKWAY_CCKA1', b: 'J_CCKA1_AVE7', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
-        { a: 'J_CCKA1_AVE7', b: 'J_CCKA1_AVE6', name: 'Choa Chu Kang Ave 1 (50 · Humps)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        // Teck Whye Lane
+        { a: 'TWLN_NE', b: 'M_TWAVE_MID', name: 'Teck Whye Lane (LTA Silver Zone 40 · Link to Teck Whye Ave)', cls: 'silver_zone', corridor: 'TW_LN_LINK' },
 
-        // Brickland / Keat Hong Corridor (3-Check Verified: Brickland Rd 3+3 60 + Red Light Cam at Ave 6; CCK Ave 7 meets CCK Grove at J_GROVE_AVE7!)
-        { a: 'J_BB_AVE5', b: 'J_BRICK_GROVE', name: 'Brickland Road (3+3 · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
-        { a: 'J_BRICK_GROVE', b: 'J_BRICK_AVE6', name: 'Brickland Road (3+3 · Red Light Cam · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
-        { a: 'J_BRICK_GROVE', b: 'J_GROVE_AVE7', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
-        { a: 'J_GROVE_AVE7', b: 'J_CCKWAY_GROVE', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        // Teck Whye Avenue
+        { a: 'M_TWAVE_MID', b: 'PED_TWAVE_W', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'PED_TWAVE_W', b: 'B_TWAVE_7', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_7', b: 'B_TWAVE_8', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+        { a: 'B_TWAVE_8', b: 'J_CCKA1_TWAVE', name: 'Teck Whye Ave (50)', cls: 'primary_access', corridor: 'TW_AVE' },
+
+        // Choa Chu Kang Way
+        { a: 'J_CCKWAY_GROVE', b: 'PED_CCKWAY', name: 'Choa Chu Kang Way (Keat Hong LRT · 2+2 · 60)', cls: 'arterial_2lane_60', corridor: 'CCK_WAY' },
+        { a: 'PED_CCKWAY', b: 'J_CCKWAY_CCKA1', name: 'Choa Chu Kang Way (Keat Hong LRT · 2+2 · 60)', cls: 'arterial_2lane_60', corridor: 'CCK_WAY' },
+
+        // Choa Chu Kang Grove
+        { a: 'J_CCKWAY_GROVE', b: 'J_GROVE_KHLINK', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'J_GROVE_KHLINK', b: 'B_GROVE_1', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'B_GROVE_1', b: 'B_GROVE_2', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'B_GROVE_2', b: 'B_GROVE_3', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'B_GROVE_3', b: 'B_GROVE_4', name: 'Choa Chu Kang Grove (School Zone)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'B_GROVE_4', b: 'PED_GROVE', name: 'Choa Chu Kang Grove (School Zone)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+        { a: 'PED_GROVE', b: 'J_GROVE_AVE7', name: 'Choa Chu Kang Grove (School Zone)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+
+        // Choa Chu Kang Avenue 1
+        { a: 'J_CCKWAY_CCKA1', b: 'B_CCKA1_1', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'B_CCKA1_1', b: 'B_CCKA1_2', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'B_CCKA1_2', b: 'B_CCKA1_3', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'B_CCKA1_3', b: 'J_CCKA1_AVE7', name: 'Choa Chu Kang Ave 1 (50)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'J_CCKA1_AVE7', b: 'B_CCKA1_4', name: 'Choa Chu Kang Ave 1 (50 · Humps)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+        { a: 'B_CCKA1_4', b: 'J_CCKA1_AVE6', name: 'Choa Chu Kang Ave 1 (50 · Humps)', cls: 'primary_access', corridor: 'CCK_AVE1' },
+
+        // Choa Chu Kang Avenue 7
         { a: 'J_CCKA1_AVE7', b: 'M_CCKAVE7_U', name: 'Choa Chu Kang Ave 7 (50)', cls: 'primary_access', corridor: 'CCK_AVE7' },
-        { a: 'M_CCKAVE7_U', b: 'J_GROVE_AVE7', name: 'Choa Chu Kang Ave 7 (50)', cls: 'primary_access', corridor: 'CCK_AVE7' },
-        { a: 'J_CCKA1_AVE6', b: 'J_BRICK_AVE6', name: 'Choa Chu Kang Ave 6 (50)', cls: 'primary_access', corridor: 'CCK_AVE6' },
+        { a: 'M_CCKAVE7_U', b: 'B_CCKA7_1', name: 'Choa Chu Kang Ave 7 (50)', cls: 'primary_access', corridor: 'CCK_AVE7' },
+        { a: 'B_CCKA7_1', b: 'B_CCKA7_2', name: 'Choa Chu Kang Ave 7 (50)', cls: 'primary_access', corridor: 'CCK_AVE7' },
+        { a: 'B_CCKA7_2', b: 'J_GROVE_AVE7', name: 'Choa Chu Kang Ave 7 (50)', cls: 'primary_access', corridor: 'CCK_AVE7' },
 
-        // Bukit Batok West Estate (3-Check Verified: Ave 2 Hong Kah Pri / Dunearn Sec; Ave 4 = 1+1 50; Ave 7 straight E-W from Ave 5; single St 32 N-S; St 33 raised median; St 34 St. Anthony's!)
-        { a: 'J_BB_AVE2', b: 'J_AVE2_AVE4', name: 'Bukit Batok West Ave 2 (60 · Hong Kah Pri / Dunearn Sec)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
-        { a: 'J_AVE2_AVE4', b: 'J_AVE2_AVE5', name: 'Bukit Batok West Ave 2 (60)', cls: 'minor_arterial', corridor: 'BB_AVE2' },
-        { a: 'J_AVE2_AVE4', b: 'M_AVE4', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Strips)', cls: 'local_access', corridor: 'BB_AVE4' },
-        { a: 'M_AVE4', b: 'PED_AVE4', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Crossing)', cls: 'local_access', corridor: 'BB_AVE4' },
+        // Choa Chu Kang Avenue 6
+        { a: 'J_CCKA1_AVE6', b: 'J_AVE6_AVE5', name: 'Choa Chu Kang Ave 6 (50)', cls: 'primary_access', corridor: 'CCK_AVE6' },
+        { a: 'J_AVE6_AVE5', b: 'J_BRICK_AVE6', name: 'Choa Chu Kang Ave 6 (50)', cls: 'primary_access', corridor: 'CCK_AVE6' },
+
+        // Brickland Road
+        { a: 'J_BRICK_GROVE', b: 'B_BRICK_1', name: 'Brickland Road (3+3 · Red Light Cam · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
+        { a: 'B_BRICK_1', b: 'B_BRICK_2', name: 'Brickland Road (3+3 · Red Light Cam · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
+        { a: 'B_BRICK_2', b: 'J_BRICK_AVE6', name: 'Brickland Road (3+3 · Red Light Cam · 60)', cls: 'arterial_3lane_60', corridor: 'BRICKLAND' },
+
+        // Choa Chu Kang Grove
+        { a: 'J_BRICK_GROVE', b: 'J_GROVE_AVE7', name: 'Choa Chu Kang Grove (50)', cls: 'primary_access', corridor: 'CCK_GROVE' },
+
+        // Bukit Batok West Avenue 4
+        { a: 'J_AVE2_AVE4', b: 'B_AVE4_1', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Strips)', cls: 'local_access', corridor: 'BB_AVE4' },
+        { a: 'B_AVE4_1', b: 'B_AVE4_2', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Strips)', cls: 'local_access', corridor: 'BB_AVE4' },
+        { a: 'B_AVE4_2', b: 'M_AVE4', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Strips)', cls: 'local_access', corridor: 'BB_AVE4' },
+        { a: 'M_AVE4', b: 'B_AVE4_3', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Crossing)', cls: 'local_access', corridor: 'BB_AVE4' },
+        { a: 'B_AVE4_3', b: 'PED_AVE4', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Crossing)', cls: 'local_access', corridor: 'BB_AVE4' },
         { a: 'PED_AVE4', b: 'J_AVE7_AVE4', name: 'Bukit Batok West Ave 4 (1+1 · 50 · Strips)', cls: 'local_access', corridor: 'BB_AVE4' },
-        { a: 'M_AVE4', b: 'M_ST33', name: 'Bukit Batok St 33 (40 Friendly St · Raised Median)', cls: 'friendly_st33', corridor: 'BB_ST33' },
-        { a: 'M_ST33', b: 'J_ST31_ST32', name: 'Bukit Batok St 32 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
-        { a: 'J_ST31_ST32', b: 'M_GOMBAK', name: 'Bukit Batok St 31 (40 · Dazhong Pri)', cls: 'friendly_street_wide', corridor: 'BB_ST31' },
-        { a: 'M_ST33', b: 'J_ST34_ST32', name: "Bukit Batok St 32 (40 · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST32' },
-        { a: 'J_ST34_ST32', b: 'J_AVE7_ST32', name: 'Bukit Batok St 32 (40 · STOP at Ave 7)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
-        { a: 'J_ST34_ST32', b: 'PED_ST34_STANTHONY', name: "Bukit Batok St 34 (40 · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST34' },
-        { a: 'PED_ST34_STANTHONY', b: 'J_AVE5_ST34', name: 'Bukit Batok St 34 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST34' },
-        { a: 'J_AVE5_AVE7', b: 'J_AVE7_ST32', name: 'Bukit Batok West Ave 7 (40 School Zone)', cls: 'friendly_street_wide', corridor: 'BB_AVE7' },
-        { a: 'J_AVE7_ST32', b: 'J_AVE7_AVE4', name: 'Bukit Batok West Ave 7 (40 · Raised Zebra)', cls: 'friendly_street_wide', corridor: 'BB_AVE7' },
-        { a: 'J_AVE7_AVE4', b: 'J_BB_AVE7', name: 'Bukit Batok West Ave 7 (50)', cls: 'primary_access', corridor: 'BB_AVE7' }
+
+        // Bukit Batok Street 33
+        { a: 'M_AVE4', b: 'B_ST33_1', name: 'Bukit Batok St 33 (40 Friendly St · Raised Median)', cls: 'friendly_st33', corridor: 'BB_ST33' },
+        { a: 'B_ST33_1', b: 'M_ST33', name: 'Bukit Batok St 33 (40 Friendly St · Raised Median)', cls: 'friendly_st33', corridor: 'BB_ST33' },
+
+        // Bukit Batok West Avenue 7
+        { a: 'J_AVE7_AVE4', b: 'J_AVE7_ST32', name: 'Bukit Batok West Ave 7 (1+1 · 50)', cls: 'local_access', corridor: 'BB_AVE7' },
+
+        // Bukit Batok Street 32
+        { a: 'M_ST33', b: 'B_ST32_1', name: 'Bukit Batok St 32 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'B_ST32_1', b: 'B_ST32_2', name: 'Bukit Batok St 32 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'B_ST32_2', b: 'B_ST32_3', name: 'Bukit Batok St 32 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'B_ST32_3', b: 'J_ST31_ST32', name: 'Bukit Batok St 32 (40 Friendly St)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'M_ST33', b: 'B_ST32_4', name: 'Bukit Batok St 32 (40)', cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'B_ST32_4', b: 'B_ST32_5', name: "Bukit Batok St 32 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'B_ST32_5', b: 'J_ST34_ST32', name: "Bukit Batok St 32 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'J_ST34_ST32', b: 'PED_ST32_STANTHONY', name: "Bukit Batok St 32 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST32' },
+        { a: 'PED_ST32_STANTHONY', b: 'J_AVE7_ST32', name: "Bukit Batok St 32 (School Zone · 40 When Lights Flash · St. Anthony's Pri)", cls: 'friendly_street_wide', corridor: 'BB_ST32' }
       ];
 
       function findEdge(u, v) {
         return ROAD_EDGES.find(e => (e.a === u && e.b === v) || (e.a === v && e.b === u));
       }
+
+      // Road stretches between the original junction nodes, as the node sequence that now carries them (bends and the
+      // traffic lights added in the 3-check rebuild lie in between). Signs and zones are placed by distance along the real road.
+      const EDGE_CHAINS = {
+        'BBDC|ESSO_AVE5': ['BBDC', 'B_AVE5_1', 'ESSO_AVE5'],
+        'ESSO_AVE5|J_AVE5_AVE7': ['ESSO_AVE5', 'B_AVE5_2', 'J_AVE5_AVE7'],
+        'J_BB_AVE5|J_BB_AVE7': ['J_BB_AVE5', 'B_BBRD_1', 'J_BB_AVE7'],
+        'J_BB_AVE5|J_BB_CCKWAY': ['J_BB_AVE5', 'J_BB_PAVILION', 'B_BBRD_2', 'B_BBRD_3', 'SIG_BB_FIRE', 'B_BBRD_4', 'B_BBRD_5', 'J_BB_CCKWAY'],
+        'M_GOMBAK|J_AVE2_AVE5': ['M_GOMBAK', 'PED_AVE5_MRT', 'B_AVE5_3', 'J_AVE5_EAVE5', 'PED_AVE5_S', 'B_AVE5_4', 'B_AVE5_5', 'B_AVE5_6', 'J_AVE5_ST51', 'J_AVE2_AVE5'],
+        'M_GOMBAK|J_ST31_ST32': ['M_GOMBAK', 'PED_ST31_CC', 'J_ST31_ST32'],
+        'J_AVE2_AVE5|J_AVE2_AVE4': ['J_AVE2_AVE5', 'PED_AVE2_E', 'B_AVE2_1', 'B_AVE2_2', 'B_AVE2_3', 'PED_AVE2_W', 'B_AVE2_4', 'J_AVE2_AVE4'],
+        'J_BB_AVE2|J_BB_AVE7': ['J_BB_AVE2', 'B_BBRD_6', 'J_BB_AVE7'],
+        'J_BB_AVE2|J_AVE2_AVE4': ['J_BB_AVE2', 'B_AVE2_5', 'B_AVE2_6', 'B_AVE2_7', 'J_AVE2_AVE4'],
+        'J_BB_AVE7|J_AVE7_AVE4': ['J_BB_AVE7', 'B_AVE7_1', 'B_AVE7_2', 'J_AVE7_AVE4'],
+        'J_BB_CCKWAY|J_CCK_TWLN': ['J_BB_CCKWAY', 'B_CCKRD_1', 'B_CCKRD_2', 'J_CCK_TWLN'],
+        'J_BB_CCKWAY|J_CCKWAY_GROVE': ['J_BB_CCKWAY', 'B_CCKWAY_1', 'J_CCKWAY_GROVE'],
+        'J_CCK_TWLN|J_CCK_TWAVE': ['J_CCK_TWLN', 'B_CCKRD_3', 'J_CCK_TWAVE'],
+        'J_CCK_TWAVE|TWAVE_PED': ['J_CCK_TWAVE', 'B_TWAVE_1', 'TWAVE_PED'],
+        'TWAVE_PED|J_TWAVE_CRES': ['TWAVE_PED', 'B_TWAVE_2', 'B_TWAVE_3', 'B_TWAVE_4', 'B_TWAVE_5', 'B_TWAVE_6', 'J_TWAVE_CRES'],
+        'TWLN_NW|TWLN_NE': ['TWLN_NW', 'B_TWLN_1', 'TWLN_NE'],
+        'J_TWLN_CCKA1|J_CCKWAY_CCKA1': ['J_TWLN_CCKA1', 'J_CCKA1_CENTRAL', 'J_CCKWAY_CCKA1'],
+        'M_TWAVE_MID|J_CCKA1_TWAVE': ['M_TWAVE_MID', 'PED_TWAVE_W', 'B_TWAVE_7', 'B_TWAVE_8', 'J_CCKA1_TWAVE'],
+        'J_CCKWAY_GROVE|J_CCKWAY_CCKA1': ['J_CCKWAY_GROVE', 'PED_CCKWAY', 'J_CCKWAY_CCKA1'],
+        'J_CCKWAY_GROVE|J_GROVE_AVE7': ['J_CCKWAY_GROVE', 'J_GROVE_KHLINK', 'B_GROVE_1', 'B_GROVE_2', 'B_GROVE_3', 'B_GROVE_4', 'PED_GROVE', 'J_GROVE_AVE7'],
+        'J_CCKWAY_CCKA1|J_CCKA1_AVE7': ['J_CCKWAY_CCKA1', 'B_CCKA1_1', 'B_CCKA1_2', 'B_CCKA1_3', 'J_CCKA1_AVE7'],
+        'J_CCKA1_AVE7|J_CCKA1_AVE6': ['J_CCKA1_AVE7', 'B_CCKA1_4', 'J_CCKA1_AVE6'],
+        'M_CCKAVE7_U|J_GROVE_AVE7': ['M_CCKAVE7_U', 'B_CCKA7_1', 'B_CCKA7_2', 'J_GROVE_AVE7'],
+        'J_CCKA1_AVE6|J_BRICK_AVE6': ['J_CCKA1_AVE6', 'J_AVE6_AVE5', 'J_BRICK_AVE6'],
+        'J_BRICK_GROVE|J_BRICK_AVE6': ['J_BRICK_GROVE', 'B_BRICK_1', 'B_BRICK_2', 'J_BRICK_AVE6'],
+        'J_AVE2_AVE4|M_AVE4': ['J_AVE2_AVE4', 'B_AVE4_1', 'B_AVE4_2', 'M_AVE4'],
+        'M_AVE4|PED_AVE4': ['M_AVE4', 'B_AVE4_3', 'PED_AVE4'],
+        'M_AVE4|M_ST33': ['M_AVE4', 'B_ST33_1', 'M_ST33'],
+        'M_ST33|J_ST31_ST32': ['M_ST33', 'B_ST32_1', 'B_ST32_2', 'B_ST32_3', 'J_ST31_ST32'],
+        'M_ST33|J_ST34_ST32': ['M_ST33', 'B_ST32_4', 'B_ST32_5', 'J_ST34_ST32'],
+        'J_ST34_ST32|J_AVE7_ST32': ['J_ST34_ST32', 'PED_ST32_STANTHONY', 'J_AVE7_ST32']
+      };
+      function chainNodes(u, v) {
+        if (findEdge(u, v)) return [u, v];
+        if (EDGE_CHAINS[u + '|' + v]) return EDGE_CHAINS[u + '|' + v];
+        if (EDGE_CHAINS[v + '|' + u]) return EDGE_CHAINS[v + '|' + u].slice().reverse();
+        return [u, v];
+      }
+      // The edge that lies `dist` metres along the road from u towards v (negative = metres before v), with the distance from that edge's start.
+      function chainLocate(u, v, dist) {
+        const ids = chainNodes(u, v), lens = [];
+        let total = 0;
+        for (let i = 0; i < ids.length - 1; i++) {
+          const a = NODES[ids[i]], b = NODES[ids[i + 1]];
+          if (!a || !b) return null;
+          const L = Math.hypot(b.x - a.x, b.z - a.z); lens.push(L); total += L;
+        }
+        let d = Math.max(0, Math.min(total, dist < 0 ? total + dist : dist));
+        for (let i = 0; i < lens.length; i++) {
+          if (d <= lens[i] || i === lens.length - 1) return { a: ids[i], b: ids[i + 1], d, segLen: lens[i], total };
+          d -= lens[i];
+        }
+        return null;
+      }
+      // Last node before v when driving from u (the approach edge of a junction).
+      function chainPrev(u, v) { const ids = chainNodes(u, v); return ids[ids.length - 2]; }
 
       // =========================================================================
       // 3. OFFICIAL BBDC TEST ROUTES 1–8 (Handbook pp. 209–212)
@@ -1303,42 +1557,42 @@
         '1': {
           id: '1', title: 'Test Route 1 — Teck Whye Loop', subtitle: 'Handbook p. 209 · Straight Out Gate 50 → Left Ave 5',
           color: 0x38bdf8, hex: '#38bdf8', uturns: ['U_PHOENIX'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_CCKWAY', 'J_CCK_TWLN', 'TWLN_FORK', 'TWLN_SW', 'TWLN_W1', 'TWLN_W2', 'M_TWLN_MID', 'TWLN_NW', 'TWLN_N2', 'J_TWLN_CCKA1', 'J_CCKA1_TWAVE', 'M_TWAVE_MID', 'J_TWAVE_CRES', 'TWAVE_B1', 'TWAVE_B2', 'TWAVE_PED', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'J_CCK_TWLN', 'J_BB_CCKWAY', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_PAVILION', 'B_BBRD_2', 'B_BBRD_3', 'SIG_BB_FIRE', 'B_BBRD_4', 'B_BBRD_5', 'J_BB_CCKWAY', 'B_CCKRD_1', 'B_CCKRD_2', 'J_CCK_TWLN', 'TWLN_FORK', 'TWLN_SW', 'TWLN_W1', 'TWLN_W2', 'M_TWLN_MID', 'TWLN_NW', 'TWLN_N2', 'J_TWLN_CCKA1', 'J_CCKA1_TWAVE', 'B_TWAVE_8', 'B_TWAVE_7', 'PED_TWAVE_W', 'M_TWAVE_MID', 'J_TWAVE_CRES', 'B_TWAVE_6', 'B_TWAVE_5', 'B_TWAVE_4', 'B_TWAVE_3', 'B_TWAVE_2', 'TWAVE_PED', 'B_TWAVE_1', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'B_CCKRD_3', 'J_CCK_TWLN', 'B_CCKRD_2', 'B_CCKRD_1', 'J_BB_CCKWAY', 'B_BBRD_5', 'B_BBRD_4', 'SIG_BB_FIRE', 'B_BBRD_3', 'B_BBRD_2', 'J_BB_PAVILION', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '2': {
           id: '2', title: 'Test Route 2 — Bukit Batok West Estate', subtitle: 'Handbook p. 209 · Return Left into Straight Road → Left into Circuit',
           color: 0xf97316, hex: '#f97316', uturns: ['U_BBRD_S'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_AVE7', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'J_AVE2_AVE4', 'M_AVE4', 'M_ST33', 'J_ST31_ST32', 'M_GOMBAK', 'AVE5_CURVE', 'J_AVE5_ST34', 'J_AVE5_AVE7', 'ESSO_AVE5', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'B_BBRD_1', 'J_BB_AVE7', 'B_BBRD_6', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'B_AVE2_5', 'B_AVE2_6', 'B_AVE2_7', 'J_AVE2_AVE4', 'B_AVE4_1', 'B_AVE4_2', 'M_AVE4', 'B_ST33_1', 'M_ST33', 'B_ST32_1', 'B_ST32_2', 'B_ST32_3', 'J_ST31_ST32', 'PED_ST31_CC', 'M_GOMBAK', 'AVE5_CURVE', 'J_AVE5_ST34', 'J_AVE5_AVE7', 'B_AVE5_2', 'ESSO_AVE5', 'B_AVE5_1', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '3': {
           id: '3', title: 'Test Route 3 — CCK Way & Teck Whye', subtitle: 'Handbook p. 210 · CCK Way → CCK Ave 1 → Teck Whye Ave → Teck Whye Lane → CCK Rd',
           color: 0xa78bfa, hex: '#a78bfa', uturns: ['U_PHOENIX'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_CCKWAY', 'J_CCKWAY_GROVE', 'J_CCKWAY_CCKA1', 'J_TWLN_CCKA1', 'J_CCKA1_TWAVE', 'M_TWAVE_MID', 'TWLN_NE', 'TWLN_E3', 'TWLN_E2', 'TWLN_E1', 'TWLN_SE', 'TWLN_FORK', 'J_CCK_TWLN', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'J_CCK_TWLN', 'J_BB_CCKWAY', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_PAVILION', 'B_BBRD_2', 'B_BBRD_3', 'SIG_BB_FIRE', 'B_BBRD_4', 'B_BBRD_5', 'J_BB_CCKWAY', 'B_CCKWAY_1', 'J_CCKWAY_GROVE', 'PED_CCKWAY', 'J_CCKWAY_CCKA1', 'J_CCKA1_CENTRAL', 'J_TWLN_CCKA1', 'J_CCKA1_TWAVE', 'B_TWAVE_8', 'B_TWAVE_7', 'PED_TWAVE_W', 'M_TWAVE_MID', 'TWLN_NE', 'TWLN_E3', 'TWLN_E2', 'TWLN_E1', 'TWLN_SE', 'TWLN_FORK', 'J_CCK_TWLN', 'B_CCKRD_3', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'B_CCKRD_3', 'J_CCK_TWLN', 'B_CCKRD_2', 'B_CCKRD_1', 'J_BB_CCKWAY', 'B_BBRD_5', 'B_BBRD_4', 'SIG_BB_FIRE', 'B_BBRD_3', 'B_BBRD_2', 'J_BB_PAVILION', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '4': {
           id: '4', title: 'Test Route 4 (NEW) — Brickland / Keat Hong', subtitle: 'Handbook p. 210 · St 34 Return → Left into Straight Road → Left',
           color: 0x34d399, hex: '#34d399', uturns: ['M_CCKAVE7_U'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BRICK_GROVE', 'J_GROVE_AVE7', 'J_CCKWAY_GROVE', 'J_CCKWAY_CCKA1', 'J_CCKA1_AVE7', 'M_CCKAVE7_U', 'J_CCKA1_AVE7', 'J_CCKA1_AVE6', 'J_BRICK_AVE6', 'J_BRICK_GROVE', 'J_BB_AVE5', 'GATE_50', 'BBDC', 'ESSO_AVE5', 'J_AVE5_AVE7', 'J_AVE7_ST32', 'J_ST34_ST32', 'PED_ST34_STANTHONY', 'J_AVE5_ST34', 'J_AVE5_AVE7', 'ESSO_AVE5', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BRICK_GROVE', 'J_GROVE_AVE7', 'PED_GROVE', 'B_GROVE_4', 'B_GROVE_3', 'B_GROVE_2', 'B_GROVE_1', 'J_GROVE_KHLINK', 'J_CCKWAY_GROVE', 'PED_CCKWAY', 'J_CCKWAY_CCKA1', 'B_CCKA1_1', 'B_CCKA1_2', 'B_CCKA1_3', 'J_CCKA1_AVE7', 'M_CCKAVE7_U', 'J_CCKA1_AVE7', 'B_CCKA1_4', 'J_CCKA1_AVE6', 'J_AVE6_AVE5', 'J_BRICK_AVE6', 'B_BRICK_2', 'B_BRICK_1', 'J_BRICK_GROVE', 'J_BB_AVE5', 'GATE_50', 'BBDC', 'B_AVE5_1', 'ESSO_AVE5', 'B_AVE5_2', 'J_AVE5_AVE7', 'J_AVE7_ST32', 'PED_ST32_STANTHONY', 'J_ST34_ST32', 'PED_ST34_STANTHONY', 'J_AVE5_ST34', 'J_AVE5_AVE7', 'B_AVE5_2', 'ESSO_AVE5', 'B_AVE5_1', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '5': {
           id: '5', title: 'Test Route 5 — Bukit Batok West Loop', subtitle: 'Handbook p. 211 · Ave 7 → Left Ave 5 → Left into Straight Road → Left',
           color: 0xf43f5e, hex: '#f43f5e', uturns: ['U_BBRD_S'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_AVE7', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'J_AVE2_AVE4', 'J_AVE2_AVE5', 'AVE5_S3', 'AVE5_S2', 'AVE5_S1', 'M_GOMBAK', 'J_ST31_ST32', 'M_ST33', 'M_AVE4', 'PED_AVE4', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'J_AVE5_AVE7', 'ESSO_AVE5', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'B_BBRD_1', 'J_BB_AVE7', 'B_BBRD_6', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'B_AVE2_5', 'B_AVE2_6', 'B_AVE2_7', 'J_AVE2_AVE4', 'B_AVE2_4', 'PED_AVE2_W', 'B_AVE2_3', 'B_AVE2_2', 'B_AVE2_1', 'PED_AVE2_E', 'J_AVE2_AVE5', 'J_AVE5_ST51', 'B_AVE5_6', 'B_AVE5_5', 'B_AVE5_4', 'PED_AVE5_S', 'J_AVE5_EAVE5', 'B_AVE5_3', 'PED_AVE5_MRT', 'M_GOMBAK', 'PED_ST31_CC', 'J_ST31_ST32', 'B_ST32_3', 'B_ST32_2', 'B_ST32_1', 'M_ST33', 'B_ST33_1', 'M_AVE4', 'B_AVE4_3', 'PED_AVE4', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'J_AVE5_AVE7', 'B_AVE5_2', 'ESSO_AVE5', 'B_AVE5_1', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '6': {
           id: '6', title: 'Test Route 6 (NEW) — Reverse Brickland', subtitle: 'Handbook p. 211 · Ave 7 / BB Rd Return → Gate 50 → Left',
           color: 0x2dd4bf, hex: '#2dd4bf', uturns: ['J_CCKWAY_CCKA1'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BRICK_GROVE', 'J_BRICK_AVE6', 'J_CCKA1_AVE6', 'J_CCKA1_AVE7', 'J_CCKWAY_CCKA1', 'J_CCKA1_AVE7', 'M_CCKAVE7_U', 'J_GROVE_AVE7', 'J_BRICK_GROVE', 'J_BB_AVE5', 'GATE_50', 'BBDC', 'ESSO_AVE5', 'J_AVE5_AVE7', 'J_AVE7_ST32', 'J_AVE7_AVE4', 'J_BB_AVE7', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BRICK_GROVE', 'B_BRICK_1', 'B_BRICK_2', 'J_BRICK_AVE6', 'J_AVE6_AVE5', 'J_CCKA1_AVE6', 'B_CCKA1_4', 'J_CCKA1_AVE7', 'B_CCKA1_3', 'B_CCKA1_2', 'B_CCKA1_1', 'J_CCKWAY_CCKA1', 'B_CCKA1_1', 'B_CCKA1_2', 'B_CCKA1_3', 'J_CCKA1_AVE7', 'M_CCKAVE7_U', 'B_CCKA7_1', 'B_CCKA7_2', 'J_GROVE_AVE7', 'J_BRICK_GROVE', 'J_BB_AVE5', 'GATE_50', 'BBDC', 'B_AVE5_1', 'ESSO_AVE5', 'B_AVE5_2', 'J_AVE5_AVE7', 'J_AVE7_ST32', 'J_AVE7_AVE4', 'B_AVE7_2', 'B_AVE7_1', 'J_BB_AVE7', 'B_BBRD_1', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '7': {
           id: '7', title: 'Test Route 7 — Ave 7 / St 32 / St 31 / Ave 2', subtitle: 'Handbook p. 212 · Ave 7 → St 32 → St 31 → Ave 5 → Ave 2 → BB Rd U-Turn → Ave 7 → Ave 5',
           color: 0xfacc15, hex: '#facc15', uturns: ['U_BBRD_S'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_AVE7', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'J_ST34_ST32', 'M_ST33', 'J_ST31_ST32', 'M_GOMBAK', 'AVE5_S1', 'AVE5_S2', 'AVE5_S3', 'J_AVE2_AVE5', 'J_AVE2_AVE4', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'J_BB_AVE7', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'J_AVE5_AVE7', 'ESSO_AVE5', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'B_BBRD_1', 'J_BB_AVE7', 'B_AVE7_1', 'B_AVE7_2', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'PED_ST32_STANTHONY', 'J_ST34_ST32', 'B_ST32_5', 'B_ST32_4', 'M_ST33', 'B_ST32_1', 'B_ST32_2', 'B_ST32_3', 'J_ST31_ST32', 'PED_ST31_CC', 'M_GOMBAK', 'PED_AVE5_MRT', 'B_AVE5_3', 'J_AVE5_EAVE5', 'PED_AVE5_S', 'B_AVE5_4', 'B_AVE5_5', 'B_AVE5_6', 'J_AVE5_ST51', 'J_AVE2_AVE5', 'PED_AVE2_E', 'B_AVE2_1', 'B_AVE2_2', 'B_AVE2_3', 'PED_AVE2_W', 'B_AVE2_4', 'J_AVE2_AVE4', 'B_AVE2_7', 'B_AVE2_6', 'B_AVE2_5', 'J_BB_AVE2', 'U_BBRD_S', 'J_BB_AVE2', 'B_BBRD_6', 'J_BB_AVE7', 'B_AVE7_1', 'B_AVE7_2', 'J_AVE7_AVE4', 'J_AVE7_ST32', 'J_AVE5_AVE7', 'B_AVE5_2', 'ESSO_AVE5', 'B_AVE5_1', 'BBDC', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         },
         '8': {
           id: '8', title: 'Test Route 8 — Reverse Teck Whye / CCK Way', subtitle: 'Handbook p. 212 · Phoenix U-Turn → Teck Whye Ave → Teck Whye Lane → CCK Ave 1 → CCK Way',
           color: 0xc084fc, hex: '#c084fc', uturns: ['U_PHOENIX'],
-          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_CCKWAY', 'J_CCK_TWLN', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'TWAVE_PED', 'TWAVE_B2', 'TWAVE_B1', 'J_TWAVE_CRES', 'M_TWAVE_MID', 'TWLN_NE', 'TWLN_E3', 'TWLN_E2', 'TWLN_E1', 'TWLN_SE', 'TWLN_FORK', 'TWLN_SW', 'TWLN_W1', 'TWLN_W2', 'M_TWLN_MID', 'TWLN_NW', 'TWLN_N2', 'J_TWLN_CCKA1', 'J_CCKWAY_CCKA1', 'J_CCKWAY_GROVE', 'J_BB_CCKWAY', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
+          path: ['BBDC_GATE_EXIT', 'GATE_50', 'J_BB_AVE5', 'J_BB_PAVILION', 'B_BBRD_2', 'B_BBRD_3', 'SIG_BB_FIRE', 'B_BBRD_4', 'B_BBRD_5', 'J_BB_CCKWAY', 'B_CCKRD_1', 'B_CCKRD_2', 'J_CCK_TWLN', 'B_CCKRD_3', 'J_CCK_TWAVE', 'U_PHOENIX', 'J_CCK_TWAVE', 'B_TWAVE_1', 'TWAVE_PED', 'B_TWAVE_2', 'B_TWAVE_3', 'B_TWAVE_4', 'B_TWAVE_5', 'B_TWAVE_6', 'J_TWAVE_CRES', 'M_TWAVE_MID', 'TWLN_NE', 'TWLN_E3', 'TWLN_E2', 'TWLN_E1', 'TWLN_SE', 'TWLN_FORK', 'TWLN_SW', 'TWLN_W1', 'TWLN_W2', 'M_TWLN_MID', 'TWLN_NW', 'TWLN_N2', 'J_TWLN_CCKA1', 'J_CCKA1_CENTRAL', 'J_CCKWAY_CCKA1', 'PED_CCKWAY', 'J_CCKWAY_GROVE', 'B_CCKWAY_1', 'J_BB_CCKWAY', 'B_BBRD_5', 'B_BBRD_4', 'SIG_BB_FIRE', 'B_BBRD_3', 'B_BBRD_2', 'J_BB_PAVILION', 'J_BB_AVE5', 'GATE_50', 'BBDC_GATE_EXIT', 'BBDC_RETURN_CURVE', 'BBDC_ZEBRA_20']
         }
       };
 
@@ -1705,7 +1959,7 @@
 
       function getNodeClearRadius(node) {
         if (!node) return 5.5;
-        if (node.id === 'GATE_50') return 10.5;
+        if (node.id === 'GATE_50') return 11.8;
         let maxW = 8;
         ROAD_EDGES.forEach(e => {
           if (e.skipRoadMesh || e.isCircuitConnector) return;
@@ -1725,6 +1979,8 @@
       const ROAD_CLASS_ELEV_RANK = {
         major_arterial: 5,
         arterial_3lane_60: 4,
+        arterial_3lane_50: 4,
+        arterial_2lane_60: 3,
         minor_arterial: 3,
         primary_access: 2,
         friendly_ave5: 2,
@@ -1791,7 +2047,7 @@
             }
           });
 
-          const useDoubleYel = (clsKey === 'major_arterial' || clsKey === 'arterial_3lane_60' || clsKey === 'minor_arterial' || clsKey === 'primary_access' || clsKey === 'friendly_ave5');
+          const useDoubleYel = (clsKey === 'major_arterial' || clsKey === 'arterial_3lane_60' || clsKey === 'arterial_3lane_50' || clsKey === 'arterial_2lane_60' || clsKey === 'minor_arterial' || clsKey === 'primary_access' || clsKey === 'friendly_ave5');
           const edgeColorMat = useDoubleYel ? doubleYelKerbMat : whitePaintMat;
           [-1, 1].forEach(side => {
             const el = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.024, innerLen), edgeColorMat);
@@ -1862,7 +2118,7 @@
                 mk.position.set(s * (cfg.medianWidth / 2 - 0.12), 0.24, innerCenterZ);
                 grp.add(mk);
               });
-              if (innerLen > 24 && (clsKey === 'major_arterial' || clsKey === 'arterial_3lane_60')) {
+              if (innerLen > 24 && (clsKey === 'major_arterial' || clsKey === 'arterial_3lane_60' || clsKey === 'arterial_3lane_50')) {
                 const barLen = innerLen - 8;
                 [-0.36, 0.36].forEach(bx => {
                   const beam = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.26, barLen), wBeamSteelMat);
@@ -1954,7 +2210,7 @@
       (function buildGate50Apron() {
         // Positioned strictly between Ave 5 edge & Gate 50 circuit mouth so it NEVER overlaps circuit concrete!
         const apron = new THREE.Mesh(new THREE.BoxGeometry(16.0, 0.196, 8.2), juncAsphaltMat);
-        apron.position.set(NODES.GATE_50.x - uOUT.x * 3.8, 0.048, NODES.GATE_50.z - uOUT.z * 3.8);
+        apron.position.set(NODES.GATE_50.x - uOUT.x * 5.1, 0.048, NODES.GATE_50.z - uOUT.z * 5.1);
         apron.rotation.y = Math.atan2(uOUT.x, uOUT.z);
         apron.receiveShadow = true;
         roadGroup.add(apron);
@@ -1981,7 +2237,7 @@
 
         // Convex Road Safety Mirror opposite Gate 50
         const mirGrp = new THREE.Group();
-        mirGrp.position.set(NODES.GATE_50.x + uOUT.x * 8.2 - uNW.x * 3.5, 0, NODES.GATE_50.z + uOUT.z * 8.2 - uNW.z * 3.5);
+        mirGrp.position.set(NODES.GATE_50.x + uOUT.x * 9.5 - uNW.x * 3.5, 0, NODES.GATE_50.z + uOUT.z * 9.5 - uNW.z * 3.5);
         mirGrp.rotation.y = Math.atan2(-uOUT.x, -uOUT.z);
         const mPole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 2.7, 8), wBeamSteelMat);
         mPole.position.y = 1.35; mirGrp.add(mPole);
@@ -2017,7 +2273,7 @@
 
       // Exact Phoenix LRT (BP5) Unsignalised Median U-Turn Pocket
       (function buildPhoenixUTurnPocket() {
-        const uNode = NODES.U_PHOENIX, prev = NODES.J_CCK_TWAVE;
+        const uNode = NODES.U_PHOENIX, prev = NODES[chainPrev('J_CCK_TWAVE', 'U_PHOENIX')];
         if (!uNode || !prev) return;
         const dx = uNode.x - prev.x, dz = uNode.z - prev.z;
         const ang = Math.atan2(dx, dz);
@@ -2743,24 +2999,7 @@
         }
       }
 
-      // Authentic Singapore Sheltered Bus Stops outside BBDC on BOTH sides of Ave 5 (LTA GIS: 43521 Bt Batok Driving Ctr / 43529 Opp BBDC!)
-      (function buildBbdcBusStops() {
-        const a = NODES.GATE_50, b = NODES.BBDC;
-        const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
-        const dirX = dx / len, dirZ = dz / len;
-        const leftX = dirZ, leftZ = -dirX;
-        const ang = Math.atan2(dx, dz);
-        [
-          { d: 44, side: -1, code: '43521' },
-          { d: 34, side: 1, code: '43529' }
-        ].forEach(({ d, side, code }) => {
-          const sx = a.x + dirX * d + leftX * (side * 8.9);
-          const sz = a.z + dirZ * d + leftZ * (side * 8.9);
-          const bx = a.x + dirX * d + leftX * (side * 4.7);
-          const bz = a.z + dirZ * d + leftZ * (side * 4.7);
-          buildSingaporeBusStop(sx, sz, ang, side, code, true, bx, bz);
-        });
-      })();
+      // The two bus stops outside BBDC (43521 / 43529) are placed with all other LTA bus stops from the ground-truth file.
 
       // =========================================================================
       // 7. UPGRADED SINGAPORE LTA TRAFFIC LIGHTS (NEAR + FAR GANTRY + CORRIDOR PHASING + ALL-RED!)
@@ -2908,7 +3147,7 @@
         // Yellow Box (real intersections only — skip yellow box on 2-arm mid-block signalised pedestrian crossings!)
         const mGrp = new THREE.Group();
         mGrp.position.set(node.x, 0.22, node.z);
-        if (!(node.pedSignal && arms.length <= 2)) {
+        if (!((node.pedSignal || node.sideJunction) && arms.length <= 2)) {
           const boxGrp = new THREE.Group();
           boxGrp.rotation.y = primary.angle;
           [
@@ -3053,7 +3292,7 @@
         markingsGroup.add(mGrp);
         signalsGroup.add(jGrp);
 
-        const ctrlObj = { nodeId: node.id, arms, stopDist, phaseOffset, lamps, state0: 'G', state1: 'R' };
+        const ctrlObj = { nodeId: node.id, arms, stopDist, phaseOffset, lamps, state0: 'G', state1: 'R', mainOnly: arms.every(a => a.phaseGroup === 0), alwaysGreen: !!node.alwaysGreen };
         trafficLightControllers.push(ctrlObj);
         signalByNodeId[node.id] = ctrlObj;
       }
@@ -3072,8 +3311,12 @@
         const cycle = 30; // 0..10 P0 G | 10..13 P0 A | 13..15 ALL RED | 15..25 P1 G | 25..28 P1 A | 28..30 ALL RED
         trafficLightControllers.forEach(ctrl => {
           const t = (elapsedSec + ctrl.phaseOffset) % cycle;
-          const p0 = t < 10 ? 'G' : (t < 13 ? 'A' : 'R');
-          const p1 = (t >= 15 && t < 25) ? 'G' : ((t >= 25 && t < 28) ? 'A' : 'R');
+          let p0 = t < 10 ? 'G' : (t < 13 ? 'A' : 'R');
+          let p1 = (t >= 15 && t < 25) ? 'G' : ((t >= 25 && t < 28) ? 'A' : 'R');
+          // Only the main road is modelled here (signalised crossing, or junction with a side road off the routes):
+          // green 20 s, amber 3 s, red 7 s. The fire-station signal stays green (it turns red only for a turnout).
+          if (ctrl.alwaysGreen) { p0 = 'G'; p1 = 'R'; }
+          else if (ctrl.mainOnly) { p0 = t < 20 ? 'G' : (t < 23 ? 'A' : 'R'); p1 = 'R'; }
           ctrl.state0 = p0;
           ctrl.state1 = p1;
           [[0, p0], [1, p1]].forEach(([grp, st]) => {
@@ -3228,6 +3471,10 @@
       // Road-relative Singapore LHT Sign Placement Engine:
       // Positive distFromA = meters from fromId; negative distFromA = meters BEFORE toId!
       function placeSignOnEdge(fromId, toId, distFromA, side, type, value, scale) {
+        if (!findEdge(fromId, toId)) {      // a stretch that now runs through bends / added signals: find the edge the distance falls on
+          const loc = chainLocate(fromId, toId, distFromA);
+          if (loc) { fromId = loc.a; toId = loc.b; distFromA = loc.d; }
+        }
         const a = NODES[fromId], b = NODES[toId];
         if (!a || !b) return;
         const edge = findEdge(fromId, toId);
@@ -3291,17 +3538,16 @@
       placeSignOnEdge('J_CCKWAY_GROVE', 'J_CCKWAY_CCKA1', -24, 'median', 'UTURN', '', 1.15);  // Keat Hong LRT (CCK Way approach) U-turn
       placeSignOnEdge('J_CCKA1_AVE7', 'J_CCKWAY_CCKA1', -20, 'left', 'UTURN', '', 1.1);       // Keat Hong LRT (Route 6 CCK Ave 1 approach!) U-turn
 
-      // 3. Official Speed Limit Signs (left kerb, facing entering traffic, clear of junctions!)
-      placeSignOnEdge('J_BB_AVE5', 'J_BB_CCKWAY', 38, 'left', 'SPEED', '70', 1.05);     // Bukit Batok Rd NB (70)
-      placeSignOnEdge('J_BB_AVE5', 'J_BB_AVE7', 38, 'left', 'SPEED', '70', 1.05);       // Bukit Batok Rd SB (70)
-      placeSignOnEdge('J_BB_AVE2', 'J_BB_AVE7', 38, 'left', 'SPEED', '70', 1.05);       // Bukit Batok Rd NB after U-turn (70)
-      placeSignOnEdge('J_BB_CCKWAY', 'J_CCK_TWLN', 34, 'left', 'SPEED', '60', 1.05);    // Choa Chu Kang Rd (60)
-      placeSignOnEdge('J_BB_CCKWAY', 'J_CCKWAY_GROVE', 36, 'left', 'SPEED', '60', 1.05);// Choa Chu Kang Way (60)
-      placeSignOnEdge('J_BB_AVE5', 'J_BRICK_GROVE', 36, 'left', 'SPEED', '60', 1.05);   // Brickland Rd (60)
-      placeSignOnEdge('J_BB_AVE2', 'J_AVE2_AVE4', 36, 'left', 'SPEED', '60', 1.05);     // Bukit Batok West Ave 2 (60)
-      placeSignOnEdge('GATE_50', 'J_BB_AVE5', 30, 'left', 'SPEED', '50', 1.0);          // Bukit Batok West Ave 5 after Gate 50 exit (50)
-      placeSignOnEdge('ESSO_AVE5', 'BBDC', 22, 'left', 'SPEED', '50', 1.0);             // Bukit Batok West Ave 5 approaching BBDC (50)
-      placeSignOnEdge('J_AVE5_ST34', 'AVE5_CURVE', 26, 'left', 'SPEED', '40', 1.0);     // Ave 5 Friendly Street (40)
+      // 3. Speed limit signs. 50/60/70: every LTA speed-limit sign that stands on the modelled roads (TrafficSign layer; its bearing
+      //    gives the direction of travel it faces). "40 when lights flash" signs are drawn with the school zones below.
+      ((window.BBDC_GROUND_TRUTH || {}).speedSigns || []).forEach(sg => {
+        if (sg.school) return;
+        placeSignOnEdge(sg.from, sg.to, Math.max(1, sg.d), 'left', 'SPEED', sg.value, 1.05);
+      });
+      placeSignOnEdge('GATE_50', 'J_BB_AVE5', 30, 'left', 'SPEED', '50', 1.0);          // Bukit Batok West Ave 5 after the Gate 50 exit (50, teaching aid: no LTA sign here)
+      // 40 km/h stretches that the LTA sign layer does not carry (Friendly Streets, Silver Zone)
+      placeSignOnEdge('M_GOMBAK', 'PED_AVE5_MRT', 26, 'left', 'SPEED', '40', 1.0);      // Ave 5 Friendly Street, southbound from St 31
+      placeSignOnEdge('J_AVE5_ST51', 'B_AVE5_6', 24, 'left', 'SPEED', '40', 1.0);       // Ave 5 Friendly Street, northbound from St 31 / St 51
       placeSignOnEdge('M_GOMBAK', 'J_ST31_ST32', 28, 'left', 'SPEED', '40', 1.0);       // St 31 Friendly Street (40)
       placeSignOnEdge('M_AVE4', 'M_ST33', 24, 'left', 'SPEED', '40', 1.0);              // St 33 Friendly Street (40)
       placeSignOnEdge('J_CCK_TWLN', 'TWLN_FORK', 34, 'left', 'SPEED', '40', 1.0);       // Teck Whye Ln Silver Zone (40, entry from CCK Rd)
@@ -3324,7 +3570,8 @@
         ['TWLN_N2', 'J_TWLN_CCKA1'],            // lane at CCK Ave 1 (LTA 289°)
         ['TWLN_E3', 'TWLN_NE'],                 // east side at the north-east corner (LTA 286°)
         ['TWLN_NE', 'M_TWAVE_MID']              // link at Teck Whye Ave (LTA 17°)
-      ].forEach(([u, v]) => {
+      ].forEach(([u0, v]) => {
+        const u = chainPrev(u0, v);          // the edge that actually arrives at the junction
         const setback = getStopSetback(u, v);
         paintStopLineOnEdge(u, v, setback);
         placeSignOnEdge(u, v, -(setback + 1.5), 'left', 'STOP', '', 1.0);
@@ -3339,27 +3586,19 @@
       const schoolFlashMats = [];
       const enforcementCameras = [];
 
-      [
-        ['M_ST33', 'J_ST34_ST32', 0.50, 9.0],          // St. Anthony's Pri (St 32 South)
-        ['J_ST34_ST32', 'J_AVE7_ST32', 0.60, 9.0],     // St. Anthony's Pri (St 32 North · Shot 07!)
-        ['J_ST34_ST32', 'PED_ST34_STANTHONY', 0.55, 9.0], // St. Anthony's Pri Gate D (St 34 · Shot 32!)
-        ['J_ST31_ST32', 'M_GOMBAK', 0.36, 9.0],        // Dazhong Pri (St 31 · Shot 10!)
-        ['J_BB_AVE2', 'J_AVE2_AVE4', 0.48, 16.2],      // Hong Kah Pri (LTA SchoolZone) / Dunearn Sec (Ave 2)
-        ['J_CCKA1_TWAVE', 'M_TWAVE_MID', 0.45, 12.6],  // Teck Whye Pri (Teck Whye Ave)
-        ['J_CCKWAY_CCKA1', 'J_TWLN_CCKA1', 0.50, 12.6] // South View Pri (CCK Ave 1)
-      ].forEach(([u, v, tPos, width]) => {
+      ((window.BBDC_GROUND_TRUTH || {}).schoolZones || []).map(z => [z.a, z.b, z.t, (ROAD_CLASSES[(findEdge(z.a, z.b) || {}).cls] || ROAD_CLASSES.local_access).totalWidth, z.len || 48, z.signA !== false, z.signB !== false]).forEach(([u, v, tPos, width, zoneLen, signA, signB]) => {
         const a = NODES[u], b = NODES[v]; if (!a || !b) return;
         const dx = b.x - a.x, dz = b.z - a.z;
         const segLen = Math.hypot(dx, dz);
         const g = new THREE.Group();
         g.position.set(a.x + dx * tPos, 0.172, a.z + dz * tPos);
         g.rotation.y = Math.atan2(dx, dz);
-        const rPad = new THREE.Mesh(new THREE.BoxGeometry(width - 0.6, 0.032, 48), schoolRedMat);
+        const rPad = new THREE.Mesh(new THREE.BoxGeometry(width - 0.6, 0.032, Math.min(zoneLen, segLen - 6)), schoolRedMat);
         rPad.receiveShadow = true; g.add(rPad);
         markingsGroup.add(g);
         const zoneDistA = segLen * tPos;
-        placeSignOnEdge(u, v, Math.max(18, zoneDistA - 32), 'left', 'SCHOOL', '40', 1.08);
-        placeSignOnEdge(v, u, Math.max(18, (segLen - zoneDistA) - 32), 'left', 'SCHOOL', '40', 1.08);
+        if (signA) placeSignOnEdge(u, v, Math.max(2, zoneDistA - zoneLen / 2 - 4), 'left', 'SCHOOL', '40', 1.08);
+        if (signB) placeSignOnEdge(v, u, Math.max(2, (segLen - zoneDistA) - zoneLen / 2 - 4), 'left', 'SCHOOL', '40', 1.08);
       });
 
       // =========================================================================
@@ -3370,50 +3609,7 @@
       // =========================================================================
       const GT = window.BBDC_GROUND_TRUTH || {};
 
-      // Stage 4 audit (Dec 2026): Teck Whye Lane used to be two straight edges through M_TWLN_MID. It is now the real ring
-      // road, so everything that sat on the old edges is replaced with positions measured from LTA layers
-      // (RoadHump, RoadCrossing, WordMarking, BusStopLocation). t = fraction along the edge a -> b.
-      (function retargetTeckWhyeGroundTruth() {
-        const pair = (it, u, v) => (it.a === u && it.b === v) || (it.a === v && it.b === u);
-        const onOld = it => (it.a === 'M_TWLN_MID' || it.b === 'M_TWLN_MID' || pair(it, 'M_TWAVE_MID', 'J_CCK_TWAVE') || pair(it, 'M_GOMBAK', 'J_AVE2_AVE5'));
-        ['busStops', 'humps', 'speedStrips', 'wordMarkings', 'raisedZebras', 'linkways', 'streetNameSigns'].forEach(k => {
-          if (Array.isArray(GT[k])) GT[k] = GT[k].filter(it => !onOld(it));
-        });
-        const add = (k, arr) => { GT[k] = (GT[k] || []).concat(arr); };
-        add('humps', [
-          { a: 'J_CCK_TWLN', b: 'TWLN_FORK', t: 0.19 },          // stem, 27 m from CCK Rd
-          { a: 'J_TWAVE_CRES', b: 'TWAVE_B1', t: 0.79 }          // Teck Whye Ave east of Teck Whye Cres
-        ]);
-        add('raisedZebras', [
-          { a: 'TWLN_NW', b: 'TWLN_N2', t: 0.86, label: 'Teck Whye Ln Raised Zebra (Blk 115)' },
-          { a: 'TWLN_NW', b: 'TWLN_NE', t: 0.22, label: 'Teck Whye Ln Raised Zebra (North Side)' },
-          { a: 'TWLN_NE', b: 'M_TWAVE_MID', t: 0.21, label: 'Teck Whye Ln Raised Zebra (Link)' }
-        ]);
-        add('wordMarkings', [
-          { a: 'TWLN_FORK', b: 'TWLN_SW', t: 0.76, side: 1, word: 'SLOW' },
-          { a: 'TWLN_SW', b: 'TWLN_W1', t: 0.31, side: -1, word: 'SLOW' },
-          { a: 'TWLN_W1', b: 'TWLN_W2', t: 0.71, side: 1, word: 'SLOW' },
-          { a: 'TWLN_W1', b: 'TWLN_W2', t: 0.71, side: -1, word: 'SLOW' },
-          { a: 'TWLN_NW', b: 'TWLN_N2', t: 0.30, side: 1, word: 'X-ING' },
-          { a: 'TWLN_NW', b: 'TWLN_N2', t: 0.48, side: 1, word: 'SLOW' },
-          { a: 'TWLN_N2', b: 'J_TWLN_CCKA1', t: 0.15, side: -1, word: 'X-ING' },
-          { a: 'TWLN_N2', b: 'J_TWLN_CCKA1', t: 0.20, side: -1, word: 'SLOW' },
-          { a: 'TWLN_E2', b: 'TWLN_E1', t: 0.80, side: 1, word: 'SLOW' },
-          { a: 'TWLN_E1', b: 'TWLN_SE', t: 0.42, side: 1, word: 'SLOW' },
-          { a: 'TWLN_E1', b: 'TWLN_SE', t: 0.42, side: -1, word: 'SLOW' },
-          { a: 'TWLN_SE', b: 'TWLN_FORK', t: 0.34, side: -1, word: 'SLOW' },
-          { a: 'TWLN_NE', b: 'M_TWAVE_MID', t: 0.48, side: -1, word: 'HUMP' },
-          { a: 'J_TWAVE_CRES', b: 'TWAVE_B1', t: 0.23, side: 1, word: 'HUMP' },
-          { a: 'AVE5_S1', b: 'AVE5_S2', t: 0.90, side: -1, word: 'SCHOOL' },   // were on the old straight Ave 5 edge south of the MRT
-          { a: 'AVE5_S1', b: 'AVE5_S2', t: 0.93, side: 1, word: 'SLOW' }
-        ]);
-        add('busStops', [
-          { a: 'TWLN_SW', b: 'TWLN_W1', t: 0.93, side: 1, code: '44411', desc: 'Blk 108' },
-          { a: 'TWLN_E1', b: 'TWLN_SE', t: 0.90, side: 1, code: '44421', desc: 'Blk 25' },
-          { a: 'TWLN_NE', b: 'TWLN_E3', t: 0.48, side: 1, code: '44439', desc: 'Blk 9' }
-        ]);
-        add('streetNameSigns', [{ a: 'J_CCK_TWLN', b: 'TWLN_FORK', t: 0.12, side: 1, text: 'Teck Whye Ln' }]);
-      })();
+      // Every list in GT is generated from the LTA layers on the real road geometry (see ground-truth/ and the 3-check rebuild notes).
 
       // Helper: elongated authentic Singapore LTA road-surface word texture (SLOW, SCHOOL, STOP, HUMP, STRIPS, BUS, X-ING, TAXI)
       const wordTexCache = {};
@@ -3500,14 +3696,17 @@
         g.position.set(zx, 0.17, zz); g.rotation.y = Math.atan2(dx, dz);
         const w = cls.totalWidth - 0.5;
         // Raised asphalt table
-        const tbl = new THREE.Mesh(new THREE.BoxGeometry(w, 0.10, 4.4), juncAsphaltMat);
-        tbl.position.y = 0.04; tbl.receiveShadow = true; g.add(tbl);
+        const flat = !!zb.flat;   // a zebra crossing at road level (no LTA "raised zebra crossing ahead" sign)
+        if (!flat) {
+          const tbl = new THREE.Mesh(new THREE.BoxGeometry(w, 0.10, 4.4), juncAsphaltMat);
+          tbl.position.y = 0.04; tbl.receiveShadow = true; g.add(tbl);
+        }
         // Crisp white zebra stripes
         const count = Math.max(5, Math.floor(w / 1.15));
         const sp = (w - 0.8) / count;
         for (let i = 0; i < count; i++) {
           const stripe = new THREE.Mesh(new THREE.BoxGeometry(sp * 0.54, 0.03, 3.2), whitePaintMat);
-          stripe.position.set(-w / 2 + 0.4 + sp * (i + 0.5), 0.10, 0); g.add(stripe);
+          stripe.position.set(-w / 2 + 0.4 + sp * (i + 0.5), flat ? 0.02 : 0.10, 0); g.add(stripe);
         }
         // Iconic Singapore Glowing Orange Belisha Beacons on both kerbs!
         const bGlowMat = new THREE.MeshStandardMaterial({ color: 0xff8c00, emissive: 0xff7b00, emissiveIntensity: 1.6, roughness: 0.2 });
@@ -3524,7 +3723,7 @@
           orb.position.set(bx, 2.92, 0); g.add(orb);
         });
         markingsGroup.add(g);
-        roadBumpZones.push({ x: zx, z: zz, dirX: dx / len, dirZ: dz / len, halfW: w * 0.52, halfL: 2.3, height: 0.08, kind: 'table' });
+        if (!flat) roadBumpZones.push({ x: zx, z: zz, dirX: dx / len, dirZ: dz / len, halfW: w * 0.52, halfL: 2.3, height: 0.08, kind: 'table' });
       });
 
       // 4. Official LTA Painted Asphalt Road Words (SLOW, SCHOOL, STOP, HUMP, STRIPS, BUS, TAXI, X-ING)
@@ -3553,7 +3752,7 @@
         const edge = findEdge(bs.a, bs.b);
         const cls = ROAD_CLASSES[edge ? edge.cls : 'primary_access'] || ROAD_CLASSES.primary_access;
         const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz);
-        if (len < 55) return;
+        if (len < 24) return;
         const dirX = dx / len, dirZ = dz / len;
         const leftX = dirZ, leftZ = -dirX;
         const side = bs.side || 1;
@@ -4122,11 +4321,11 @@
 
       // Spawn Optimized AI Traffic + Motorcycles (26 vehicles -> smooth FPS with realistic road hazards!)
       (function spawnTraffic() {
-        const publicEdges = ROAD_EDGES.filter(e => !e.skipRoadMesh && !e.isCircuitConnector);
+        const publicEdges = ROAD_EDGES.filter(e => !e.skipRoadMesh && !e.isCircuitConnector && Math.hypot(NODES[e.b].x - NODES[e.a].x, NODES[e.b].z - NODES[e.a].z) >= 45);
         const carCols = [0xf8fafc, 0x94a3b8, 0x1e3a8a, 0xdc2626, 0x334155, 0x0f766e, 0xe2e8f0];
         const motoCols = [0xef4444, 0x0284c7, 0x111827, 0xf59e0b];
         for (let i = 0; i < 26; i++) {
-          const edge = publicEdges[(i * 2) % publicEdges.length];
+          const edge = publicEdges[Math.floor(i * publicEdges.length / 26)];
           const fwd = i % 2 === 0;
           const fromId = fwd ? edge.a : edge.b, toId = fwd ? edge.b : edge.a;
           const a = NODES[fromId], b = NODES[toId];
@@ -4199,6 +4398,26 @@
         }
       })();
 
+      // A node where the road simply carries on (a bend, a mid-block crossing, a U-turn opening): traffic drives straight through it.
+      // tanHalf is the tangent of half the bend angle (left positive), used to join the two lane lines without a sideways step.
+      const throughTurnCache = {};
+      function throughTurn(fromId, nodeId) {
+        const key = fromId + '|' + nodeId;
+        if (key in throughTurnCache) return throughTurnCache[key];
+        let res = null;
+        const opts = roadAdj[nodeId] || [];
+        const nxt = opts.length === 2 ? opts.find(o => o.to !== fromId) : null;
+        if (nxt && opts.some(o => o.to === fromId)) {
+          const a = NODES[fromId], n = NODES[nodeId], b = NODES[nxt.to];
+          let th = Math.atan2(b.x - n.x, b.z - n.z) - Math.atan2(n.x - a.x, n.z - a.z);
+          while (th > Math.PI) th -= 2 * Math.PI;
+          while (th < -Math.PI) th += 2 * Math.PI;
+          if (Math.abs(th) < 1.75) res = { nxt, tanHalf: Math.tan(th / 2) };
+        }
+        throughTurnCache[key] = res;
+        return res;
+      }
+
       function chooseNextEdge(currId, prevId) {
         const opts = roadAdj[currId] || [];
         if (!opts.length) return null;
@@ -4261,13 +4480,17 @@
             if (dEnd < sInfo.stopDist + 5 && dEnd > sInfo.stopDist - 1.5 && (sInfo.state === 'R' || sInfo.state === 'A')) tSpd = 0;
             c.speed += (tSpd - c.speed) * Math.min(1, dt * 4);
             c.dist += c.speed * dt;
-            if (c.dist >= c.segLen - 8) {
-              const nxt = chooseNextEdge(c.toId, c.fromId);
+            const thruC = dEnd < 12 ? throughTurn(c.fromId, c.toId) : null;
+            const trimC = thruC ? Math.max(-8, Math.min(8, (cls.totalWidth * 0.5 + 1.0) * thruC.tanHalf)) : 8;
+            if (c.dist >= c.segLen - trimC) {
+              const nxt = thruC ? thruC.nxt : chooseNextEdge(c.toId, c.fromId);
+              const carryC = thruC ? c.dist - (c.segLen - trimC) : 0;
               if (nxt) {
                 c.fromId = c.toId; c.toId = nxt.to; c.edge = nxt.edge;
                 const a = NODES[c.fromId], b = NODES[c.toId];
                 c.segLen = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-                c.dirX = (b.x - a.x) / c.segLen; c.dirZ = (b.z - a.z) / c.segLen; c.dist = 8;
+                c.dirX = (b.x - a.x) / c.segLen; c.dirZ = (b.z - a.z) / c.segLen;
+                c.dist = thruC ? Math.max(-8, Math.min(8, ((ROAD_CLASSES[c.edge.cls] || ROAD_CLASSES.primary_access).totalWidth * 0.5 + 1.0) * thruC.tanHalf)) + carryC : 8;
               } else c.dist = 8;
             }
             const pos = computeLHTPos(c.fromId, c.toId, c.dist, cls, 0, true);
@@ -4282,11 +4505,19 @@
           v.laneIndex = pickAILane(v.kind, v.edge, cls, v.seed);
           const dEnd = v.segLen - v.dist;
           let tSpd = v.maxSpeed, brk = false, emerg = false;
-          const sInfo = getSignalInfoForApproach(v.toId, v.fromId, v.dirX, v.dirZ);
+          // The light this vehicle must obey may be a few short road pieces ahead (each bend is its own piece)
+          let sgNode = v.toId, sgFrom = v.fromId, sgD = dEnd;
+          for (let h = 0; h < 5 && !signalByNodeId[sgNode] && sgD < 90; h++) {
+            const tt = throughTurn(sgFrom, sgNode);
+            if (!tt) break;
+            const n0 = NODES[sgNode], n1 = NODES[tt.nxt.to];
+            sgD += Math.hypot(n1.x - n0.x, n1.z - n0.z); sgFrom = sgNode; sgNode = tt.nxt.to;
+          }
+          const sInfo = sgNode === v.toId ? getSignalInfoForApproach(v.toId, v.fromId, v.dirX, v.dirZ) : getSignalInfoForApproach(sgNode, sgFrom, null, null);
           // Red or amber: slow down early at about 2.2 m/s² and stop just behind the line.
           // On amber the vehicle carries on only if stopping would need harsh braking.
-          if ((sInfo.state === 'R' || sInfo.state === 'A') && dEnd > sInfo.stopDist - 1.5) {
-            const gapL = dEnd - sInfo.stopDist - (v.length * 0.5 + 0.8);   // front bumper 0.8 m short of the line
+          if ((sInfo.state === 'R' || sInfo.state === 'A') && sgD > sInfo.stopDist - 1.5) {
+            const gapL = sgD - sInfo.stopDist - (v.length * 0.5 + 0.8);   // front bumper 0.8 m short of the line
             const needL = gapL > 0.5 ? (v.speed * v.speed) / (2 * gapL) : (v.speed > 1.5 ? 99 : 0);
             if (sInfo.state === 'R' || needL < 3.2) {
               const vL = Math.sqrt(2 * 2.2 * Math.max(0, gapL));
@@ -4326,10 +4557,13 @@
           v.brakeMat.color.setHex(isBrk ? 0xff2222 : 0x550000);
           if (v.brakeMat.emissive) { v.brakeMat.emissive.setHex(isBrk ? 0xff1111 : 0x220000); v.brakeMat.emissiveIntensity = isBrk ? 2.2 : 0.25; }
           v.dist += v.speed * dt;
-          if (v.dist >= v.segLen - 8) {
-            const nxt = chooseNextEdge(v.toId, v.fromId);
+          const thru = dEnd < 12 ? throughTurn(v.fromId, v.toId) : null;
+          const endTrim = thru ? Math.max(-6, Math.min(6, getExactLaneOffset(cls, v.laneIndex) * thru.tanHalf)) : 8;
+          if (v.dist >= v.segLen - endTrim) {
+            const nxt = thru ? thru.nxt : chooseNextEdge(v.toId, v.fromId);
+            const carry = thru ? v.dist - (v.segLen - endTrim) : 0;
             let blocked = false;
-            if (nxt && egoPos) {
+            if (nxt && egoPos && !thru) {
               // A vehicle leaving a junction must not appear in the space just ahead of the learner car: it waits at the junction mouth instead
               const nCls0 = ROAD_CLASSES[nxt.edge.cls] || ROAD_CLASSES.primary_access;
               const land = computeLHTPos(v.toId, nxt.to, 8, nCls0, pickAILane(v.kind, nxt.edge, nCls0, v.seed), false);
@@ -4359,11 +4593,23 @@
               v.dirX = (b.x - a.x) / v.segLen; v.dirZ = (b.z - a.z) / v.segLen;
               const nCls = ROAD_CLASSES[v.edge.cls] || ROAD_CLASSES.primary_access;
               v.maxSpeed = (nCls.speedLimit / 3.6) * (v.kind === 'bus' ? 0.72 : (v.kind === 'moto' ? 0.92 : 0.84));
-              v.dist = 8;
+              v.laneIndex = pickAILane(v.kind, v.edge, nCls, v.seed);
+              v.dist = thru ? Math.max(-6, Math.min(6, getExactLaneOffset(nCls, v.laneIndex) * thru.tanHalf)) + carry : 8;
+              v.yawSnap = !thru;
             } else v.dist = 8;
           }
-          const pos = computeLHTPos(v.fromId, v.toId, v.dist, cls, v.laneIndex, false);
-          v.mesh.position.set(pos.x, 0.16, pos.z); v.mesh.rotation.y = Math.atan2(pos.dirX, pos.dirZ);
+          const pos = computeLHTPos(v.fromId, v.toId, v.dist, ROAD_CLASSES[v.edge.cls] || cls, v.laneIndex, false);
+          // Through a bend the body swings round over about 4 m of travel instead of snapping to the new heading
+          const yawT = Math.atan2(pos.dirX, pos.dirZ);
+          if (v.yaw === undefined || v.yawSnap) { v.yaw = yawT; v.yawSnap = false; }
+          else {
+            let dy = yawT - v.yaw;
+            while (dy > Math.PI) dy -= 2 * Math.PI;
+            while (dy < -Math.PI) dy += 2 * Math.PI;
+            const stepY = (v.speed / 8) * dt;
+            v.yaw += Math.max(-stepY, Math.min(stepY, dy));
+          }
+          v.mesh.position.set(pos.x, 0.16, pos.z); v.mesh.rotation.y = v.yaw;
         }
       }
 
@@ -4396,16 +4642,40 @@
         let best = null;
         const offer = (h) => { if (!best || h.vCap < best.vCap - 1e-6 || (Math.abs(h.vCap - best.vCap) <= 1e-6 && h.need > best.need)) best = h; };
 
-        if (signalsGroup.visible && signalByNodeId[seg.to]) {
-          const sInfo = getSignalInfoForApproach(seg.to, seg.from, dirX, dirZ);
+        // The light to obey is the next one along the route. Roads are drawn as many short pieces, so it may be several pieces ahead.
+        let sigSeg = null, sigDist = distToNode;
+        if (signalsGroup.visible) {
+          if (signalByNodeId[seg.to]) sigSeg = seg;
+          else if (!driverState.manualMode && activeRoute !== 'all' && routeMetrics[activeRoute] && seg.nodeS !== undefined) {
+            const segsAll = routeMetrics[activeRoute].segments;
+            const dNow = progress * routeMetrics[activeRoute].totalMeters;
+            if (segsAll[seg.index] === seg) {
+              for (let k = seg.index + 1; k < segsAll.length && k <= seg.index + 8; k++) {
+                const s2 = segsAll[k];
+                if (s2.nodeS === undefined) break;
+                const d2 = s2.nodeS - dNow;
+                if (d2 > 180) break;
+                if (signalByNodeId[s2.to]) { sigSeg = s2; sigDist = d2; break; }
+              }
+            }
+          }
+        }
+        if (sigSeg) {
+          const sInfo = sigSeg === seg ? getSignalInfoForApproach(seg.to, seg.from, dirX, dirZ) : getSignalInfoForApproach(sigSeg.to, sigSeg.from, null, null);
           // Distance left before the front bumper is 0.6 m short of the stop line (the car's reference point is 2.05 m behind its bumper)
-          const gapNow = distToNode - sInfo.stopDist - CAR_NOSE - 0.6;
+          const gapNow = sigDist - sInfo.stopDist - CAR_NOSE - 0.6;
           // Amber means stop, unless the car is already so close that stopping would need harsh braking (more than 3 m/s²)
           // Once that decision is made the car carries on through; it never brakes hard at or past the line.
           const needDecel = gapNow > 0.5 ? (egoV * egoV) / (2 * gapNow) : (egoV > 1.0 ? 99 : 0);
-          const commitKey = seg.index + ':' + seg.to;
-          if (sInfo.state === 'G') perfectState.lightCommitKey = null;
-          else if (sInfo.state === 'A' && needDecel > 3.0) perfectState.lightCommitKey = commitKey;
+          const commitKey = sigSeg.index + ':' + sigSeg.to;
+          if (sInfo.state === 'G') { perfectState.lightCommitKey = null; perfectState.lightAmberKey = null; }
+          else if (sInfo.state === 'A') {
+            // Decided once, when the amber is first seen: a car already braking for the line must not change its mind near it
+            if (perfectState.lightAmberKey !== commitKey) {
+              perfectState.lightAmberKey = commitKey;
+              if (needDecel > 3.0) perfectState.lightCommitKey = commitKey;
+            }
+          }
           else if (sInfo.state === 'R' && gapNow <= -0.6 && egoV > 1.5) perfectState.lightCommitKey = commitKey;
           const tooCloseForAmber = perfectState.lightCommitKey === commitKey;
           if ((sInfo.state === 'R' || sInfo.state === 'A') && gapNow > -1.6 && !tooCloseForAmber) {
@@ -4435,8 +4705,11 @@
             if (!p.inRoad) continue;
             const dx = p.mesh.position.x - ex, dz = p.mesh.position.z - ez;
             const fwd = dx * dirX + dz * dirZ;
-            const lat = Math.abs(dx * (-dirZ) + dz * dirX);
-            if (fwd > 1 && fwd < look && lat < (fwd < 22 ? 4.8 : 3.8)) {
+            const latS = dx * (-dirZ) + dz * dirX, lat = Math.abs(latS);
+            // Someone still walking towards the car's line counts from further out, so the car eases off early instead of braking late
+            const vLat = p.isCrosser ? (p.leftX * (-dirZ) + p.leftZ * dirX) * p.targetSide : 0;
+            const closing = latS * vLat < 0 && lat < 13;
+            if (fwd > 1 && fwd < look && (lat < (fwd < 22 ? 4.8 : 3.8) || closing)) {
               const stopGap = Math.max(0, fwd - 7.0);
               const mustStop = stopGap < 1.2;
               offer({
@@ -5120,7 +5393,7 @@
         if (seg.from === 'BBDC_GATE_EXIT' && seg.to === 'GATE_50') return { tag: 'GATE 50 · 20', cls: 'z20', cruiseKmh: 16, is40: false };
         if (seg.clsKey === 'circuit_access') return { tag: 'CIRCUIT · 20', cls: 'z20', cruiseKmh: 16, is40: false };
         if (cls.silver || rn.includes('silver')) return { tag: 'SILVER ZONE · 40', cls: 'z40', cruiseKmh: 37, is40: true };
-        if (rn.includes('school') || rn.includes('pri') || rn.includes('sec')) return { tag: 'SCHOOL ZONE · 40', cls: 'z40', cruiseKmh: 37, is40: true };
+        if (rn.includes('school zone')) return { tag: (cls.speedLimit <= 40 || rn.includes('lights flash')) ? 'SCHOOL ZONE · 40' : 'SCHOOL ZONE · SLOW', cls: 'z40', cruiseKmh: 37, is40: true };
         if (cls.friendly || cls.speedLimit <= 40) return { tag: 'FRIENDLY ST · 40', cls: 'z40', cruiseKmh: 37, is40: true };
         if (cls.speedLimit >= 70) return { tag: 'ARTERIAL · 70', cls: 'z70', cruiseKmh: 66, is40: false };
         if (cls.speedLimit >= 60) return { tag: 'ARTERIAL · 60', cls: 'z70', cruiseKmh: 57, is40: false };
@@ -5236,6 +5509,19 @@
             badge, badgeCls, actionLabel, maneuverTip, nextRoadShort
           });
         }
+        // Key steps: a stretch that only follows the road round a bend is folded into the step it leads to, so the list
+        // reads junction to junction. dispNum = the number the learner sees; keyIdx = the key step a bend stretch leads to.
+        let keyCount = 0;
+        steps.forEach((st, i) => {
+          const toN = NODES[st.seg.to] || {};
+          st.minor = !!(toN.bend && st.turnDir === 0 && i < steps.length - 1 && !st.isStopSign && !st.isUturn && !st.isGateExit && !st.isGateReturn && !st.isCircuitFinal);
+          if (!st.minor) keyCount++;
+          st.dispNum = st.minor ? keyCount + 1 : keyCount;
+        });
+        for (let i = steps.length - 1, key = steps.length - 1; i >= 0; i--) {
+          if (!steps[i].minor) key = i;
+          steps[i].keyIdx = key; steps[i].keyCount = keyCount;
+        }
         perfectState.stepsByRoute[routeKey] = steps;
         return steps;
       }
@@ -5255,7 +5541,7 @@
       // Distance from the junction node back to the painted STOP line on the approach fromId -> toId.
       // The line sits 1.6 m before the edge of the widest road being joined.
       function getStopSetback(fromId, toId) {
-        if (fromId === 'BBDC_GATE_EXIT' && toId === 'GATE_50') return 7.0;
+        if (fromId === 'BBDC_GATE_EXIT' && toId === 'GATE_50') return 8.3;
         let maxHalf = 3.4;
         ROAD_EDGES.forEach(e => {
           if (e.skipRoadMesh || e.isCircuitConnector) return;
@@ -5373,7 +5659,7 @@
         const stopNodeDist = new Array(N).fill(0);
         for (let i = 0; i < N; i++) {
           const st = steps[i];
-          if (st.isGateExit) stopNodeDist[i] = 9.5;
+          if (st.isGateExit) stopNodeDist[i] = 10.8;
           else if (st.isStopSign) stopNodeDist[i] = getStopNodeDist(segs[i].from, segs[i].to);
         }
         for (let j = 0; j < N - 1; j++) {
@@ -5402,8 +5688,13 @@
             continue;
           }
           if (turn.angleDeg < 6 || Math.abs(crossY) < 0.08) {
-            sB[j] = g1.len - Math.min(g1.len * 0.24, 6.5);
-            sA[j + 1] = Math.min(g2.len * 0.24, 6.5);
+            // Straight on. Where the two roads differ in width the lane sits at a different distance from the centre line,
+            // so the car has to move sideways as it crosses: spread that over the junction (up to ~45 m) instead of 13 m.
+            const jog = Math.abs(off2 - off1);
+            const half = Math.max(6.5, Math.min(24, 0.5 * Math.sqrt(6 * jog / 0.018)));
+            const before = Math.max(6.5, Math.min(half, getStopSetback(segs[j].from, segs[j].to) - 1));   // stay straight up to the stop line
+            sB[j] = g1.len - Math.min(g1.len * 0.4, before);
+            sA[j + 1] = Math.min(g2.len * 0.4, 2 * half - before);
             corner[j] = { kind: 'join' };
             continue;
           }
@@ -5737,14 +6028,16 @@
           return;
         }
         const steps = perfectState.stepsByRoute[routeKey] || [];
+        const activeKey = steps[perfectState.stepIndex] ? steps[perfectState.stepIndex].keyIdx : -1;
         steps.forEach((st, idx) => {
+          if (st.minor) return;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'step-item-btn' + (idx === perfectState.stepIndex ? ' active' : '');
+          btn.className = 'step-item-btn' + (idx === activeKey ? ' active' : '');
           btn.dataset.stepIdx = String(idx);
           btn.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:10.5px;font-weight:800;color:#fff;">${st.stepNum}. ${st.actionLabel}</span>
+              <span style="font-size:10.5px;font-weight:800;color:#fff;">${st.dispNum}. ${st.actionLabel}</span>
               <span class="step-tag ${st.badgeCls}">${st.badge}</span>
             </div>
             <div style="display:flex;align-items:center;justify-content:space-between;font-size:9.5px;color:#94a3b8;">
@@ -5761,9 +6054,11 @@
         perfectState.lastRenderedStepIdx = idx;
         const steps = perfectState.stepsByRoute[activeRoute] || [];
         const sc = document.getElementById('coach-step-counter');
-        if (sc) sc.textContent = steps.length ? `Step ${idx + 1} / ${steps.length}` : 'All Routes';
+        const cur = steps[idx];
+        if (sc) sc.textContent = cur ? `Step ${cur.dispNum} / ${cur.keyCount}` : 'All Routes';
+        const keyIdx = cur ? cur.keyIdx : idx;
         document.querySelectorAll('#coach-steps-list .step-item-btn').forEach(b => {
-          const on = Number(b.dataset.stepIdx) === idx;
+          const on = Number(b.dataset.stepIdx) === keyIdx;
           b.classList.toggle('active', on);
           if (on && perfectState.activeTab === 'steps') b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
@@ -5777,7 +6072,10 @@
         const st = steps[clamped];
         const m = routeMetrics[activeRoute];
         // Position cleanly ~78m before the maneuver so learner sees full M-S-M-BS-Brake-Turn-Accel sequence!
-        const leadDist = st.isGateExit ? st.seg.startDist : Math.max(st.seg.startDist + 2, st.seg.endDist - Math.min(st.seg.length * 0.85, 78));
+        let g0 = clamped;                                   // first bend stretch that leads into this step
+        while (g0 > 0 && steps[g0 - 1].minor) g0--;
+        const runUp = st.seg.endDist - steps[g0].seg.startDist;
+        const leadDist = st.isGateExit ? st.seg.startDist : Math.max(steps[g0].seg.startDist + 2, st.seg.endDist - Math.min(runUp * 0.85, 78));
         progress = Math.max(0, Math.min(0.995, leadDist / m.totalMeters));
         perfectState.stepIndex = clamped;
         perfectState.routeFinished = false;
@@ -5796,7 +6094,7 @@
         syncPlayButtons();
         highlightActiveStepInTab(clamped);
         updateCarAtProgress(0.016);
-        showCockpitToast(`Step ${clamped + 1}/${steps.length}: ${st.actionLabel}`);
+        showCockpitToast(`Step ${st.dispNum}/${st.keyCount}: ${st.actionLabel}`);
       }
 
       function syncPlayButtons() {
@@ -5917,9 +6215,12 @@
 
         // 2. Compute upcoming road hump proximity
         let nearestHumpDist = 999;
-        for (let i = 0; i < step.humps.length; i++) {
-          const dH = step.humps[i] - curDist;
-          if (dH > -4 && dH < nearestHumpDist) nearestHumpDist = dH;
+        for (let k = 0; k < 4; k++) {            // this step and the next three (a hump can sit just after a bend or junction)
+          const hs = (steps[stepIdx + k] || {}).humps || [];
+          for (let i = 0; i < hs.length; i++) {
+            const dH = hs[i] - curDist;
+            if (dH > -4 && dH < nearestHumpDist) nearestHumpDist = dH;
+          }
         }
 
         // 3. Evaluate live red lights, crossing pedestrians & traffic ahead
@@ -5961,6 +6262,7 @@
           if (!blocker) perfectState.giveWayT = 0;
         }
 
+        perfectState.hazardKind = hazard.kind || null;      // what the car is reacting to (read by the audit tools)
         // 4. Compute realistic physical target speed (m/s)
         let targetMps = step.zone.cruiseKmh / 3.6;
         if (nextStep && nextStep.zone.cruiseKmh < step.zone.cruiseKmh && distToEnd < 52) {
@@ -6242,7 +6544,7 @@
               : `Small, smooth steering at steady speed. Keep the right signal on for the ${step.isUturn ? 'U-turn' : 'right turn'} ahead.`;
             cue.calloutTone = 'go'; cue.msmbActive = 'gas'; cue.msmbDone = { mir: true, sig: true, brk: true, bs: true, gas: false };
           }
-        } else if (step.isGateExit && distToEnd >= 9.5) {
+        } else if (step.isGateExit && distToEnd >= 10.8) {
           if (distToEnd >= 25) {
             cue.phaseBadge = 'GATE 50 · 1. MIRROR & MOVE';
             cue.title = 'Exit Perpendicular (90°) — Check Mirrors';
@@ -7435,11 +7737,19 @@
           }
         });
       });
-      document.getElementById('btn-prev-step').addEventListener('click', () => { ensureAudio(); jumpToRouteStep(Math.max(0, perfectState.stepIndex - 1)); });
+      document.getElementById('btn-prev-step').addEventListener('click', () => {
+        ensureAudio();
+        const steps = perfectState.stepsByRoute[activeRoute] || [];
+        let j = (steps[perfectState.stepIndex] ? steps[perfectState.stepIndex].keyIdx : 0) - 1;
+        while (j > 0 && steps[j].minor) j--;
+        jumpToRouteStep(Math.max(0, j));
+      });
       document.getElementById('btn-next-step').addEventListener('click', () => {
         ensureAudio();
         const steps = perfectState.stepsByRoute[activeRoute] || [];
-        jumpToRouteStep(Math.min(Math.max(0, steps.length - 1), perfectState.stepIndex + 1));
+        const curKey = steps[perfectState.stepIndex] ? steps[perfectState.stepIndex].keyIdx : 0;
+        const nxt = steps[Math.min(steps.length - 1, curKey + 1)];
+        jumpToRouteStep(nxt ? nxt.keyIdx : curKey);
       });
       document.getElementById('btn-play').addEventListener('click', function () {
         ensureAudio();
