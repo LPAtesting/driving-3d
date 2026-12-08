@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BBDC Class 3A — Stage 3 Circuit &amp; Stage 4 Test Routes 1–8 (3D)</title>
+  <link rel="stylesheet" href="./styles.css?v=11">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-kicker">BBDC Singapore · Class 3A Auto</div>
+        <h1 class="brand-title">Circuit &amp; Test Routes 3D</h1>
+        <p class="brand-sub">Stage 3 Circuit (15 Spots) + Stage 4 Test Routes 1–8 + Honda Jazz GK3</p>
+        <div class="progress-row">
+          <span id="prog-text">0 / 30 reviewed</span>
+          <span id="prog-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+
+      <div class="sidebar-footer">
+        <strong>BBDC Class 3A Guide:</strong> 1:1 Bukit Batok Circuit, Honda Jazz GK3 &amp; Test Routes 1–8 · Official Handbook &amp; 2026 BTT/FTT.
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-pane" id="main-pane">
+      <div class="main-inner">
+        <div class="collapsed-nav-bar">
+          <button class="btn sm sidebar-toggle-btn" id="btn-restore-sidebar" title="Restore left curriculum sidebar">☰ Show Sidebar</button>
+          <span class="collapsed-nav-hint">Ultrawide Theater Mode · Press <code>F</code> for Fullscreen</span>
+        </div>
+        <header class="lesson-header" id="page-header"></header>
+
+        <!-- PERSISTENT REAL-SCALE 3D STAGE -->
+        <section class="viewport-card" id="viewport-card">
+          <div class="viewport-topbar">
+            <div class="vp-mode-group">
+              <button class="vp-btn active" id="mode-watch">▶ Watch Drill</button>
+              <button class="vp-btn" id="mode-drive">🚗 Drive Circuit</button>
+              <span class="vp-divider"></span>
+              <button class="vp-btn active" id="btn-mirrors">3 Mirrors: ON</button>
+            </div>
+            <div class="vp-cam-group">
+              <button class="vp-btn active" data-cam="orbit">Orbit</button>
+              <button class="vp-btn" data-cam="chase">Chase</button>
+              <button class="vp-btn" data-cam="driver">Driver POV</button>
+              <button class="vp-btn" data-cam="top">Top View</button>
+              <button class="vp-btn" data-cam="overview">Full Circuit</button>
+              <span class="vp-divider"></span>
+              <button class="vp-btn sidebar-toggle-btn" id="btn-s3-sidebar" title="Hide or show sidebar for 3440×1440 ultrawide theater layout">☰ Hide Sidebar</button>
+              <button class="vp-btn" id="btn-s3-fullscreen" title="True Fullscreen 3D Circuit (Press F)">⛶ Fullscreen</button>
+            </div>
+          </div>
+
+          <div class="viewport-stage">
+            <div id="three-canvas-wrap"></div>
+
+            <!-- Loading Spinner -->
+            <div class="vp-loading" id="vp-loading">
+              <div class="spinner"></div>
+              <div>Building Strict-Scale BBDC Circuit &amp; Loading Honda Jazz GK3…</div>
+            </div>
+
+            <!-- Live Central Traffic Signal Status -->
+            <div class="vp-signal-pill">
+              <span class="sig-dot green" id="sig-dot"></span>
+              <span id="sig-label">Central Light: Auto 38s</span>
+            </div>
+
+            <!-- Live Driver Head-Check Indicator Pill (Driver POV) -->
+            <div class="s3-head-pill hidden" id="s3-head-pill">👀 Checking Mirrors</div>
+
+            <!-- Live 3-Mirror Real-Time Render Strip -->
+            <div class="mirrors-hud" id="mirrors-hud">
+              <div class="mirror-box" id="mbox-left">
+                <div class="mirror-hdr"><span>Left Mirror</span><span>L</span></div>
+                <canvas class="mirror-canvas" id="mirror-left" width="160" height="88"></canvas>
+                <div class="mirror-note hidden" id="mnote-left"></div>
+              </div>
+              <div class="mirror-box center-mirror" id="mbox-center">
+                <div class="mirror-hdr"><span>Center Rearview</span><span>C</span></div>
+                <canvas class="mirror-canvas" id="mirror-center" width="200" height="88"></canvas>
+                <div class="mirror-note hidden" id="mnote-center"></div>
+              </div>
+              <div class="mirror-box" id="mbox-right">
+                <div class="mirror-hdr"><span>Right Mirror</span><span>R</span></div>
+                <canvas class="mirror-canvas" id="mirror-right" width="160" height="88"></canvas>
+                <div class="mirror-note hidden" id="mnote-right"></div>
+              </div>
+            </div>
+
+            <!-- Active Step / Coaching Callout -->
+            <div class="vp-callout" id="vp-callout">
+              <div class="vp-callout-step" id="vp-callout-step">LOADING…</div>
+              <div class="vp-callout-title" id="vp-callout-title">Initializing BBDC Circuit</div>
+              <div class="vp-callout-cues" id="vp-callout-cues">
+                <div class="vp-cue-row mark hidden" id="vp-cue-mark"><span class="vp-cue-lbl">👁️ MARK</span><span id="vp-cue-mark-txt"></span></div>
+                <div class="vp-cue-row mirror hidden" id="vp-cue-mirror"><span class="vp-cue-lbl">🪞 MIRROR</span><span id="vp-cue-mirror-txt"></span></div>
+                <div class="vp-cue-row action hidden" id="vp-cue-action"><span class="vp-cue-lbl">🎯 DO NOW</span><span id="vp-cue-action-txt"></span></div>
+              </div>
+              <p class="vp-callout-desc" id="vp-callout-desc">Preparing Honda Jazz GK3 telemetry…</p>
+              <button type="button" class="vp-proceed-hint hidden" id="vp-proceed-hint">🖱️ Double-click 3D scene (or Space) to proceed →</button>
+            </div>
+
+            <!-- Live Cockpit Telemetry -->
+            <div class="vp-telemetry">
+              <div class="tel-row">
+                <span class="tel-label">Gear</span>
+                <div class="gear-strip">
+                  <span class="gear-chip" id="gear-P">P</span>
+                  <span class="gear-chip" id="gear-R">R</span>
+                  <span class="gear-chip" id="gear-N">N</span>
+                  <span class="gear-chip on" id="gear-D">D</span>
+                </div>
+              </div>
+              <div class="tel-row">
+                <span class="tel-label">Speed</span>
+                <div class="s3-speed-wrap">
+                  <svg class="s3-speedo-svg" viewBox="0 0 64 46" aria-label="Speedometer">
+                    <path d="M 10 36 A 24 24 0 1 1 54 36" fill="none" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                    <path id="s3-speedo-arc" d="M 10 36 A 24 24 0 1 1 54 36" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="84" stroke-dashoffset="84"/>
+                    <line id="s3-speedo-needle" class="s3-speedo-needle" x1="32" y1="32" x2="14" y2="32" stroke="#f43f5e" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="32" cy="32" r="3.4" fill="#e2e8f0"/>
+                  </svg>
+                  <span class="tel-val" id="tel-speed">0 km/h</span>
+                </div>
+              </div>
+              <div class="tel-row">
+                <span class="tel-label">Steer</span>
+                <div class="steer-mini">
+                  <svg class="steer-wheel-svg" id="steer-wheel-svg" viewBox="0 0 36 36">
+                    <circle cx="18" cy="18" r="14" fill="none" stroke="#94a3b8" stroke-width="3.2"/>
+                    <line x1="4" y1="18" x2="32" y2="18" stroke="#94a3b8" stroke-width="2.5"/>
+                    <line x1="18" y1="18" x2="18" y2="32" stroke="#94a3b8" stroke-width="2.5"/>
+                    <circle cx="18" cy="4.5" r="2.6" fill="#f59e0b"/>
+                  </svg>
+                  <span class="tel-val" id="tel-steer">0°</span>
+                </div>
+              </div>
+              <div class="tel-row">
+                <span class="tel-label">Signal</span>
+                <span class="tel-val" id="tel-sig">OFF</span>
+              </div>
+              <div class="tel-row">
+                <span class="tel-label">Handbrake</span>
+                <span class="tel-val green" id="tel-hb">RELEASED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Watch Mode Playback Controls -->
+          <div class="viewport-controls" id="viewport-controls">
+            <button class="play-btn" id="btn-prev-step" title="Previous Step (Left Arrow)">⏮</button>
+            <button class="play-btn primary-play" id="btn-play" title="Proceed / Play / Pause (Space)">▶</button>
+            <button class="play-btn" id="btn-next-step" title="Proceed to Next Step (Double-click scene or Right Arrow)">⏭</button>
+            <button class="play-btn" id="btn-restart" title="Restart from Step 1">↺</button>
+            <input type="range" class="scrubber" id="vp-scrubber" min="0" max="15" step="0.05" value="0">
+            <span class="time-readout" id="vp-time">0.0s / 15.0s</span>
+            <button class="vp-btn" id="btn-speed">1×</button>
+            <button class="vp-btn active" id="btn-step-mode" title="Auto-pause at every key sighting &amp; mirror step — double-click 3D scene to proceed">⏸ Step-by-Step: ON</button>
+          </div>
+
+          <!-- Drive Mode Controls Bar -->
+          <div class="drive-help-bar hidden" id="drive-help-bar">
+            <div>
+              <span class="kbd">W/S</span> Accel/Brake &middot;
+              <span class="kbd">A/D</span> Steer &middot;
+              <span class="kbd">Q/E</span> Signal L/R &middot;
+              <span class="kbd">Z/C</span> Blind Spot &middot;
+              <span class="kbd">X</span> Peek F/R &middot;
+              <span class="kbd">Space</span> Handbrake &middot;
+              <span class="kbd">1–4</span> P/R/N/D &middot;
+              <span class="kbd">F</span> Fullscreen
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="vp-btn" id="drv-g-P">P</button>
+              <button class="vp-btn" id="drv-g-R">R</button>
+              <button class="vp-btn" id="drv-g-N">N</button>
+              <button class="vp-btn active" id="drv-g-D">D</button>
+              <button class="vp-btn" id="drv-hb">Handbrake</button>
+              <button class="vp-btn" id="drv-sig-l">← Sig L</button>
+              <button class="vp-btn" id="drv-sig-r">Sig R →</button>
+              <button class="vp-btn" id="drv-bs-l" title="Hold Z: Check Left Blind Spot">← B/S (Z)</button>
+              <button class="vp-btn" id="drv-bs-r" title="Hold C: Check Right Blind Spot">B/S (C) →</button>
+              <button class="vp-btn" id="drv-reset">↺ Reset Spot</button>
+            </div>
+          </div>
+
+          <!-- Clickable Step Chips -->
+          <div class="step-strip" id="step-strip"></div>
+        </section>
+
+        <!-- PERSISTENT STAGE 4 TEST ROUTES 1–8 3D SIMULATOR STAGE -->
+        <section class="viewport-card routes-viewport-card" id="routes-viewport-card" style="display:none;">
+          <div class="viewport-topbar">
+            <div class="vp-mode-group">
+              <span style="font-size:11.5px;font-weight:700;color:#fde68a;padding:0 6px;">🛣️ Stage 4 · Bukit Batok / CCK Test Routes (1–8)</span>
+              <span class="vp-divider"></span>
+              <button class="vp-btn" id="rt-btn-gate50">📍 Gate 50</button>
+            </div>
+            <div class="vp-cam-group">
+              <button class="vp-btn sidebar-toggle-btn" id="rt-btn-sidebar" title="Hide or show sidebar for 3440×1440 ultrawide theater layout">☰ Hide Sidebar</button>
+              <button class="vp-btn" id="rt-btn-expand">⛶ Tall View</button>
+              <button class="vp-btn" id="rt-btn-fullscreen" title="True Fullscreen 3440×1440 Stage 4 Simulator (F)">⛶ Fullscreen</button>
+              <a class="vp-btn" id="rt-btn-popout" href="./routes-sim.html?route=1" target="_blank" style="text-decoration:none;">↗ Standalone Tab</a>
+            </div>
+          </div>
+          <iframe id="routes-sim-frame" class="routes-iframe" title="BBDC Test Routes 1-8 3D Simulator" allow="fullscreen" allowfullscreen></iframe>
+        </section>
+
+        <!-- DYNAMIC PAGE CONTENT -->
+        <div id="page-content"></div>
+
+        <!-- FOOTER PREV/NEXT -->
+        <footer class="footer-nav" id="footer-nav"></footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Local Vendored Three.js r128 (Works 100% Offline!) -->
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
+  <script src="./vendor/GLTFLoader.js"></script>
+  <!-- Stage 3 Curriculum, Strict CAD Circuit, Shared 3D Honda Cockpit Rig, Tactical Diagrams, 3D Engine, Stage 4 Test Routes & App Controller -->
+  <script src="./bbdc-circuit-builder.js?v=11"></script>
+  <script src="./honda-cockpit-rig.js?v=11"></script>
+  <script src="./stage3-data.js?v=11"></script>
+  <script src="./stage3-diagrams.js?v=11"></script>
+  <script src="./stage3-engine.js?v=11"></script>
+  <script src="./routes-data.js?v=5"></script>
+  <script src="./app.js?v=12"></script>
+</body>
+</html>
