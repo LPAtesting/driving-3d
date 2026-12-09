@@ -169,7 +169,7 @@
           postToRoutesFrame({ type: 'bbdc-select-route', route: pendingIframeRouteId });
         }
       }, { once: true });
-      frame.src = './routes-sim.html?route=' + encodeURIComponent(rid) + '&embed=1&v=6';
+      frame.src = './routes-sim.html?route=' + encodeURIComponent(rid) + '&embed=1&v=7';
     } else {
       pendingIframeRouteId = rid;
       postToRoutesFrame({ type: 'bbdc-set-active', active: true });

@@ -155,8 +155,8 @@ window.STAGE3_DIAGRAMS = (function () {
 
     // Clickable Stage 3.1 spot pins (one per entry in stage31Spots)
     spots.forEach((sp, i) => {
-      const px = parseFloat(sx(sp.coord.x));
-      const py = parseFloat(sz(sp.coord.z));
+      const px = parseFloat(sx(sp.coord.legacyX !== undefined ? sp.coord.legacyX : sp.coord.x));
+      const py = parseFloat(sz(sp.coord.legacyZ !== undefined ? sp.coord.legacyZ : sp.coord.z));
       const isActive = sp.id === activeSpotId;
       const col = sp.priority ? '#dc2626' : '#d97706';
       out += `<g class="map-pin" data-spot-id="${sp.id}" transform="translate(${px.toFixed(1)},${py.toFixed(1)})">

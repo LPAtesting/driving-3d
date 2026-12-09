@@ -6,7 +6,8 @@
   <title>BBDC Class 3A — Stage 4 Road Test Routes 1–8 (3D 1:1 Scale · Realistic Driving)</title>
   <script src="./vendor/three.min.js"></script>
   <script src="./vendor/GLTFLoader.js"></script>
-  <script src="./bbdc-circuit-builder.js"></script>
+  <script src="./bbdc-survey-data.js?v=1"></script>
+  <script src="./bbdc-circuit-builder.js?v=13"></script>
   <script src="./bbdc-road-ground-truth.js?v=2"></script>
   <script src="./honda-cockpit-rig.js?v=5"></script>
   <style>
@@ -1235,7 +1236,7 @@
       // Place circuit Gate 50 mouth midpoint (local 126, 20) flush at Ave 5 SW kerb (7.5 m SW of the Ave 5 centre line; Ave 5 is 15.4 m kerb to kerb)
       const mouthWorldX = NODES.GATE_50.x - uOUT.x * 7.5;
       const mouthWorldZ = NODES.GATE_50.z - uOUT.z * 7.5;
-      const rMouth = rotLocal(126.0, 20.0);
+      const rMouth = rotLocal(145.4, 55.0); // surveyed mouth midpoint (was 126, 20 on the handbook grid)
       const circuitOrigin = { x: mouthWorldX - rMouth.x, z: mouthWorldZ - rMouth.z };
 
       function circuitLocalToWorld(lx, lz) {
@@ -1244,9 +1245,9 @@
       }
 
       // Compute exact world nodes inside BBDC Circuit for Perpendicular Gate 50 Exit & Two-Left-Turn Return!
-      const pStn50Inner = circuitLocalToWorld(106.0, 40.0); // Station 50 / Motor Workshop corner
-      const pReturnCurve = circuitLocalToWorld(132.0, 62.0); // Left turn SE past Workshop
-      const pZebra20 = circuitLocalToWorld(132.0, 82.0);     // Station 20 Zebra Crossing / Main Office staging
+      const pStn50Inner = circuitLocalToWorld(135.4, 65.0); // Station 50 / Motor Workshop corner
+      const pReturnCurve = circuitLocalToWorld(133.9, 80.0); // Left turn SE past Workshop
+      const pZebra20 = circuitLocalToWorld(133.9, 92.0);     // Station 20 Zebra Crossing / Main Office staging
 
       NODES.BBDC_GATE_EXIT = { id: 'BBDC_GATE_EXIT', x: pStn50Inner.x, z: pStn50Inner.z, label: 'Station 50 (Circuit Gate)', kind: 'landmark' };
       NODES.BBDC_RETURN_CURVE = { id: 'BBDC_RETURN_CURVE', x: pReturnCurve.x, z: pReturnCurve.z, label: 'BBDC Inner Left Turn (Workshop)', kind: 'landmark' };
@@ -2317,7 +2318,7 @@
       const buildingsGroup = new THREE.Group();
       scene.add(buildingsGroup);
 
-      const circuitCenterW = circuitLocalToWorld(82, 115);
+      const circuitCenterW = circuitLocalToWorld(72, 112);
       const placedBoxes = []; // { x, z, r } for building-vs-building separation
 
       function distPointToSegment(px, pz, ax, az, bx, bz) {
@@ -3528,7 +3529,7 @@
       }
 
       // 1. Gate 50 Perpendicular STOP Sign — cleanly 1.84m OUTSIDE the NW left kerb of Gate 50 exit (NEVER in the exit lane!)
-      const gate50SignPos = circuitLocalToWorld(115.4, 12.0);
+      const gate50SignPos = circuitLocalToWorld(139.8, 48.3);
       buildRoadSign(gate50SignPos.x, gate50SignPos.z, Math.atan2(-uOUT.x, -uOUT.z), 'STOP', '', 1.1);
 
       // 2. Official U-Turn Signs (placed cleanly on wide >=2m central medians or left verge before each U-turn!)

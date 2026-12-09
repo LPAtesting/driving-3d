@@ -43,6 +43,29 @@ window.Stage3Engine = (function () {
     return Math.max(0.04, base);
   }
 
+
+  // 9 Dec 2026 kerb survey: scenario anchor points written on the handbook-era layout are moved onto the surveyed circuit once,
+  // at load. Scenarios marked frame: 'survey' are already in surveyed coordinates.
+  (function legacyAnchorsToSurvey() {
+    const C = window.BBDC_CIRCUIT, D = window.BBDC_STAGE3;
+    if (!C || !C.SURVEY || !C.warp || !D || D.__surveyed) return;
+    D.__surveyed = true;
+    const move = (o) => {
+      if (!o || typeof o.x !== 'number' || typeof o.z !== 'number' || o.legacyX !== undefined) return;
+      const w = C.warp(o.x, o.z); o.legacyX = o.x; o.legacyZ = o.z; o.x = +w[0].toFixed(2); o.z = +w[1].toFixed(2);
+    };
+    [].concat(D.stage31Spots || [], D.courses || []).forEach((s) => {
+      if (s.frame === 'survey') return;
+      move(s.coord); move(s.lookAt);
+      // coordinates quoted in the coaching text (X=24.25, Z:131.5–137.0) were written on the old grid: restate them on the surveyed one
+      const rx = s.coord && s.coord.legacyX !== undefined ? s.coord.legacyX : 72, rz = s.coord && s.coord.legacyZ !== undefined ? s.coord.legacyZ : 112;
+      const one = (ax, t) => { const n = parseFloat(t), w = ax === 'X' ? C.warp(n, rz)[0] : C.warp(rx, n)[1]; return w.toFixed(Math.min(1, (t.split('.')[1] || '').length)); };
+      const fix = (str) => str.replace(/\b([XZ])(\s*[=:≈]\s*)(\d+(?:\.\d+)?)(\s*[–-]\s*)?(\d+(?:\.\d+)?)?/g, (m0, ax, sep, a, dash, b) => ax + sep + one(ax, a) + (dash && b ? dash + one(ax, b) : (dash || '') + (b || '')));
+      const walk = (o) => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach((k) => { if (k === 'kinematics' || k === 'frames' || k === 'coord' || k === 'lookAt') return; if (typeof o[k] === 'string') o[k] = fix(o[k]); else walk(o[k]); }); };
+      walk(s);
+    });
+  })();
+
   // Exact surface elevation Y(x, z) sourced directly from strict CAD circuit builder!
   function circuitHeightAt(x, z) {
     if (window.BBDC_CIRCUIT && typeof window.BBDC_CIRCUIT.heightAt === 'function') {
@@ -81,6 +104,7 @@ window.Stage3Engine = (function () {
 
     const samples = [];
     const segMeta = [];
+    const LEGACY_FRAME = start.frame !== 'survey' && !!(window.BBDC_CIRCUIT && window.BBDC_CIRCUIT.SURVEY && window.BBDC_CIRCUIT.warpPose);
 
     // Nominal samples: exact path geometry at the authored speeds. retimeTrack() then stretches time wherever the
     // steering wheel would have to spin faster than a driver can turn it, and derives pitch / roll / brake lights.
@@ -88,12 +112,21 @@ window.Stage3Engine = (function () {
     function pushSample(vSigned, aLong, yawRateRad, brakeFlag) {
       const r = yaw * DEG;
       const sy = Math.sin(r), cy = Math.cos(r);
-      const cx = rx + REAR_AXLE_OFFSET * sy;
-      const cz = rz + REAR_AXLE_OFFSET * cy;
-      const ep = twoAxleElevationAndPitch(rx, rz, yaw);
+      let cx = rx + REAR_AXLE_OFFSET * sy;
+      let cz = rz + REAR_AXLE_OFFSET * cy;
+      let outYaw = yaw, erx = rx, erz = rz;
+      if (LEGACY_FRAME) {
+        // Path authored on the handbook-era layout: carry each pose onto the surveyed circuit
+        const wp = window.BBDC_CIRCUIT.warpPose(cx, cz, yaw);
+        // keep the heading continuous with the authored one (atan2 wraps at ±180, which would flip the car for a frame when samples are blended)
+        cx = wp[0]; cz = wp[1]; outYaw = yaw + ((((wp[2] - yaw) % 360) + 540) % 360 - 180);
+        const wr = outYaw * DEG;
+        erx = cx - REAR_AXLE_OFFSET * Math.sin(wr); erz = cz - REAR_AXLE_OFFSET * Math.cos(wr);
+      }
+      const ep = twoAxleElevationAndPitch(erx, erz, outYaw);
       samples.push({
         t, x: cx, y: ep.y, z: cz,
-        yaw, geoPitch: ep.pitchDeg,
+        yaw: outYaw, geoPitch: ep.pitchDeg,
         steer, hb, sig, gear,
         brakeFixed,
         focus,

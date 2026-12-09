@@ -1,4 +1,6 @@
 // bbdc-circuit-builder.js — Strict Real-Scale CAD 3D BBDC Bukit Batok Circuit Builder
+// 9 Dec 2026: kerbs now come from the satellite kerb survey (bbdc-survey-data.js). This file is generated from the
+// pre-survey builder by _survey-tools/apply_survey.py — change that script, not this file.
 // Faithfully matches Official BBDC Handbook (11th Ed.) p. 208 Circuit Map & p. 127–175 Course Dimensions:
 //  - Strict 3.50 m circuit lane widths (Handbook p. 129: "approx. 3.5m")
 //  - Strict 4-lane outer ring (14.0 m) + Central N-S Spine (14.0 m) + Central E-W Spine (7.0 + 1.6 median + 7.0 m)
@@ -104,15 +106,73 @@ window.BBDC_CIRCUIT = (function () {
     islands: []
   };
 
-  // Exact surface elevation Y(x, z) matching strict CAD Slope & Ramp geometry!
+  // =========================================================================
+  // 1b. KERB SURVEY (9 Dec 2026). bbdc-survey-data.js holds every kerb of the real circuit, traced from satellite imagery.
+  //     The handbook-era CAD code below still lays out road markings, signs and lights in its own (legacy) coordinates;
+  //     warp() carries each legacy point onto the surveyed circuit. Course kerbs, lots, walls, ramp and slope are built
+  //     straight from the survey (section S). Without the survey file the builder behaves exactly as before.
+  // =========================================================================
+  const SURVEY = window.BBDC_SURVEY || null;
+  let LEGACY = false, MUTE = false;
+  const WARP_X = [[12,12.0],[26,25.95],[43,39.65],[50,46.5],[68,63.7],[82,77.5],[100,96.65],[107,103.7],[125,122.6],[139,137.1]];
+  const WARP_Z = {
+    A: [[34,34.05],[48,47.2],[86,83.0],[94,90.65],[95.6,91.35],[102.6,98.65],[140.6,133.85],[147.9,140.6],[152.0,143.9],[156.1,147.72],[160.5,152.0],[164.9,155.2],[172.8,162.55],[190.8,178.8],[191.6,179.3],[205.6,193.3]],
+    B: [[34,34.05],[48,47.3],[86,83.0],[94,90.65],[95.6,91.35],[102.6,98.6],[110.6,106.2],[117.6,113.2],[125.6,120.7],[132.6,127.2],[140.6,133.85],[147.9,140.6],[152.0,143.9],[156.1,147.72],[160.5,152.0],[164.9,155.2],[172.8,162.55],[190.8,178.8],[191.6,179.3],[205.6,193.3]],
+    C: [[34,34.05],[48,47.2],[86,83.0],[94,90.7],[95.6,91.4],[102.6,98.7],[117.6,112.8],[124.6,119.4],[139.6,133.85],[146.6,140.8],[165.6,156.4],[172.6,163.4],[191.6,179.0],[205.6,193.3]],
+    D: [[34,34.05],[48,47.2],[86,83.8],[94,90.7],[95.6,91.4],[102.6,98.85],[106.6,102.25],[113.6,109.3],[117.6,112.75],[124.6,119.85],[128.6,123.25],[135.6,130.35],[139.6,133.8],[146.6,140.9],[165.6,156.5],[172.6,163.5],[191.6,179.0],[205.6,193.3]]
+  };
+  function pw(tbl, v) {
+    const n = tbl.length;
+    if (v <= tbl[0][0]) return tbl[0][1] + (v - tbl[0][0]);
+    if (v >= tbl[n - 1][0]) return tbl[n - 1][1] + (v - tbl[n - 1][0]);
+    for (let i = 1; i < n; i++) {
+      if (v <= tbl[i][0]) { const a = tbl[i - 1], c = tbl[i]; return a[1] + (c[1] - a[1]) * (v - a[0]) / (c[0] - a[0]); }
+    }
+    return v;
+  }
+  // legacy CAD (x, z) -> surveyed world (x, z)
+  function warp(x, z) {
+    if (!SURVEY) return [x, z];
+    const Z = WARP_Z; let zz;
+    if (x <= 43) zz = pw(Z.A, z);
+    else if (x < 50) { const u = (x - 43) / 7; zz = pw(Z.A, z) * (1 - u) + pw(Z.B, z) * u; }
+    else if (x <= 68) zz = pw(Z.B, z);
+    else if (x < 82) { const u = (x - 68) / 14; zz = pw(Z.B, z) * (1 - u) + pw(Z.C, z) * u; }
+    else if (x <= 100) zz = pw(Z.C, z);
+    else if (x < 107) { const u = (x - 100) / 7; zz = pw(Z.C, z) * (1 - u) + pw(Z.D, z) * u; }
+    else zz = pw(Z.D, z);
+    return [pw(WARP_X, x), zz];
+  }
+  function warpPose(x, z, yawDeg) {
+    if (!SURVEY) return [x, z, yawDeg];
+    const r = yawDeg * DEG, p = warp(x, z), q = warp(x + Math.sin(r) * 0.6, z + Math.cos(r) * 0.6);
+    return [p[0], p[1], Math.atan2(q[0] - p[0], q[1] - p[1]) / DEG];
+  }
+  // Public spec in surveyed world coordinates (SPEC above stays in legacy CAD coordinates for the marking code).
+  const PUB = (function () {
+    if (!SURVEY) return SPEC;
+    const fx = (v) => +pw(WARP_X, v).toFixed(2), fzB = (v) => +pw(WARP_Z.B, v).toFixed(2);
+    const mapObj = (o, f) => { const r = {}; Object.keys(o).forEach((k) => { r[k] = f(o[k]); }); return r; };
+    const fix = SURVEY.stationFix || {};
+    return {
+      width: SPEC.width, length: SPEC.length, laneW: SPEC.laneW, survey: SURVEY,
+      ring: { westX0: fx(12), westX1: fx(26), eastX0: fx(125), eastX1: fx(139), northZ0: fzB(34), northZ1: fzB(48), southZ0: fzB(191.6), southZ1: fzB(205.6) },
+      centralNS: mapObj(SPEC.centralNS, fx), centralEW: mapObj(SPEC.centralEW, fzB),
+      yellowBoxes: SURVEY.yellowBoxes, slope: SURVEY.slope, ramp: SURVEY.ramp,
+      stations: SPEC.stations.map((st) => { const w = fix[st.num] || warp(st.x, st.z); return { num: st.num, x: +w[0].toFixed(2), z: +w[1].toFixed(2), zone: st.zone }; }),
+      kerbSegments: [], islands: []
+    };
+  })();
+
+  // Exact surface elevation Y(x, z) matching the Slope & Ramp geometry (surveyed world coordinates)
   function heightAt(x, z) {
-    const sl = SPEC.slope;
+    const sl = PUB.slope;
     if (z >= sl.z0 - 0.1 && z <= sl.z1 + 0.1 && x >= sl.x0 && x <= sl.x1) {
       if (x < sl.crestX0) return sl.peakY * ((x - sl.x0) / (sl.crestX0 - sl.x0));
       if (x <= sl.crestX1) return sl.peakY;
       return sl.peakY * (1 - (x - sl.crestX1) / (sl.x1 - sl.crestX1));
     }
-    const rm = SPEC.ramp;
+    const rm = PUB.ramp;
     const inRamp = (z >= rm.lane6Z0 - 0.08 && z <= rm.lane6Z1 + 0.08) || (z >= rm.lane7Z0 - 0.08 && z <= rm.lane7Z1 + 0.08);
     if (inRamp && x >= rm.x0 && x <= rm.x1) {
       if (x < rm.flatX0) return rm.peakY * ((x - rm.x0) / (rm.flatX0 - rm.x0));
@@ -131,6 +191,12 @@ window.BBDC_CIRCUIT = (function () {
       this.norm = [];
     }
     addTri(ax, ay, az, bx, by, bz, cx, cy, cz) {
+      if (MUTE) return;
+      if (LEGACY) {
+        let w = warp(ax, az); ax = w[0]; az = w[1];
+        w = warp(bx, bz); bx = w[0]; bz = w[1];
+        w = warp(cx, cz); cx = w[0]; cz = w[1];
+      }
       const ux = bx - ax, uy = by - ay, uz = bz - az;
       const vx = cx - ax, vy = cy - ay, vz = cz - az;
       let nx = uy * vz - uz * vy;
@@ -260,11 +326,20 @@ window.BBDC_CIRCUIT = (function () {
   // =========================================================================
   function buildScene(buildOpts) {
     buildOpts = buildOpts || {};
-    SPEC.kerbSegments = [];
-    SPEC.islands = [];
+    PUB.kerbSegments = [];
+    PUB.islands = [];
+    LEGACY = !!SURVEY; MUTE = false;
 
     const root = new THREE.Group();
     root.name = 'BBDC_Strict_CAD_Circuit';
+    // Objects the legacy code places by position (signs, lights, buildings) are moved onto the surveyed circuit at the end.
+    const legacyObjs = [];
+    const rootAdd = root.add.bind(root);
+    root.add = function () {
+      if (MUTE) return root;
+      for (let i = 0; i < arguments.length; i++) { if (LEGACY) legacyObjs.push(arguments[i]); rootAdd(arguments[i]); }
+      return root;
+    };
 
     const signalNodes = {};
 
@@ -282,9 +357,11 @@ window.BBDC_CIRCUIT = (function () {
     const bRoof = new GeoBatch();
     const bTrunk = new GeoBatch();
     const bFoliage = new GeoBatch();
+    const bTeal = new GeoBatch();
 
     // Helper: add alternating B&W 0.15m raised kerb blocks along a polyline (closed or open)
     function addKerbLine(pts, closed, opts) {
+      if (SURVEY && LEGACY) return; // legacy kerbs are replaced by the survey
       opts = opts || {};
       const h = opts.h || 0.15;
       const w = opts.w || 0.22;
@@ -299,7 +376,7 @@ window.BBDC_CIRCUIT = (function () {
         const dx = b[0] - a[0], dz = b[1] - a[1];
         const len = Math.hypot(dx, dz);
         if (len < 0.02) continue;
-        if (recordCol) SPEC.kerbSegments.push([a[0], a[1], b[0], b[1], w * 0.5]);
+        if (recordCol) PUB.kerbSegments.push([a[0], a[1], b[0], b[1], w * 0.5]);
         const pieces = Math.max(1, Math.round(len / blk));
         for (let k = 0; k < pieces; k++) {
           const u0 = k / pieces, u1 = (k + 1) / pieces;
@@ -316,9 +393,10 @@ window.BBDC_CIRCUIT = (function () {
 
     // Helper: add a raised grass island (y=0.15) completely bordered by crisp B&W kerbs!
     function addGrassIsland(pts, opts) {
+      if (SURVEY && LEGACY) return; // legacy islands are replaced by the survey
       bGrass.addFlatPoly(pts, 0.15);
       addKerbLine(pts, true, opts);
-      SPEC.islands.push(pts);
+      PUB.islands.push(pts);
     }
 
     // Helper: dashed road line on XZ
@@ -388,6 +466,7 @@ window.BBDC_CIRCUIT = (function () {
 
     // Helper: yellow cross-hatch box junction
     function addYellowBox(x0, z0, x1, z1) {
+      if (SURVEY && LEGACY) return; // drawn from the survey instead
       const y = 0.021;
       const bw = 0.22;
       bPaintY.addFlatStrip(x0, z0, x1, z0, bw, y);
@@ -426,6 +505,7 @@ window.BBDC_CIRCUIT = (function () {
       bGrass.addFlatRect(-35, -20, 200, 245, -0.05);
     }
 
+    if (SURVEY) MUTE = true; // outer ring, perimeter kerb and Gate 50 driveway come from the survey
     // Main circuit asphalt polygon with clean rounded 14m outer ring corners + NE Gate 50 exit/entry spur!
     const R_OUT = 14.0;
     const nwArc = arcPts(12.0 + R_OUT, 34.0 + R_OUT, R_OUT, 180, 270, 10);
@@ -484,6 +564,7 @@ window.BBDC_CIRCUIT = (function () {
     // Directional arrows aligned on Gate 50 driving track: Straight OUT NE (yaw=135°) & Straight IN SW -> Left SE (yaw=-45°)
     addArrow(114.5, 25.5, 135, 'S');
     addArrow(120.5, 31.5, -45, 'SL');
+    MUTE = false;
 
     // Single/double yellow outer edge lines along West, North, East, South perimeter verges
     bPaintY.addFlatStrip(12.35, 48.0, 12.35, 191.6, 0.14, 0.018);
@@ -703,7 +784,9 @@ window.BBDC_CIRCUIT = (function () {
 
     // =========================================================================
     // E. STRICT 3.50 m UNIFORM 'S' COURSES (#4 South & #2 North)
+    //    (sections E to K are the handbook-era course blocks: with the survey loaded they are muted and section S draws the real ones)
     // =========================================================================
+    if (SURVEY) MUTE = true;
     function buildSCourse(zOffset, stnEntrySide) {
       // Exact 3.50m CLEAR asphalt between inner kerb faces (0.22m kerb -> 3.72m center-to-center: R_in=3.34m, R_out=7.06m!)
       // C1 = (32.5, 129.0 + zOffset), C2 = (36.88, 118.68 + zOffset)
@@ -994,11 +1077,13 @@ window.BBDC_CIRCUIT = (function () {
     // =========================================================================
     // L. NE SLIP ROAD (STRICT 3.85m CLEAR CHANNEL!), MOTORCYCLE AREA, ZEBRA & HUMPS
     // =========================================================================
+    MUTE = false;
     // NE Triangular Slip Island (X=82..90, Z=79..86.4)
     addGrassIsland([
       [82.0, 79.0], [89.8, 86.4], [82.0, 86.4]
     ], { blk: 0.50 });
 
+    if (SURVEY) MUTE = true; // the real north-east corner is the hedge strip and the car park (survey)
     // Curved Motorcycle Barrier Wall (1.40m tall) cleanly 3.85m NE of the Slip Island!
     // Center (98.5, 70.0), radius 14.2m -> arc from 180° (84.3, 70.0) to 90° (98.5, 84.2) + straight east to (102.0, 84.2)
     const wallPts = [...arcPts(98.5, 70.0, 14.2, 180, 90, 18), [102.0, 84.2]];
@@ -1024,6 +1109,7 @@ window.BBDC_CIRCUIT = (function () {
       bKerbW.addBox(92.0 + b * 1.1, 0.0, 52.0, 92.4 + b * 1.1, 0.09, 54.5);
     }
 
+    MUTE = false;
     // ZEBRA CROSSING + DOUBLE ZIG-ZAG LINES STRICTLY INSIDE EAST SPINE NORTH OF CENTRAL E-W (X=125.0..139.0, Z=72..76 — Handbook p. 208!)
     const zebraZ0 = 72.0, zebraZ1 = 76.0;
     for (let sx = 125.6; sx <= 138.2; sx += 1.25) {
@@ -1296,9 +1382,11 @@ window.BBDC_CIRCUIT = (function () {
     // No NO ENTRY signs at the west mouths of the parallel lanes: they are two-way (p.128 shows a car going straight in from the Dir. Change exit).
 
     // Station Number Blue Signposts (physical poles at all 49 stations!)
-    SPEC.stations.forEach((st) => {
-      bDarkBarrier.addBox(st.x - 0.035, 0, st.z - 0.035, st.x + 0.035, 1.90, st.z + 0.035);
-    });
+    { const l0 = LEGACY; LEGACY = false;
+      PUB.stations.forEach((st) => {
+        bDarkBarrier.addBox(st.x - 0.035, 0, st.z - 0.035, st.x + 0.035, 1.90, st.z + 0.035);
+      });
+      LEGACY = l0; }
 
     // Buildings: BBDC Main Office (East), South Sheltered Staging, NE Motor Workshop & Guardhouse (upgraded with realistic materials below!)
     // South Sheltered Staging Canopy
@@ -1308,7 +1396,7 @@ window.BBDC_CIRCUIT = (function () {
     }
 
     // Tropical Trees cleanly positioned on outer verges & wide grass islands (organic multi-sphere canopies built below!)
-    const trees = [
+    const trees = SURVEY ? SURVEY.trees : [
       [5.5, 42], [5.5, 76], [5.5, 114], [5.5, 152], [5.5, 188],
       [34, 26], [64, 26], [90, 26],
       [31, 108], [31, 56], [59, 52], [59, 81],
@@ -1318,6 +1406,118 @@ window.BBDC_CIRCUIT = (function () {
     // =========================================================================
     // N. FINALIZE BATCHED MESHES (CRISP MATERIALS & SHADOWS)
     // =========================================================================
+
+    // =========================================================================
+    // S. REAL KERB SURVEY (9 Dec 2026) — outer ring, every island, lots, blind walls, ramp and slope, from bbdc-survey-data.js
+    // =========================================================================
+    function addKerbPath(pts, closed, opts) {
+      opts = opts || {};
+      const h = opts.h || 0.15, w = opts.w || 0.25, blk = opts.blk || 0.60, followH = !!opts.followHeight;
+      const n = closed ? pts.length : pts.length - 1;
+      let cum = 0;
+      for (let i = 0; i < n; i++) {
+        const a = pts[i], c = pts[(i + 1) % pts.length];
+        const dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
+        if (len < 0.02) continue;
+        PUB.kerbSegments.push([a[0], a[1], c[0], c[1], w * 0.5]);
+        let s = 0;
+        while (s < len - 1e-6) {
+          const k = Math.floor((cum + s) / blk + 1e-6);
+          let e = Math.min(len, (k + 1) * blk - cum);
+          if (e <= s + 1e-6) e = Math.min(len, s + blk);
+          const x0 = a[0] + dx * s / len, z0 = a[1] + dz * s / len, x1 = a[0] + dx * e / len, z1 = a[1] + dz * e / len;
+          const yA = followH ? heightAt(x0, z0) : 0, yB = followH ? heightAt(x1, z1) : 0;
+          (k % 2 === 0 ? bKerbW : bKerbB).addSegBox(x0, z0, x1, z1, w, yA, yA + h, yB, yB + h);
+          s = e;
+        }
+        cum += len;
+      }
+    }
+    if (SURVEY) {
+      LEGACY = false; MUTE = false;
+      const SV = SURVEY, KW = (SV.meta && SV.meta.kerbWidth) || 0.25;
+      bAsphalt.addFlatPoly(SV.asphalt, 0.0);
+      addKerbPath(SV.perimeterKerb, false, { h: 0.16, w: 0.26, blk: 0.75 });
+      SV.islands.forEach((isl) => {
+        if (isl.kind === 'median') { bKerbB.addFlatPoly(isl.pts, 0.15); addKerbPath(isl.pts, true, { w: 0.20 }); }
+        else if (isl.kind === 'paved') { bConcrete.addFlatPoly(isl.pts, 0.12); addKerbPath(isl.pts, true, { w: KW, h: 0.14 }); }
+        else { bGrass.addFlatPoly(isl.pts, 0.15); addKerbPath(isl.pts, true, { w: KW }); PUB.islands.push(isl.pts); }
+      });
+      SV.kerbLines.forEach((k) => addKerbPath(k.pts, false, { w: KW }));
+      SV.walls.forEach((wl) => {
+        for (let i = 0; i < wl.pts.length - 1; i++) {
+          const a = wl.pts[i], c = wl.pts[i + 1];
+          bTeal.addSegBox(a[0], a[1], c[0], c[1], wl.w, 0.15, 0.15 + wl.h);
+        }
+      });
+      SV.lots.forEach((lot) => {
+        const r = lot.rect;
+        if (lot.type === 'pp') {
+          if (lot.open === 'N') bPaintW.addFlatStrip(r[0], r[1], r[2], r[1], 0.14, 0.020);
+          else if (lot.open === 'S') bPaintW.addFlatStrip(r[0], r[3], r[2], r[3], 0.14, 0.020);
+          else if (lot.open === 'E') bPaintW.addFlatStrip(r[2], r[1], r[2], r[3], 0.14, 0.020);
+          else bPaintW.addFlatStrip(r[0], r[1], r[0], r[3], 0.14, 0.020);
+        }
+        const s = lot.stopper;
+        if (s) {
+          if (s.x !== undefined) bPaintY.addBox(s.x - 0.09, 0, s.z0, s.x + 0.09, 0.10, s.z1);
+          else bPaintY.addBox(s.x0, 0, s.z - 0.09, s.x1, 0.10, s.z + 0.09);
+        }
+      });
+      Object.keys(SV.yellowBoxes).forEach((k) => { const yb = SV.yellowBoxes[k]; addYellowBox(yb.x0, yb.z0, yb.x1, yb.z1); });
+
+      // Brake-on-ramp lanes (both run westbound on the real circuit) and the two slope lanes
+      const rm = PUB.ramp, sl = PUB.slope;
+      bPaintW.addFlatStrip(rm.laneX0, rm.topLineZ, rm.laneX1 - 2.0, rm.topLineZ, 0.14, 0.019);
+      addDashed(rm.laneX0 + 0.5, rm.laneLineZ, rm.x0 - 0.6, rm.laneLineZ, 0.13, 2.0, 2.0);
+      addDashed(rm.x1 + 0.6, rm.laneLineZ, rm.laneX1 - 0.5, rm.laneLineZ, 0.13, 2.0, 2.0);
+      [[rm.lane6Z0, rm.lane6Z1, rm.lane6Z], [rm.lane7Z0, rm.lane7Z1, rm.lane7Z]].forEach(([rz0, rz1, cz]) => {
+        bSteel.addQuad(rm.x0, 0.005, rz0, rm.x0, 0.005, rz1, rm.flatX0, rm.peakY, rz1, rm.flatX0, rm.peakY, rz0);
+        bSteel.addFlatRect(rm.flatX0, rz0, rm.flatX1, rz1, rm.peakY);
+        bSteel.addQuad(rm.flatX1, rm.peakY, rz0, rm.flatX1, rm.peakY, rz1, rm.x1, 0.005, rz1, rm.x1, 0.005, rz0);
+        bSteel.addQuad(rm.flatX0, 0, rz0, rm.flatX0, rm.peakY, rz0, rm.flatX1, rm.peakY, rz0, rm.flatX1, 0, rz0);
+        bSteel.addQuad(rm.flatX1, 0, rz1, rm.flatX1, rm.peakY, rz1, rm.flatX0, rm.peakY, rz1, rm.flatX0, 0, rz1);
+        bPaintY.addFlatStrip(rm.flatX0, rz0 + 0.08, rm.flatX1, rz0 + 0.08, 0.12, rm.peakY + 0.008);
+        bPaintY.addFlatStrip(rm.flatX0, rz1 - 0.08, rm.flatX1, rz1 - 0.08, 0.12, rm.peakY + 0.008);
+        addArrow(rm.x1 + 8.0, cz, -90, 'S');
+      });
+      [[rm.x0 - 0.4, rm.lane6Z0 - 0.3], [rm.x1 + 0.4, rm.lane6Z0 - 0.3], [rm.x0 - 0.4, rm.lane7Z1 + 0.2], [rm.x1 + 0.4, rm.lane7Z1 + 0.2]].forEach(([px, pz]) => {
+        for (let s = 0; s < 6; s++) (s % 2 === 0 ? bKerbB : bKerbW).addBox(px - 0.05, s * 0.30, pz - 0.05, px + 0.05, (s + 1) * 0.30, pz + 0.05);
+      });
+      const slopeSegs = 16;
+      for (let i = 0; i < slopeSegs; i++) {
+        const xa = sl.x0 + (sl.x1 - sl.x0) * (i / slopeSegs), xb = sl.x0 + (sl.x1 - sl.x0) * ((i + 1) / slopeSegs);
+        const ya = heightAt(xa, sl.lane8Z), yb = heightAt(xb, sl.lane8Z);
+        bConcrete.addQuad(xa, ya + 0.005, sl.z0, xa, ya + 0.005, sl.z1, xb, yb + 0.005, sl.z1, xb, yb + 0.005, sl.z0);
+        if (i % 2 === 0) bPaintW.addQuad(xa, ya + 0.022, sl.laneLineZ - 0.07, xa, ya + 0.022, sl.laneLineZ + 0.07, xb, yb + 0.022, sl.laneLineZ + 0.07, xb, yb + 0.022, sl.laneLineZ - 0.07);
+      }
+      const addSlopeSide = (zEdge, southOutward) => {
+        const pts = [[sl.x0, 0], [sl.crestX0, sl.peakY], [sl.crestX1, sl.peakY], [sl.x1, 0]];
+        for (let i = 0; i < pts.length - 1; i++) {
+          if (southOutward) bConcrete.addQuad(pts[i + 1][0], 0, zEdge, pts[i + 1][0], pts[i + 1][1], zEdge, pts[i][0], pts[i][1], zEdge, pts[i][0], 0, zEdge);
+          else bConcrete.addQuad(pts[i][0], 0, zEdge, pts[i][0], pts[i][1], zEdge, pts[i + 1][0], pts[i + 1][1], zEdge, pts[i + 1][0], 0, zEdge);
+        }
+      };
+      addSlopeSide(sl.z0, false);
+      addSlopeSide(sl.z1, true);
+      const slopeKerbX = [];
+      for (let x = sl.laneX0; x <= sl.laneX1 + 0.01; x += 2.0) slopeKerbX.push(x);
+      addKerbPath(slopeKerbX.map((x) => [x, sl.kerbZ]), false, { h: 0.20, w: 0.30, blk: 0.80, followHeight: true });
+      const xm8 = sl.x0 + 0.79 * (sl.crestX0 - sl.x0), xm51 = sl.x1 - 0.79 * (sl.x1 - sl.crestX1);
+      bPaintY.addFlatStrip(xm8, sl.z0 + 0.2, xm8, sl.laneLineZ - 0.2, 0.36, heightAt(xm8, sl.lane8Z) + 0.025);
+      bPaintY.addFlatStrip(xm51, sl.laneLineZ + 0.2, xm51, sl.z1 - 0.2, 0.36, heightAt(xm51, sl.lane51Z) + 0.025);
+      addStopLine(sl.laneX1 - 0.8, sl.z0 + 0.2, sl.laneX1 - 0.8, sl.laneLineZ - 0.2);
+      addStopLine(sl.laneX0 + 0.8, sl.laneLineZ + 0.2, sl.laneX0 + 0.8, sl.z1 - 0.2);
+      addArrow(sl.laneX0 + 3.0, sl.lane8Z, 90, 'S');
+      addArrow(sl.laneX1 - 3.0, sl.lane51Z, -90, 'S');
+
+      // Gate 50 driveway: centre line and stop line at the mouth
+      const g = SV.gate;
+      bPaintW.addFlatStrip(g.inner[0], g.inner[1], g.mouthMid[0], g.mouthMid[1], 0.18, 0.020);
+      addStopLine(g.mouthA[0] - 1.0, g.mouthA[1] + 1.0, g.mouthMid[0] - 1.0, g.mouthMid[1] + 1.0);
+      LEGACY = true;
+    }
+
     const matAsphalt  = new THREE.MeshStandardMaterial({ color: 0x3b424d, roughness: 0.92, metalness: 0.02 });
     const matGrass    = new THREE.MeshStandardMaterial({ color: 0x6ea65b, roughness: 0.92, metalness: 0.0 });
     const matKerbW    = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.62 });
@@ -1407,6 +1607,7 @@ window.BBDC_CIRCUIT = (function () {
     trees.forEach(([tx, tz], ti) => {
       const tg = new THREE.Group();
       tg.position.set(tx, 0.15, tz);
+      if (SURVEY) tg.userData.native = true;
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 3.1, 7), matTrunk);
       tr.position.y = 1.55; tr.castShadow = true; tg.add(tr);
       const fm = ti % 2 === 0 ? matFoliage : matFoliageDeep;
@@ -1419,6 +1620,18 @@ window.BBDC_CIRCUIT = (function () {
       root.add(tg);
     });
 
+    if (SURVEY) {
+      if (bTeal.pos.length) rootAdd(bTeal.toMesh(new THREE.MeshStandardMaterial({ color: 0x86cfc6, roughness: 0.82 }), true, true));
+      // Move every position-placed legacy object onto the surveyed circuit
+      const moveObj = (o) => {
+        if (o.userData && o.userData.native) return;
+        const p = o.position;
+        if (Math.abs(p.x) < 1e-6 && Math.abs(p.z) < 1e-6) { if (!o.isMesh && o.children && o.children.length) o.children.forEach(moveObj); return; }
+        const w = warp(p.x, p.z); p.x = w[0]; p.z = w[1];
+      };
+      legacyObjs.forEach(moveObj);
+      LEGACY = false;
+    }
     return { root, signalNodes };
   }
 
@@ -1432,7 +1645,7 @@ window.BBDC_CIRCUIT = (function () {
   }
 
   function checkKerbStrike(cx, cz, yawDeg) {
-    const segs = SPEC.kerbSegments;
+    const segs = PUB.kerbSegments;
     if (!segs.length) return false;
     const rad = yawDeg * DEG;
     const sy = Math.sin(rad), cy = Math.cos(rad);
@@ -1449,5 +1662,5 @@ window.BBDC_CIRCUIT = (function () {
     return false;
   }
 
-  return { SPEC, buildScene, heightAt, checkKerbStrike };
+  return { SPEC: PUB, LEGACY_SPEC: SPEC, SURVEY, warp, warpPose, buildScene, heightAt, checkKerbStrike };
 })();
