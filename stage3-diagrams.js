@@ -544,7 +544,7 @@ window.STAGE3_DIAGRAMS = (function () {
       </svg>`
     },
     'scourse-sightings': {
-      caption: '<strong>‘S’ Course Official Honda Jazz Dashboard Sightings (Handbook p. 141–145).</strong> Section A: Centre of dash over right kerb → B: Right-end tip meets right kerb (straighten) → D–E: ¼ dash from right in-line with left kerb!',
+      caption: '<strong>‘S’ Course Official Honda Jazz Dashboard Sightings (Handbook p. 141–145).</strong> Taught marks: middle guide of the dashboard on the right kerb → straighten near the middle → right corner triangle of the dashboard along the left kerb. Check the spacing to both kerbs in each bend. (Handbook mark for the second bend: ¼ of the dash from the right.)',
       svg: `<svg viewBox="0 0 640 215" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
         <rect x="20" y="16" width="600" height="184" rx="8" fill="${C.grass}" stroke="${C.grassBorder}"/>
         <path d="M 60 170 L 180 170 C 260 170 250 65 330 65 C 420 65 410 160 510 160 L 580 160" fill="none" stroke="${C.asphalt}" stroke-width="58" stroke-linecap="round"/>
@@ -552,13 +552,13 @@ window.STAGE3_DIAGRAMS = (function () {
         ${carSVG(226, 138, 22, '#fef08a', 'A')}
         ${carSVG(330, 52, 90, '#fef08a', 'B-C')}
         ${carSVG(435, 138, 152, '#a7f3d0', 'D-E')}
-        <text x="155" y="42" font-size="10" font-weight="800" fill="#14223b">A: Centre dash on RIGHT kerb</text>
-        <text x="330" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">B–C: Straighten &amp; cross over</text>
-        <text x="485" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#14223b">D–E: ¼ right dash on LEFT kerb</text>
+        <text x="155" y="42" font-size="10" font-weight="800" fill="#14223b">A: Middle guide on RIGHT kerb</text>
+        <text x="330" y="106" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">B–C: Straighten near the middle</text>
+        <text x="485" y="42" text-anchor="middle" font-size="10" font-weight="800" fill="#14223b">D–E: Right corner on LEFT kerb</text>
       </svg>`
     },
     'parallel-3-points': {
-      caption: '<strong>Parallel Parking 3 Official Turning Points &amp; 2nd-Turn Recovery (Handbook p. 152–160).</strong> 5 min MAX (IF #9). Straightened too late → ADVANCE 3rd turn; too early → DELAY 3rd turn!',
+      caption: '<strong>Parallel Parking 3 Official Turning Points &amp; 2nd-Turn Recovery (Handbook p. 152–160).</strong> Taught marks: start further right but in your own lane; left mirror for the 1st point, right mirror for the 2nd and 3rd; reverse a little once straight. 5 min MAX (IF #9). Straightened too late → ADVANCE 3rd turn; too early → DELAY 3rd turn!',
       svg: `<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
         <rect x="20" y="20" width="600" height="90" fill="${C.asphalt}"/>
         <rect x="190" y="110" width="210" height="62" fill="${C.asphalt}"/>
@@ -571,18 +571,18 @@ window.STAGE3_DIAGRAMS = (function () {
         ${carSVG(150, 86, -90, '#e2e8f0', 'ST', 'L')}
         ${carSVG(262, 114, -135, '#fef08a', '45°')}
         ${carSVG(302, 144, -90, '#a7f3d0', 'IN')}
-        <text x="28" y="132" font-size="9.5" font-weight="800" fill="#14223b">1st Turn: RL ~1 m</text>
-        <text x="28" y="145" font-size="9" fill="#525866">from front kerb → Full L</text>
-        <text x="28" y="165" font-size="9.5" font-weight="800" fill="#14223b">2nd Turn (~45°):</text>
-        <text x="28" y="178" font-size="9" fill="#525866">Black stopper in R mirror</text>
-        <text x="415" y="132" font-size="9.5" font-weight="800" fill="#14223b">3rd Turn: Lot outer edge</text>
-        <text x="415" y="145" font-size="9" fill="#525866">at mid rear-right door → Full R</text>
+        <text x="28" y="132" font-size="9.5" font-weight="800" fill="#14223b">1st: L rear wheel 1–1½ kerbs</text>
+        <text x="28" y="145" font-size="9" fill="#525866">before the lot corner → Full L</text>
+        <text x="28" y="165" font-size="9.5" font-weight="800" fill="#14223b">2nd (R mirror): straighten</text>
+        <text x="28" y="178" font-size="9" fill="#525866">yellow out, black just showing</text>
+        <text x="415" y="132" font-size="9.5" font-weight="800" fill="#14223b">3rd: R rear wheel touches</text>
+        <text x="415" y="145" font-size="9" fill="#525866">the white line → Full R</text>
         <text x="415" y="165" font-size="9.5" font-weight="700" fill="#0f766e">Late 2nd → Advance 3rd</text>
         <text x="415" y="178" font-size="9.5" font-weight="700" fill="#c81e32">Early 2nd → Delay 3rd</text>
       </svg>`
     },
     'vertical-sightings': {
-      caption: '<strong>Vertical Parking Honda Jazz Sighting &amp; Delayed ¾-Door Exit (Handbook p. 163–166).</strong> 3 min MAX (IF #9). Late turn (RR close) → Action B: D forward ~1 m straight, then reverse full lock left!',
+      caption: '<strong>Vertical Parking Honda Jazz Sighting &amp; Delayed ¾-Door Exit (Handbook p. 163–166).</strong> Taught marks: both mirrors down, gear / signal / mirrors, left rear wheel to the edge of the concrete (about 2 kerb stones before the corner of the lot), full lock left while creeping. Handbook mark (p.164): lot right kerb at half of the rear-left door bar. 3 min MAX (IF #9). Late turn (RR close) → Action B: D forward ~1 m straight, then reverse full lock left!',
       svg: `<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
         <rect x="20" y="20" width="600" height="84" fill="${C.asphalt}"/>
         <line x1="20" y1="62" x2="620" y2="62" stroke="#fff" stroke-dasharray="8,6" stroke-width="1.5" opacity="0.85"/>
@@ -592,9 +592,9 @@ window.STAGE3_DIAGRAMS = (function () {
         <path d="M 155 76 L 222 76 Q 306 78 306 135 L 306 168" fill="none" stroke="#f59e0b" stroke-width="2.8" stroke-dasharray="5,3"/>
         ${carSVG(185, 76, -90, '#fef08a', '2.5m', 'L')}
         ${carSVG(307, 154, 0, '#a7f3d0', 'IN')}
-        <text x="34" y="130" font-size="10" font-weight="800" fill="#14223b">HONDA JAZZ SIGHTING (p.164)</text>
-        <text x="34" y="145" font-size="9.5" fill="#181c24">Lot right kerb meets HALF of</text>
-        <text x="34" y="158" font-size="9.5" fill="#181c24">rear-left door vertical bar → Full L!</text>
+        <text x="34" y="130" font-size="10" font-weight="800" fill="#14223b">TAUGHT TURNING POINT</text>
+        <text x="34" y="145" font-size="9.5" fill="#181c24">L rear wheel on the concrete edge,</text>
+        <text x="34" y="158" font-size="9.5" fill="#181c24">~2 kerbs before the corner → Full L!</text>
         <text x="34" y="178" font-size="9.5" font-weight="700" fill="#c81e32">Check RIGHT BLIND SPOT first!</text>
         <text x="372" y="130" font-size="10" font-weight="800" fill="#0f766e">DELAYED EXIT (p.165)</text>
         <text x="372" y="145" font-size="9.5" fill="#181c24">Pull straight until horizontal kerb</text>
@@ -603,7 +603,7 @@ window.STAGE3_DIAGRAMS = (function () {
       </svg>`
     },
     'dirchange-sightings': {
-      caption: '<strong>Directional Change T-Recess Sightings (Handbook p. 146–150).</strong> Front kerb under right mirror → Reverse until horizontal kerb meets center of rear-right window → Full lock right → Exit when door lever hits horizontal kerb!',
+      caption: '<strong>Directional Change T-Recess Sightings (Handbook p. 146–150).</strong> Taught marks: right corner of the dead end under the right mirror, car straight → right mirror down, gear / signal / mirrors → reverse until the right rear wheel reaches the last straight kerb stone → full lock right → exit on full lock left as the left kerb comes to your shoulder. (Handbook marks: kerb at the middle of the rear-right window; exit at the door handle.)',
       svg: `<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" style="background:#f8f6f0;border-radius:4px;">
         <rect x="190" y="14" width="90" height="186" fill="${C.asphalt}"/>
         <rect x="280" y="72" width="160" height="72" fill="${C.asphalt}"/>
@@ -614,12 +614,12 @@ window.STAGE3_DIAGRAMS = (function () {
         <path d="M 380 108 L 285 108 Q 235 108 235 162 L 235 190" fill="none" stroke="#10b981" stroke-width="2.8"/>
         ${carSVG(245, 50, 0, '#fef08a', '1', 'R')}
         ${carSVG(366, 108, -90, '#a7f3d0', '2', 'L')}
-        <text x="454" y="46" font-size="10" font-weight="800" fill="#14223b">1. Stop: kerb under R mirror</text>
-        <text x="454" y="66" font-size="9.5" fill="#181c24">2. Rev: kerb at mid rear-R</text>
-        <text x="454" y="79" font-size="9.5" fill="#181c24">   window → Full Lock RIGHT</text>
+        <text x="454" y="46" font-size="10" font-weight="800" fill="#14223b">1. Stop: corner under R mirror</text>
+        <text x="454" y="66" font-size="9.5" fill="#181c24">2. R mirror down · GSM · R rear</text>
+        <text x="454" y="79" font-size="9.5" fill="#181c24">   wheel at last straight kerb: Full R</text>
         <text x="454" y="100" font-size="9.5" fill="#c81e32" font-weight="700">   Watch LEFT nose swing!</text>
-        <text x="454" y="124" font-size="9.5" fill="#0f766e" font-weight="700">3. Exit (D): Door lever hits</text>
-        <text x="454" y="137" font-size="9.5" fill="#0f766e">   horizontal kerb → Full LEFT</text>
+        <text x="454" y="124" font-size="9.5" fill="#0f766e" font-weight="700">3. Exit (D): left kerb comes to</text>
+        <text x="454" y="137" font-size="9.5" fill="#0f766e">   your shoulder → Full LEFT</text>
       </svg>`
     },
     'slope-handbrake': {
@@ -679,7 +679,7 @@ window.STAGE3_DIAGRAMS = (function () {
         ${carSVG(160, 80, -90, '#fef08a', 'R')}
         ${carSVG(460, 105, -90, '#a7f3d0', 'STOP')}
         <text x="320" y="48" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fef3c7">STEER LEFT → REAR MOVES LEFT (SOUTH) · NOSE SWINGS RIGHT!</text>
-        <text x="320" y="128" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Look through rear windscreen · Mirrors supplement only · Cover brake for slow creep</text>
+        <text x="320" y="128" text-anchor="middle" font-size="9.5" fill="#e2e8f0">Rear windscreen first · right mirror: kerb parallel, same gap · cover the brake</text>
       </svg>`
     },
     'threept-stops': {

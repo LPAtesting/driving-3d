@@ -1410,38 +1410,118 @@ window.BBDC_CIRCUIT = (function () {
     // =========================================================================
     // S. REAL KERB SURVEY (9 Dec 2026) — outer ring, every island, lots, blind walls, ramp and slope, from bbdc-survey-data.js
     // =========================================================================
+    // Kerbs are one continuous mitred strip per path (no overlapping boxes), painted in real 3 ft (0.915 m) stones:
+    // every straight stretch is divided into whole stones from corner to corner, and a curved corner is its own stone(s).
     function addKerbPath(pts, closed, opts) {
       opts = opts || {};
-      const h = opts.h || 0.15, w = opts.w || 0.25, blk = opts.blk || 0.60, followH = !!opts.followHeight;
-      const n = closed ? pts.length : pts.length - 1;
-      let cum = 0;
-      for (let i = 0; i < n; i++) {
-        const a = pts[i], c = pts[(i + 1) % pts.length];
-        const dx = c[0] - a[0], dz = c[1] - a[1], len = Math.hypot(dx, dz);
-        if (len < 0.02) continue;
-        PUB.kerbSegments.push([a[0], a[1], c[0], c[1], w * 0.5]);
-        let s = 0;
-        while (s < len - 1e-6) {
-          const k = Math.floor((cum + s) / blk + 1e-6);
-          let e = Math.min(len, (k + 1) * blk - cum);
-          if (e <= s + 1e-6) e = Math.min(len, s + blk);
-          const x0 = a[0] + dx * s / len, z0 = a[1] + dz * s / len, x1 = a[0] + dx * e / len, z1 = a[1] + dz * e / len;
-          const yA = followH ? heightAt(x0, z0) : 0, yB = followH ? heightAt(x1, z1) : 0;
-          (k % 2 === 0 ? bKerbW : bKerbB).addSegBox(x0, z0, x1, z1, w, yA, yA + h, yB, yB + h);
-          s = e;
-        }
-        cum += len;
+      const h = opts.h || 0.15, w = opts.w || 0.25, blk = opts.blk || 0.915, followH = !!opts.followHeight, hw = w * 0.5;
+      const P = [];
+      pts.forEach((p) => { const q = P[P.length - 1]; if (!q || Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.03) P.push(p); });
+      if (closed && P.length > 2 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) <= 0.03) P.pop();
+      const N = P.length;
+      if (N < 2) return;
+      const nSeg = closed ? N : N - 1;
+      const dir = [], S = [0];
+      for (let i = 0; i < nSeg; i++) {
+        const a = P[i], c = P[(i + 1) % N], l = Math.hypot(c[0] - a[0], c[1] - a[1]);
+        dir.push([(c[0] - a[0]) / l, (c[1] - a[1]) / l]);
+        S.push(S[i] + l);
+        PUB.kerbSegments.push([a[0], a[1], c[0], c[1], hw]);
       }
+      const total = S[nSeg];
+      // mitre offset at each vertex (left = p + off, right = p - off), mitre length capped at 2x
+      const off = [], turn = [];
+      for (let i = 0; i < N; i++) {
+        const dP = (closed || i > 0) ? dir[(i - 1 + nSeg) % nSeg] : dir[0];
+        const dN = (closed || i < N - 1) ? dir[i % nSeg] : dir[nSeg - 1];
+        let mx = -dP[1] - dN[1], mz = dP[0] + dN[0];
+        const ml = Math.hypot(mx, mz);
+        if (ml < 1e-6) { mx = -dN[1]; mz = dN[0]; } else { mx /= ml; mz /= ml; }
+        const c = Math.max(0.5, mx * -dN[1] + mz * dN[0]);
+        off.push([mx * hw / c, mz * hw / c]);
+        turn.push(Math.abs(Math.atan2(dP[0] * dN[1] - dP[1] * dN[0], dP[0] * dN[0] + dP[1] * dN[1])) * 180 / Math.PI);
+      }
+      // stretches: straight runs (>= 1.2 m, bends under 10 deg) and the curved pieces between them
+      const brk = [];
+      for (let i = 0; i < N; i++) if ((closed || (i > 0 && i < N - 1)) && turn[i] > 10) brk.push(i);
+      const cuts = []; // arc-length stations where a stone must end
+      if (!closed) cuts.push(0);
+      if (brk.length) {
+        const runs = [];
+        for (let k = 0; k < brk.length; k++) {
+          const i0 = brk[k], i1 = brk[(k + 1) % brk.length];
+          if (!closed && k === brk.length - 1) break;
+          const s0 = S[i0], s1 = i1 > i0 ? S[i1] : S[i1] + total;
+          runs.push([s0, s1, s1 - s0 >= 1.2]);
+        }
+        if (!closed) { runs.unshift([0, S[brk[0]], true]); runs.push([S[brk[brk.length - 1]], total, true]); }
+        runs.forEach((r, k) => {
+          const prev = runs[(k - 1 + runs.length) % runs.length];
+          // a stone ends wherever a straight run starts or ends
+          if (r[2] || (prev && prev[2] && (closed || k > 0))) cuts.push(r[0]);
+        });
+        if (closed && !cuts.length) cuts.push(S[brk[0]]);
+      } else if (closed) cuts.push(0);
+      if (!closed) cuts.push(total);
+      const cs = Array.from(new Set(cuts.map((v) => Math.round(v * 1000) / 1000))).sort((a, b) => a - b);
+      const stones = []; // [sa, sb] in arc length (sb may exceed total on a closed path)
+      const nCut = closed ? cs.length : cs.length - 1;
+      for (let k = 0; k < nCut; k++) {
+        const sa = cs[k], sb = k + 1 < cs.length ? cs[k + 1] : cs[0] + total;
+        const L = sb - sa;
+        if (L < 0.02) continue;
+        const n = Math.max(1, Math.round(L / blk));
+        for (let j = 0; j < n; j++) stones.push([sa + L * j / n, sa + L * (j + 1) / n]);
+      }
+      if (closed && stones.length % 2 === 1 && stones.length > 1) { // keep black/white alternating all the way round
+        let bi = 0;
+        stones.forEach((st, i) => { if (st[1] - st[0] > stones[bi][1] - stones[bi][0]) bi = i; });
+        const st = stones[bi], mid = (st[0] + st[1]) / 2;
+        stones.splice(bi, 1, [st[0], mid], [mid, st[1]]);
+      }
+      const section = (s) => { // cross-section at arc length s
+        let sm = closed ? ((s % total) + total) % total : Math.min(total, Math.max(0, s));
+        let j = 0;
+        while (j < nSeg - 1 && S[j + 1] < sm - 1e-4) j++;
+        if (Math.abs(sm - S[j]) < 1e-3) return { x: P[j][0], z: P[j][1], ox: off[j][0], oz: off[j][1] };
+        if (Math.abs(sm - S[j + 1]) < 1e-3) { const v = (j + 1) % N; return { x: P[v][0], z: P[v][1], ox: off[v][0], oz: off[v][1] }; }
+        const t = sm - S[j];
+        return { x: P[j][0] + dir[j][0] * t, z: P[j][1] + dir[j][1] * t, ox: -dir[j][1] * hw, oz: dir[j][0] * hw };
+      };
+      const emit = (B, a, c, capA, capB) => {
+        const ya = followH ? heightAt(a.x, a.z) : 0, yb = followH ? heightAt(c.x, c.z) : 0;
+        const aLx = a.x + a.ox, aLz = a.z + a.oz, aRx = a.x - a.ox, aRz = a.z - a.oz;
+        const bLx = c.x + c.ox, bLz = c.z + c.oz, bRx = c.x - c.ox, bRz = c.z - c.oz;
+        B.addQuad(aLx, ya + h, aLz, bLx, yb + h, bLz, bRx, yb + h, bRz, aRx, ya + h, aRz);
+        B.addQuad(aLx, ya, aLz, bLx, yb, bLz, bLx, yb + h, bLz, aLx, ya + h, aLz);
+        B.addQuad(bRx, yb, bRz, aRx, ya, aRz, aRx, ya + h, aRz, bRx, yb + h, bRz);
+        if (capA) B.addQuad(aRx, ya, aRz, aLx, ya, aLz, aLx, ya + h, aLz, aRx, ya + h, aRz);
+        if (capB) B.addQuad(bLx, yb, bLz, bRx, yb, bRz, bRx, yb + h, bRz, bLx, yb + h, bLz);
+      };
+      stones.forEach((st, k) => {
+        const B = k % 2 === 0 ? bKerbW : bKerbB;
+        const stations = [st[0]];
+        for (let lap = 0; lap <= (closed ? 1 : 0); lap++) for (let i = 0; i < (closed ? N : N); i++) {
+          const sv = S[i] + lap * total;
+          if (sv > st[0] + 1e-3 && sv < st[1] - 1e-3) stations.push(sv);
+        }
+        stations.push(st[1]);
+        stations.sort((a, b) => a - b);
+        for (let q = 0; q < stations.length - 1; q++) {
+          emit(B, section(stations[q]), section(stations[q + 1]), !closed && k === 0 && q === 0, !closed && k === stones.length - 1 && q === stations.length - 2);
+        }
+      });
     }
     if (SURVEY) {
       LEGACY = false; MUTE = false;
       const SV = SURVEY, KW = (SV.meta && SV.meta.kerbWidth) || 0.25;
       bAsphalt.addFlatPoly(SV.asphalt, 0.0);
-      addKerbPath(SV.perimeterKerb, false, { h: 0.16, w: 0.26, blk: 0.75 });
+      addKerbPath(SV.perimeterKerb, false, { h: 0.16, w: 0.26 });
       SV.islands.forEach((isl) => {
-        if (isl.kind === 'median') { bKerbB.addFlatPoly(isl.pts, 0.15); addKerbPath(isl.pts, true, { w: 0.20 }); }
+        if (isl.kind === 'fill') bGrass.addFlatPoly(isl.pts, 0.13); // ground between a bay's end kerb and the road kerb: no kerb of its own
+        else if (isl.kind === 'median') { bKerbB.addFlatPoly(isl.pts, 0.13); addKerbPath(isl.pts, true, { w: 0.20 }); }
         else if (isl.kind === 'paved') { bConcrete.addFlatPoly(isl.pts, 0.12); addKerbPath(isl.pts, true, { w: KW, h: 0.14 }); }
-        else { bGrass.addFlatPoly(isl.pts, 0.15); addKerbPath(isl.pts, true, { w: KW }); PUB.islands.push(isl.pts); }
+        else { bGrass.addFlatPoly(isl.pts, 0.13); addKerbPath(isl.pts, true, { w: KW }); PUB.islands.push(isl.pts); }
       });
       SV.kerbLines.forEach((k) => addKerbPath(k.pts, false, { w: KW }));
       SV.walls.forEach((wl) => {
@@ -1450,6 +1530,8 @@ window.BBDC_CIRCUIT = (function () {
           bTeal.addSegBox(a[0], a[1], c[0], c[1], wl.w, 0.15, 0.15 + wl.h);
         }
       });
+      // concrete slabs in the lanes (measured): the taught marks use their edges
+      (SV.pads || []).forEach((p) => bConcrete.addFlatRect(p[0], p[1], p[2], p[3], 0.006));
       SV.lots.forEach((lot) => {
         const r = lot.rect;
         if (lot.type === 'pp') {
@@ -1460,8 +1542,16 @@ window.BBDC_CIRCUIT = (function () {
         }
         const s = lot.stopper;
         if (s) {
-          if (s.x !== undefined) bPaintY.addBox(s.x - 0.09, 0, s.z0, s.x + 0.09, 0.10, s.z1);
-          else bPaintY.addBox(s.x0, 0, s.z - 0.09, s.x1, 0.10, s.z + 0.09);
+          // yellow bar as measured from the lane side; carried on in black to the back kerb (s.ext) so it catches both rear wheels
+          if (s.x !== undefined) {
+            const inner = lot.open === 'S' ? s.z0 : s.z1;
+            bPaintY.addBox(s.x - 0.09, 0, s.z0, s.x + 0.09, 0.10, s.z1);
+            if (s.ext !== undefined) bKerbB.addBox(s.x - 0.09, 0, Math.min(inner, s.ext), s.x + 0.09, 0.10, Math.max(inner, s.ext));
+          } else {
+            const inner = lot.open === 'E' ? s.x0 : s.x1;
+            bPaintY.addBox(s.x0, 0, s.z - 0.09, s.x1, 0.10, s.z + 0.09);
+            if (s.ext !== undefined) bKerbB.addBox(Math.min(inner, s.ext), 0, s.z - 0.09, Math.max(inner, s.ext), 0.10, s.z + 0.09);
+          }
         }
       });
       Object.keys(SV.yellowBoxes).forEach((k) => { const yb = SV.yellowBoxes[k]; addYellowBox(yb.x0, yb.z0, yb.x1, yb.z1); });
@@ -1502,7 +1592,7 @@ window.BBDC_CIRCUIT = (function () {
       addSlopeSide(sl.z1, true);
       const slopeKerbX = [];
       for (let x = sl.laneX0; x <= sl.laneX1 + 0.01; x += 2.0) slopeKerbX.push(x);
-      addKerbPath(slopeKerbX.map((x) => [x, sl.kerbZ]), false, { h: 0.20, w: 0.30, blk: 0.80, followHeight: true });
+      addKerbPath(slopeKerbX.map((x) => [x, sl.kerbZ]), false, { h: 0.20, w: 0.30, followHeight: true });
       const xm8 = sl.x0 + 0.79 * (sl.crestX0 - sl.x0), xm51 = sl.x1 - 0.79 * (sl.x1 - sl.crestX1);
       bPaintY.addFlatStrip(xm8, sl.z0 + 0.2, xm8, sl.laneLineZ - 0.2, 0.36, heightAt(xm8, sl.lane8Z) + 0.025);
       bPaintY.addFlatStrip(xm51, sl.laneLineZ + 0.2, xm51, sl.z1 - 0.2, 0.36, heightAt(xm51, sl.lane51Z) + 0.025);

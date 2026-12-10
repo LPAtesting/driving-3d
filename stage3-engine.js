@@ -57,6 +57,8 @@ window.Stage3Engine = (function () {
     [].concat(D.stage31Spots || [], D.courses || []).forEach((s) => {
       if (s.frame === 'survey') return;
       move(s.coord); move(s.lookAt);
+      // sighting-line targets were typed on the old grid too
+      (s.steps || []).forEach((st) => { const sg = st.sight; if (sg && Array.isArray(sg.target)) { const w = C.warp(sg.target[0], sg.target[1]); sg.target = [+w[0].toFixed(2), +w[1].toFixed(2)]; } });
       // coordinates quoted in the coaching text (X=24.25, Z:131.5–137.0) were written on the old grid: restate them on the surveyed one
       const rx = s.coord && s.coord.legacyX !== undefined ? s.coord.legacyX : 72, rz = s.coord && s.coord.legacyZ !== undefined ? s.coord.legacyZ : 112;
       const one = (ax, t) => { const n = parseFloat(t), w = ax === 'X' ? C.warp(n, rz)[0] : C.warp(rx, n)[1]; return w.toFixed(Math.min(1, (t.split('.')[1] || '').length)); };
@@ -553,7 +555,13 @@ window.Stage3Engine = (function () {
     dash_qtr: [-0.28, 0.98, 0.94],
     dash_r:   [-0.58, 0.98, 0.94],
     ws_bl:    [0.56, 1.02, 0.88],
-    front:    [0.0,  0.42, 1.93]
+    front:    [0.0,  0.42, 1.93],
+    // taught marks (10 Dec 2026): right corner of the dashboard by the pillar, the driver's / tester's shoulder line, the rear wheels
+    dash_tri:   [-0.72, 0.99, 0.90],
+    shoulder_r: [-0.86, 0.98, -0.30],
+    shoulder_l: [0.86, 0.98, -0.30],
+    wheel_rl:   [0.80, 0.32, -1.335],
+    wheel_rr:   [-0.80, 0.32, -1.335]
   };
 
   class Engine {
@@ -1005,6 +1013,13 @@ window.Stage3Engine = (function () {
       this.mirrorCams.right.position.set(-0.97, 1.02, 0.45);
       this.mirrorCams.right.lookAt(-5.11, -0.89, -9.55);
       this.heroCar.root.add(this.mirrorCams.right);
+      ['left', 'right'].forEach((sd) => {
+        const c = this.mirrorCams[sd], sx = sd === 'left' ? 1 : -1, tmp = new THREE.PerspectiveCamera();
+        tmp.position.copy(c.position);
+        tmp.lookAt(sx * 1.92, -0.62, -4.02); // tilted down about 20 degrees: rear wheel, the kerb beside it and the ground behind as far as a wheel stopper one lot away
+        c.userData.qNorm = c.quaternion.clone();
+        c.userData.qDown = tmp.quaternion.clone();
+      });
 
       // Bind live WebGLRenderTarget textures directly onto ALL 3D in-cabin mirror glasses (incl. BBDC instructor mirror)!
       const mirrorBind = [
@@ -1928,6 +1943,7 @@ window.Stage3Engine = (function () {
       while (stepIdx < fr.length - 1 && fr[stepIdx + 1][0] <= t + 0.001) stepIdx++;
       const stepFrame = fr[stepIdx] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 'D', 0, 'none', '', ''];
       const stMeta = (sc.steps && sc.steps[stepIdx]) || {};
+      this._mirrorTilt = stMeta.mirrorTilt || '';
       const nextFrame = fr[stepIdx + 1] || null;
 
       if (this.compiledTrack) {
@@ -2307,6 +2323,10 @@ window.Stage3Engine = (function () {
       const rt = this.mirrorRTs[side];
       const cam = this.mirrorCams[side];
       const w = rt.width, h = rt.height;
+      if (cam.userData.qDown) {
+        const down = this.mode === 'watch' && !!this._mirrorTilt && this._mirrorTilt.indexOf(side === 'left' ? 'L' : 'R') >= 0;
+        if (cam.userData.isDown !== down) { cam.userData.isDown = down; cam.quaternion.copy(down ? cam.userData.qDown : cam.userData.qNorm); cam.updateMatrixWorld(true); }
+      }
 
       renderer.setRenderTarget(rt);
       renderer.render(this.scene, cam);
@@ -2424,6 +2444,16 @@ window.Stage3Engine = (function () {
       }
     }
   }
+
+  // drills replaced by stage3-survey-drills.js: rebuild their step frames now so the lesson page lists the new steps before the drill is opened
+  (function resyncReplacedDrills() {
+    const D = window.BBDC_STAGE3;
+    if (!D) return;
+    [].concat(D.stage31Spots || [], D.courses || []).forEach((s) => {
+      if (!s.__resync) return;
+      try { delete s._compiledTrack; Engine.prototype._syncScenarioTrack.call(null, s); } catch (err) { console.warn('resync failed', s.id, err); }
+    });
+  })();
 
   return { Engine, compileTrack, sampleCompiledTrack };
 })();
