@@ -513,7 +513,7 @@ window.Stage3Engine = (function () {
     const ctx = cv.getContext('2d');
     ctx.clearRect(0, 0, 512, 84);
     const r = 18;
-    ctx.fillStyle = 'rgba(10, 18, 34, 0.88)';
+    ctx.fillStyle = 'rgba(8, 14, 28, 0.94)';
     ctx.strokeStyle = accentHex || '#38bdf8';
     ctx.lineWidth = 4;
     ctx.beginPath();
@@ -529,11 +529,14 @@ window.Stage3Engine = (function () {
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 26px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    const pillTxt = String(text || '').slice(0, 32);
+    let pillFs = 36;
+    ctx.font = `800 ${pillFs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+    while (pillFs > 22 && ctx.measureText(pillTxt).width > 468) { pillFs -= 2; ctx.font = `800 ${pillFs}px -apple-system, BlinkMacSystemFont, sans-serif`; }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(text || '').slice(0, 32), 256, 43);
+    ctx.fillText(pillTxt, 256, 43);
     const tex = new THREE.CanvasTexture(cv);
     tex.encoding = THREE.sRGBEncoding;
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false });
@@ -751,6 +754,7 @@ window.Stage3Engine = (function () {
             center: { w: 200, h: 88, fov: 22, far: 140 },
             right: { w: 160, h: 88, fov: 32, far: 120 }
           };
+      this._mirrorBase = specs;
       this.mirrorRTs = {};
       this.mirrorCams = {};
       this._mirrorBufs = {};
@@ -922,6 +926,13 @@ window.Stage3Engine = (function () {
       this.circuitRoot = built.root;
       this.signalNodes = built.signalNodes || {};
       this.scene.add(this.circuitRoot);
+      this.circuitRoot.traverse((o) => {
+        const m = o.isMesh && !Array.isArray(o.material) ? o.material : null;
+        if (!m || !m.color) return;
+        const hx = m.color.getHex();
+        if (hx === 0x3b424d) m.color.setHex(0x0f1012);
+        else if (hx === 0x6ea65b) m.color.setHex(0x1d3a17);
+      });
       this._buildCircuitOverlays();
     }
 
@@ -1577,7 +1588,7 @@ window.Stage3Engine = (function () {
 
         const badge = makeBadgeSprite(String(idx + 1), bgCss, '#ffffff', '#ffffff', 96, true);
         badge.position.set(bx, by, bz);
-        badge.scale.set(0.68, 0.68, 1);
+        badge.scale.set(0.86, 0.86, 1);
         g.add(badge);
 
         this.markerGroup.add(g);
@@ -1694,12 +1705,12 @@ window.Stage3Engine = (function () {
           const eyeY = pose.y + 1.18;
           const eyeZ = pose.z + 0.36 * sinY - 0.18 * cosY;
           const eyeDist = Math.hypot(tx - eyeX, (ty + 0.32) - eyeY, tz - eyeZ);
-          const sScale = clamp(eyeDist * 0.125, 0.46, 1.12);
+          const sScale = clamp(eyeDist * 0.15, 0.55, 1.35);
           sv.labelSprite.position.set(tx, ty + 0.32, tz);
           sv.labelSprite.scale.set(sScale, sScale * (84 / 512), 1);
         } else {
           sv.labelSprite.position.set(tx, ty + 1.12, tz);
-          const sScale = 2.25;
+          const sScale = 2.7;
           sv.labelSprite.scale.set(sScale, sScale * (84 / 512), 1);
         }
       }
@@ -1914,6 +1925,29 @@ window.Stage3Engine = (function () {
     }
     setSpeed(s) { this.speedMult = s; }
     setMirrors(on) { this.mirrorsEnabled = on; }
+
+    // Readability pass (10 Dec 2026): match a live mirror's render size to how large it is shown (mirror zoom), up to 4x the base size.
+    _fitMirrorRes(side) {
+      const cv = this.mirrorCanvases && this.mirrorCanvases[side];
+      const base = this._mirrorBase && this._mirrorBase[side];
+      if (!cv || !base || !this._mirrorCtx[side]) return;
+      const shown = cv.clientWidth;
+      if (!shown) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const k = Math.max(1, Math.min(4, Math.ceil((shown * dpr / base.w) * 4) / 4));
+      const w = Math.round(base.w * k), h = Math.round(base.h * k);
+      const rt = this.mirrorRTs[side];
+      if (rt.width === w && rt.height === h) return;
+      rt.setSize(w, h);
+      const buf = new Uint8Array(w * h * 4);
+      this._mirrorBufs[side] = buf;
+      this._mirrorBuf32[side] = new Uint32Array(buf.buffer);
+      cv.width = w;
+      cv.height = h;
+      const img = this._mirrorCtx[side].createImageData(w, h);
+      this._mirrorImg[side] = img;
+      this._mirrorImg32[side] = new Uint32Array(img.data.buffer);
+    }
     seek(t) {
       if (!this.activeScenario) return;
       this.time = clamp(t, 0, this.activeScenario.duration);
@@ -2320,6 +2354,7 @@ window.Stage3Engine = (function () {
       const prevShadowAuto = renderer.shadowMap.autoUpdate;
       renderer.shadowMap.autoUpdate = false;
 
+      if (needHUD) this._fitMirrorRes(side);
       const rt = this.mirrorRTs[side];
       const cam = this.mirrorCams[side];
       const w = rt.width, h = rt.height;

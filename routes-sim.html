@@ -39,7 +39,7 @@
     /* Map Labels */
     .map-label {
       position: absolute; transform: translate(-50%, -100%);
-      padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 5px; font-size: 12.5px; font-weight: 700;
       white-space: nowrap;
       border: 1px solid rgba(148, 163, 184, 0.35);
       background: rgba(15, 23, 42, 0.92); color: #f1f5f9;
@@ -55,7 +55,7 @@
     /* Buttons */
     button { font-family: inherit; cursor: pointer; }
     .btn-pill {
-      padding: 5px 9px; border-radius: 7px; font-size: 11px; font-weight: 600;
+      padding: 5px 9px; border-radius: 7px; font-size: 13px; font-weight: 600;
       border: 1px solid #334155; background: rgba(24, 34, 52, 0.95); color: #e2e8f0;
       transition: background 0.12s ease, border-color 0.12s ease; white-space: nowrap;
     }
@@ -84,7 +84,7 @@
       display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden;
     }
     .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; display: inline-block; flex: none; }
-    .brand-title { font-size: 12px; font-weight: 800; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-title { font-size: 14px; font-weight: 800; color: #fff; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .top-controls-cluster {
       pointer-events: auto; display: flex; align-items: center; gap: 6px; margin-left: auto;
     }
@@ -92,7 +92,7 @@
       pointer-events: auto; border-radius: 10px; padding: 3px 4px; flex: 0 0 auto;
       display: flex; flex-wrap: nowrap; align-items: center; gap: 2.5px;
     }
-    .route-bar .btn-pill, .cam-bar .btn-pill { padding: 4px 7px; font-size: 10.5px; }
+    .route-bar .btn-pill, .cam-bar .btn-pill { padding: 4px 7px; font-size: 12.5px; }
 
     /* Embedded iframe mode: hide duplicate title & route strip (parent sidebar handles R1-R8!) */
     body.embedded .brand-box { display: none; }
@@ -118,11 +118,11 @@
       display: flex; flex-direction: column; gap: 8px;
     }
     .pop-section { display: flex; flex-direction: column; gap: 4px; }
-    .pop-hdr { font-size: 9px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; font-weight: 800; padding: 0 2px; }
+    .pop-hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; font-weight: 800; padding: 0 2px; }
     .pop-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
-    .pop-grid-2 .btn-pill { text-align: center; padding: 4px 5px; font-size: 10px; }
+    .pop-grid-2 .btn-pill { text-align: center; padding: 4px 5px; font-size: 12px; }
     .pop-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
-    .pop-grid-3 .btn-pill { text-align: center; padding: 4px 3px; font-size: 10px; }
+    .pop-grid-3 .btn-pill { text-align: center; padding: 4px 3px; font-size: 12px; }
 
     /* Driver Cockpit Mirrors — strictly positioned clear of Left Coach Panel! */
     #driver-cockpit-hud { position: fixed; inset: 0; z-index: 18; pointer-events: none; display: none; }
@@ -147,7 +147,7 @@
     .mirror-hdr {
       position: absolute; top: 3px; left: 5px; right: 5px;
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 8.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
     }
     .mirror-chip { padding: 1px 4px; border-radius: 4px; background: rgba(2,6,23,0.82); color: #bae6fd; border: 1px solid rgba(71,85,105,0.65); }
     .bsm-badge { padding: 1px 4px; border-radius: 4px; background: #f59e0b; color: #020617; font-weight: 900; animation: bsmPulse 0.65s infinite; }
@@ -157,7 +157,7 @@
 
     #cockpit-toast {
       position: fixed; top: 128px; left: calc(50% + 140px); transform: translateX(-50%); z-index: 26;
-      padding: 5px 13px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      padding: 5px 13px; border-radius: 999px; font-size: 13px; font-weight: 800;
       background: rgba(245,158,11,0.96); color: #020617; border: 1px solid #fef3c7;
       box-shadow: 0 8px 20px rgba(0,0,0,0.5); pointer-events: none; white-space: nowrap;
     }
@@ -167,7 +167,7 @@
     /* Live Head-Turn / Blind-Spot Indicator Pill */
     #head-check-pill {
       position: fixed; top: 124px; left: calc(50% + 140px); transform: translateX(-50%); z-index: 24;
-      padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
+      padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.03em;
       background: rgba(14, 116, 144, 0.92); color: #f0f9ff; border: 1.5px solid #38bdf8;
       box-shadow: 0 6px 18px rgba(0,0,0,0.45); pointer-events: none; white-space: nowrap;
       transition: left 0.16s ease, opacity 0.15s ease;
@@ -191,11 +191,11 @@
     body.coach-hidden #action-hud { left: 50%; }
     #action-hud.top-low { top: 52px; }
     #model-loading-pill {
-      border-radius: 999px; padding: 6px 14px; font-size: 11.5px; font-weight: 700;
+      border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 700;
       color: #7dd3fc; border-color: rgba(56,189,248,0.45); display: flex; align-items: center; gap: 8px;
     }
     #driver-action-pill {
-      border-radius: 10px; padding: 7px 13px; font-size: 11.5px; font-weight: 700; color: #fff;
+      border-radius: 10px; padding: 7px 13px; font-size: 13.5px; font-weight: 700; color: #fff;
       border-color: rgba(251,191,36,0.65); min-width: 240px; max-width: 380px; text-align: center;
     }
     .stop-bar-wrap { width: 100%; height: 5px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 5px; }
@@ -217,9 +217,9 @@
     }
     .guided-speed { display: flex; align-items: baseline; gap: 3px; }
     .guided-speed-val { font-size: 22px; font-weight: 900; font-family: ui-monospace, Menlo, monospace; color: #fff; line-height: 1; }
-    .guided-speed-unit { font-size: 9.5px; font-weight: 700; color: #94a3b8; }
+    .guided-speed-unit { font-size: 11.5px; font-weight: 700; color: #94a3b8; }
     .guided-sep { width: 1px; height: 22px; background: rgba(71, 85, 105, 0.55); flex: none; }
-    .guided-road { font-size: 11px; font-weight: 700; color: #e2e8f0; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guided-road { font-size: 13px; font-weight: 700; color: #e2e8f0; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Manual Driving Deck (only visible when driving manually!) */
     #manual-controls-wrap {
@@ -232,7 +232,7 @@
       pointer-events: auto; border-radius: 9px; padding: 3px 5px;
       display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 3px;
     }
-    .action-strip .btn-pill { padding: 3px 6px; font-size: 9.5px; white-space: nowrap; }
+    .action-strip .btn-pill { padding: 3px 6px; font-size: 11.5px; white-space: nowrap; }
     #cockpit-deck {
       pointer-events: auto; border-radius: 11px; padding: 6px 10px;
       display: flex; align-items: center; gap: 10px;
@@ -245,14 +245,14 @@
     .hb-btn:hover { background: #1e293b; }
     .gear-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
     .gear-btn {
-      padding: 4px 7px; border-radius: 6px; font-size: 11px; font-weight: 800;
+      padding: 4px 7px; border-radius: 6px; font-size: 13px; font-weight: 800;
       border: 1px solid #334155; background: #0f172a; color: #cbd5e1;
     }
     .gear-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
     .gear-btn.active-rev { background: #dc2626; color: #fff; border-color: #f87171; }
     .gear-btn.active-park { background: #b91c1c; color: #fff; border-color: #fca5a5; }
     .check-chip {
-      flex: 1; text-align: center; font-size: 8.5px; font-weight: 800; padding: 2px 4px;
+      flex: 1; text-align: center; font-size: 11px; font-weight: 800; padding: 2px 4px;
       border-radius: 4px; border: 1px solid #334155; background: rgba(15,23,42,0.85); color: #94a3b8;
     }
     .check-chip.done { background: rgba(16,185,129,0.28); border-color: rgba(52,211,153,0.7); color: #a7f3d0; }
@@ -261,16 +261,16 @@
       border-radius: 9px; background: rgba(2,6,23,0.92); border: 1px solid #1e293b;
       padding: 5px 10px; display: flex; flex-direction: column; gap: 3px; min-width: 196px;
     }
-    .sig-lamp { opacity: 0.2; font-size: 14px; font-weight: 900; color: #4ade80; line-height: 1; }
+    .sig-lamp { opacity: 0.2; font-size: 15.5px; font-weight: 900; color: #4ade80; line-height: 1; }
     .sig-lamp.lit { opacity: 1; }
     .limit-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 24px; height: 24px; border-radius: 50%; font-size: 10px; font-weight: 900;
+      width: 24px; height: 24px; border-radius: 50%; font-size: 12px; font-weight: 900;
       background: #fff; color: #020617; border: 2.5px solid #dc2626; flex: none;
     }
     .sig-ahead-pill {
       display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
-      font-size: 9.5px; font-weight: 700; background: rgba(30,41,59,0.95); border: 1px solid #475569; color: #cbd5e1;
+      font-size: 11.5px; font-weight: 700; background: rgba(30,41,59,0.95); border: 1px solid #475569; color: #cbd5e1;
       white-space: nowrap;
     }
     .sig-ahead-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; background: #22c55e; flex: none; }
@@ -281,7 +281,7 @@
     #steer-wheel-pad { position: relative; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
     #steer-wheel-pad.grabbing { cursor: grabbing; }
     .stalk-btn {
-      padding: 2px 5px; border-radius: 5px; font-size: 9.5px; font-weight: 700;
+      padding: 2px 5px; border-radius: 5px; font-size: 11.5px; font-weight: 700;
       border: 1px solid #334155; background: #0f172a; color: #e2e8f0;
     }
     .stalk-btn.active { background: rgba(245,158,11,0.3); border-color: #fbbf24; color: #fef3c7; }
@@ -306,7 +306,7 @@
       padding: 4px 7px 0; border-bottom: 1px solid rgba(51,65,85,0.65); background: rgba(9,13,24,0.55);
     }
     .coach-tab {
-      padding: 4px 5px; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+      padding: 4px 5px; font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
       border: none; border-bottom: 2px solid transparent; background: transparent; color: #94a3b8;
       border-radius: 5px 5px 0 0;
     }
@@ -314,7 +314,7 @@
     .coach-tab.active { color: #38bdf8; border-bottom-color: #38bdf8; background: rgba(14,165,233,0.12); }
     .mode-pill {
       display: inline-flex; align-items: center; gap: 4px; padding: 1.5px 6px; border-radius: 999px;
-      font-size: 8.5px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase;
       background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.55);
       cursor: pointer;
     }
@@ -322,7 +322,7 @@
     .coach-step-nav {
       display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
     }
-    .coach-step-nav .btn-pill { padding: 4px 7px; font-size: 10px; text-align: center; }
+    .coach-step-nav .btn-pill { padding: 4px 7px; font-size: 12px; text-align: center; }
     .coach-svg-card {
       background: #070d1a;
       border: 1px solid rgba(56,189,248,0.25); border-radius: 9px; padding: 3px;
@@ -330,7 +330,7 @@
     #coach-illustration-svg { display: block; width: 100%; height: auto; }
     .msmb-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .msmb-pill {
-      text-align: center; padding: 3.5px 2px; border-radius: 5px; font-size: 8.5px; font-weight: 900;
+      text-align: center; padding: 3.5px 2px; border-radius: 5px; font-size: 11px; font-weight: 900;
       letter-spacing: 0.02em; background: rgba(15,23,42,0.9); border: 1px solid #334155; color: #64748b;
     }
     .msmb-pill.done { background: rgba(16,185,129,0.16); border-color: rgba(52,211,153,0.5); color: #6ee7b7; }
@@ -347,13 +347,13 @@
     .coach-callout.stop { border-color: rgba(244,63,94,0.75); background: rgba(76,5,25,0.55); }
     .coach-callout.go   { border-color: rgba(52,211,153,0.65); background: rgba(6,78,59,0.42); }
     .coach-phase-badge {
-      display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 8.5px; font-weight: 900;
+      display: inline-block; padding: 1px 5px; border-radius: 4px; font-size: 11px; font-weight: 900;
       letter-spacing: 0.04em; text-transform: uppercase; background: rgba(56,189,248,0.22); color: #7dd3fc;
     }
     .coach-next-row {
       display: flex; align-items: center; justify-content: space-between; gap: 5px;
       padding: 4px 7px; border-radius: 7px; background: rgba(2,6,23,0.8); border: 1px solid #1e293b;
-      font-size: 9.5px; color: #cbd5e1;
+      font-size: 11.5px; color: #cbd5e1;
     }
     .step-item-btn {
       width: 100%; text-align: left; padding: 6px 7px; border-radius: 7px; margin-bottom: 4px;
@@ -363,7 +363,7 @@
     .step-item-btn:hover { background: #1e293b; border-color: #475569; }
     .step-item-btn.active { background: rgba(14,165,233,0.18); border-color: #38bdf8; }
     .step-tag {
-      font-size: 8px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
+      font-size: 11px; font-weight: 900; padding: 1px 5px; border-radius: 4px;
       background: rgba(30,41,59,0.95); color: #94a3b8; border: 1px solid #334155;
     }
     .step-tag.stop { background: rgba(225,29,72,0.28); color: #fda4af; border-color: rgba(244,63,94,0.55); }
@@ -373,8 +373,8 @@
 
     .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .stat-card { background: rgba(15,23,42,0.88); border: 1px solid #1e293b; border-radius: 7px; padding: 5px; }
-    .stat-k { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
-    .stat-v { font-size: 12px; font-weight: 800; margin-top: 2px; }
+    .stat-k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; }
+    .stat-v { font-size: 14px; font-weight: 800; margin-top: 2px; }
     .sub-card { background: rgba(15,23,42,0.88); border: 1px solid #1e293b; border-radius: 8px; padding: 7px; }
     .seg-btn {
       width: 100%; text-align: left; padding: 5px 7px; border-radius: 7px;
@@ -395,10 +395,10 @@
     #gta-minimap-canvas { display: block; width: 176px; height: 112px; background: #0a101d; }
     .minimap-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 5px;
-      padding: 3.5px 7px; font-size: 9px; font-weight: 700;
+      padding: 3.5px 7px; font-size: 11px; font-weight: 700;
       background: #09101d; border-top: 1px solid rgba(51, 65, 85, 0.7); color: #e2e8f0;
     }
-    .minimap-dist-tag { font-family: monospace; font-size: 9px; color: #38bdf8; white-space: nowrap; }
+    .minimap-dist-tag { font-family: monospace; font-size: 11px; color: #38bdf8; white-space: nowrap; }
 
     /* Unified Clean Bottom Playback & Mode Bar */
     footer.play-bar {
@@ -413,7 +413,7 @@
     .play-inner input[type="range"] { flex: 1; accent-color: #38bdf8; cursor: pointer; min-width: 80px; }
     .play-inner select {
       background: #1e293b; border: 1px solid #334155; border-radius: 7px;
-      padding: 3px 6px; font-size: 10.5px; font-weight: 600; color: #e2e8f0;
+      padding: 3px 6px; font-size: 12.5px; font-weight: 600; color: #e2e8f0;
     }
 
     #camera-flash-fx {
@@ -434,28 +434,28 @@
       body.embedded header.top-bar { top: 12px; }
       .brand-box { padding: 8px 14px; border-radius: 12px; gap: 10px; }
       .brand-dot { width: 10px; height: 10px; }
-      .brand-title { font-size: 14px; }
-      .btn-pill { padding: 7px 12px; border-radius: 8px; font-size: 12.5px; }
+      .brand-title { font-size: 15.5px; }
+      .btn-pill { padding: 7px 12px; border-radius: 8px; font-size: 14.5px; }
       .route-bar, .cam-bar { padding: 4px 6px; gap: 4px; border-radius: 12px; }
-      .route-bar .btn-pill, .cam-bar .btn-pill { padding: 6px 11px; font-size: 12px; }
+      .route-bar .btn-pill, .cam-bar .btn-pill { padding: 6px 11px; font-size: 14px; }
 
       #view-popover { top: 62px; right: 16px; width: 272px; padding: 12px; gap: 10px; border-radius: 13px; }
-      .pop-hdr { font-size: 10.5px; }
-      .pop-grid-2 .btn-pill, .pop-grid-3 .btn-pill { padding: 6px 7px; font-size: 11.5px; }
+      .pop-hdr { font-size: 12.5px; }
+      .pop-grid-2 .btn-pill, .pop-grid-3 .btn-pill { padding: 6px 7px; font-size: 13.5px; }
 
       /* Larger crisp 3-mirror strip centered cleanly at top of 3440x1440 windshield */
       #cockpit-mirrors-row { top: 64px; gap: 12px; }
       body.embedded #cockpit-mirrors-row { top: 62px; }
       .mirror-side { width: 214px; height: 118px; border-radius: 12px; border-width: 2.5px; }
       .mirror-center { width: 318px; height: 102px; border-radius: 13px; border-width: 2.5px; }
-      .mirror-hdr { top: 5px; left: 7px; right: 7px; font-size: 10.5px; }
+      .mirror-hdr { top: 5px; left: 7px; right: 7px; font-size: 12.5px; }
       .mirror-chip, .bsm-badge { padding: 2px 6px; border-radius: 5px; }
 
-      #cockpit-toast { top: 192px; padding: 7px 18px; font-size: 13px; }
+      #cockpit-toast { top: 192px; padding: 7px 18px; font-size: 15px; }
       #action-hud { top: 194px; gap: 8px; }
       #action-hud.top-low { top: 68px; }
-      #driver-action-pill { padding: 10px 18px; font-size: 13.5px; min-width: 320px; max-width: 520px; border-radius: 12px; }
-      #model-loading-pill { padding: 8px 18px; font-size: 13px; }
+      #driver-action-pill { padding: 10px 18px; font-size: 15.5px; min-width: 320px; max-width: 520px; border-radius: 12px; }
+      #model-loading-pill { padding: 8px 18px; font-size: 15px; }
 
       /* Spacious legible Left Coach Panel on 3440x1440 */
       #inspector-panel, body.embedded #inspector-panel {
@@ -465,58 +465,58 @@
       body.embedded #inspector-panel { top: 14px; max-height: calc(100vh - 310px); }
       body.minimap-hidden #inspector-panel, body.embedded.minimap-hidden #inspector-panel { max-height: calc(100vh - 134px); }
       #inspector-body { padding: 10px 12px; gap: 9px; }
-      .coach-tab { padding: 7px 8px; font-size: 12px; }
-      .mode-pill { padding: 2.5px 8px; font-size: 10px; }
-      .coach-step-nav .btn-pill { padding: 7px 10px; font-size: 12px; }
-      .msmb-pill { padding: 5.5px 3px; font-size: 10.5px; }
+      .coach-tab { padding: 7px 8px; font-size: 14px; }
+      .mode-pill { padding: 2.5px 8px; font-size: 12px; }
+      .coach-step-nav .btn-pill { padding: 7px 10px; font-size: 14px; }
+      .msmb-pill { padding: 5.5px 3px; font-size: 12.5px; }
       .coach-callout { padding: 9px 11px; gap: 5px; border-radius: 10px; }
-      .coach-phase-badge { font-size: 10px; padding: 2px 7px; }
-      .coach-next-row { padding: 6px 9px; font-size: 11.5px; }
+      .coach-phase-badge { font-size: 12px; padding: 2px 7px; }
+      .coach-next-row { padding: 6px 9px; font-size: 13.5px; }
       .step-item-btn { padding: 8px 10px; margin-bottom: 5px; }
-      .step-tag { font-size: 9.5px; padding: 2px 6px; }
+      .step-tag { font-size: 11.5px; padding: 2px 6px; }
       .stat-card { padding: 8px; }
-      .stat-k { font-size: 10px; }
-      .stat-v { font-size: 14.5px; }
+      .stat-k { font-size: 12px; }
+      .stat-v { font-size: 16px; }
 
       /* Large crisp GPS Radar Minimap (Bottom-Left) */
       #gta-minimap-wrap {
         bottom: 70px; left: 16px; width: 300px; border-radius: 13px; border-width: 2px;
       }
       #gta-minimap-canvas { width: 300px; height: 192px; }
-      .minimap-bar { padding: 6px 10px; font-size: 11.5px; }
-      .minimap-dist-tag { font-size: 11.5px; }
+      .minimap-bar { padding: 6px 10px; font-size: 13.5px; }
+      .minimap-dist-tag { font-size: 13.5px; }
 
       /* Crisp Scaled Guided Pill & Manual Cockpit Deck */
       #cockpit-console { bottom: 70px; gap: 7px; }
       #guided-status-pill { padding: 10px 22px; gap: 15px; border-radius: 14px; }
       .guided-speed-val { font-size: 30px; }
-      .guided-speed-unit { font-size: 12px; }
+      .guided-speed-unit { font-size: 14px; }
       .guided-sep { height: 28px; }
-      .guided-road { font-size: 13.5px; max-width: 420px; }
-      .limit-badge { width: 31px; height: 31px; font-size: 12.5px; border-width: 3px; }
-      .sig-ahead-pill { padding: 4px 11px; font-size: 12px; gap: 6px; }
+      .guided-road { font-size: 15.5px; max-width: 420px; }
+      .limit-badge { width: 31px; height: 31px; font-size: 14.5px; border-width: 3px; }
+      .sig-ahead-pill { padding: 4px 11px; font-size: 14px; gap: 6px; }
       .sig-ahead-dot { width: 8px; height: 8px; }
       .sig-lamp { font-size: 18px; }
 
       .action-strip { padding: 5px 8px; gap: 5px; border-radius: 11px; }
-      .action-strip .btn-pill { padding: 5px 10px; font-size: 11.5px; }
+      .action-strip .btn-pill { padding: 5px 10px; font-size: 13.5px; }
       #cockpit-deck { padding: 9px 14px; gap: 14px; border-radius: 14px; }
       .hb-btn { width: 68px; height: 78px; }
-      .gear-btn { padding: 6px 10px; font-size: 13px; }
-      .check-chip { font-size: 10px; padding: 3px 6px; }
+      .gear-btn { padding: 6px 10px; font-size: 15px; }
+      .check-chip { font-size: 12px; padding: 3px 6px; }
       .dash-cluster { padding: 7px 14px; min-width: 256px; gap: 5px; }
       #steer-wheel-pad { width: 74px; height: 74px; }
       #steer-wheel-svg { width: 72px; height: 72px; }
-      .stalk-btn { padding: 3.5px 7px; font-size: 11px; }
+      .stalk-btn { padding: 3.5px 7px; font-size: 13px; }
       .pedal-brk { width: 52px; height: 68px; }
       .pedal-gas { width: 52px; height: 76px; }
 
       /* Bottom Playback Bar */
       footer.play-bar { bottom: 12px; left: 16px; right: 16px; }
       .play-inner { width: min(1040px, 100%); padding: 8px 14px; gap: 10px; border-radius: 12px; }
-      .play-inner select { padding: 6px 10px; font-size: 12.5px; }
+      .play-inner select { padding: 6px 10px; font-size: 14.5px; }
 
-      .map-label { padding: 3px 9px; font-size: 12px; border-radius: 6px; }
+      .map-label { padding: 3px 9px; font-size: 14px; border-radius: 6px; }
     }
 
     @media (max-width: 1120px) {
@@ -546,6 +546,110 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15,23,42,0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(100,116,139,0.55); border-radius: 3px; }
+
+    /* ================= READABILITY PASS (10 Dec 2026) =================
+       Generated block: edit s4_readability.css in "_backup/2026-12-10 3D app before readability pass/_read-tools/"
+       and re-run apply_network.py. Type sizes above were raised by typescale.py; this block adds contrast,
+       wider panels for the larger type, zoomable mirrors and the enlarge-one-mirror view. */
+    .glass { background: rgba(12, 18, 33, 0.95); }
+    .cockpit-panel { background: rgba(9, 15, 28, 0.96); }
+    .pop-hdr, .stat-k, .guided-speed-unit { color: #b8c4d6; }
+    .coach-tab { color: #c0cad8; }
+    .coach-tab.active { color: #7dd3fc; border-bottom-width: 3px; background: rgba(14, 165, 233, 0.18); }
+    .check-chip { color: #b8c4d6; }
+    .msmb-pill { color: #a3b1c6; }
+    .msmb-pill.active-mir, .msmb-pill.active-sig, .msmb-pill.active-brk, .msmb-pill.active-bs, .msmb-pill.active-gas { border-width: 2px; color: #ffffff; }
+    .step-tag { color: #c0cad8; }
+    .step-item-btn.active { background: rgba(14, 165, 233, 0.26); box-shadow: inset 3px 0 0 #38bdf8; }
+    .coach-next-row { color: #e2e8f0; }
+    .coach-callout { padding: 8px 10px; gap: 4px; }
+    .coach-phase-badge { background: rgba(56, 189, 248, 0.3); color: #bae6fd; }
+    .sig-ahead-pill { color: #e2e8f0; }
+    .map-label { padding: 3px 8px; }
+    .mode-pill { color: #a7f3d0; }
+    .mode-pill.manual { color: #fef3c7; }
+    .gear-btn { color: #e2e8f0; }
+
+    /* Wider coach panel for the larger type; the driving HUD stays centred in the space beside it */
+    #inspector-panel { width: 316px; }
+    body.embedded #inspector-panel { width: 300px; }
+    #cockpit-mirrors-row, #cockpit-toast, #head-check-pill, #action-hud, #cockpit-console { left: calc(50% + 163px); }
+    body.embedded #cockpit-mirrors-row, body.embedded #cockpit-toast, body.embedded #head-check-pill,
+    body.embedded #action-hud, body.embedded #cockpit-console { left: calc(50% + 155px); }
+    #cockpit-console { max-width: calc(100vw - 352px); }
+
+    /* Live mirrors: --mz is the mirror size chosen with the − / + control under the mirrors */
+    #cockpit-mirrors-row { --mz: 1.25; }
+    .mirror-side { width: calc(132px * var(--mz)); height: calc(72px * var(--mz)); }
+    .mirror-center { width: calc(188px * var(--mz)); height: calc(64px * var(--mz)); }
+    .mirror-hdr { top: 4px; left: 6px; right: 6px; }
+    .mirror-chip { color: #e0f2fe; background: rgba(2, 6, 23, 0.88); }
+    .mirror-bezel.checking { border-width: 3px; border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.6), 0 0 20px rgba(56, 189, 248, 0.5); }
+    .mirror-bezel.bsm-alert { border-width: 3px; border-color: #fbbf24; }
+    .mz-exp {
+      pointer-events: auto; cursor: zoom-in; padding: 0 6px; border-radius: 4px; line-height: 1.35;
+      background: rgba(2, 6, 23, 0.88); color: #e0f2fe; border: 1px solid rgba(125, 211, 252, 0.6);
+      font-size: 13px; font-weight: 800; letter-spacing: 0;
+    }
+    .mz-exp:hover { background: #0369a1; }
+    #cockpit-mirrors-row.mz-focus .mirror-bezel { display: none; }
+    #cockpit-mirrors-row.mz-focus .mirror-bezel.mz-focused { display: block; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.6), 0 14px 36px rgba(0, 0, 0, 0.6); }
+    #cockpit-mirrors-row.mz-focus .mz-focused .mz-exp { cursor: zoom-out; background: #b45309; border-color: #fbbf24; color: #fff; }
+    #cockpit-mirrors-row.mz-focus .mz-focused .mirror-hdr { font-size: 14px; top: 6px; left: 8px; right: 8px; }
+    .mz-ctl {
+      position: absolute; top: calc(100% + 5px); right: 0; display: flex; align-items: center; gap: 3px;
+      padding: 3px 4px; border-radius: 8px; pointer-events: auto;
+      background: rgba(9, 15, 28, 0.95); border: 1px solid rgba(148, 163, 184, 0.32); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+    .mz-ctl button {
+      min-width: 28px; padding: 1px 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a;
+      color: #f1f5f9; font-size: 16px; font-weight: 800; line-height: 1.25;
+    }
+    .mz-ctl button:hover:not(:disabled) { background: #1e293b; }
+    .mz-ctl button:disabled { opacity: 0.4; cursor: default; }
+    .mz-ctl .mz-lbl { font-size: 12.5px; font-weight: 800; color: #e2e8f0; min-width: 78px; text-align: center; white-space: nowrap; }
+
+    @media (min-width: 1600px) {
+      #cockpit-mirrors-row, #cockpit-toast, #head-check-pill, #action-hud, #cockpit-console,
+      body.embedded #cockpit-mirrors-row, body.embedded #cockpit-toast, body.embedded #head-check-pill,
+      body.embedded #action-hud, body.embedded #cockpit-console { left: 50%; }
+      #cockpit-console { max-width: calc(100vw - 780px); }
+      body.embedded #inspector-panel { width: 360px; }
+    }
+    @media (min-width: 2200px) and (min-height: 1000px) {
+      #inspector-panel, body.embedded #inspector-panel { width: 420px; }
+      .mirror-side { width: calc(214px * var(--mz)); height: calc(118px * var(--mz)); }
+      .mirror-center { width: calc(318px * var(--mz)); height: calc(102px * var(--mz)); }
+      .mz-ctl button { font-size: 18px; padding: 2px 10px; }
+      .mz-ctl .mz-lbl { font-size: 14px; min-width: 92px; }
+    }
+    @media (max-width: 1120px) {
+      #inspector-panel { width: 280px; }
+      body.embedded #inspector-panel { width: 272px; }
+      #cockpit-mirrors-row, #cockpit-console, #action-hud, #cockpit-toast, #head-check-pill { left: calc(50% + 145px); }
+      body.embedded #cockpit-mirrors-row, body.embedded #cockpit-console, body.embedded #action-hud,
+      body.embedded #cockpit-toast, body.embedded #head-check-pill { left: calc(50% + 141px); }
+      #cockpit-console { max-width: calc(100vw - 310px); }
+      .mirror-side { width: calc(114px * var(--mz)); height: calc(62px * var(--mz)); }
+      .mirror-center { width: calc(160px * var(--mz)); height: calc(56px * var(--mz)); }
+    }
+    @media (max-height: 700px) {
+      .mirror-side { width: calc(112px * var(--mz)); height: calc(58px * var(--mz)); }
+      .mirror-center { width: calc(158px * var(--mz)); height: calc(54px * var(--mz)); }
+    }
+    @media (max-width: 860px) {
+      #inspector-panel, body.embedded #inspector-panel { width: 244px; }
+      #cockpit-mirrors-row, #cockpit-console, #action-hud, #cockpit-toast, #head-check-pill,
+      body.embedded #cockpit-mirrors-row, body.embedded #cockpit-console, body.embedded #action-hud,
+      body.embedded #cockpit-toast, body.embedded #head-check-pill { left: calc(50% + 127px); }
+      #cockpit-console { max-width: calc(100vw - 268px); }
+      .mirror-side { width: calc(96px * var(--mz)); height: calc(52px * var(--mz)); }
+      .mirror-center { width: calc(132px * var(--mz)); height: calc(48px * var(--mz)); }
+    }
+    /* coach panel hidden: the driving HUD centres on the whole view */
+    html body.coach-hidden #cockpit-mirrors-row, html body.coach-hidden #cockpit-toast, html body.coach-hidden #head-check-pill,
+    html body.coach-hidden #action-hud, html body.coach-hidden #cockpit-console { left: 50%; }
+    html body.coach-hidden #cockpit-console { max-width: calc(100vw - 24px); }
   </style>
 </head>
 <body>
@@ -633,14 +737,14 @@
 
         <div id="cockpit-deck" class="cockpit-panel">
           <button type="button" id="pov-handbrake-btn" class="hb-btn" title="Space: Toggle Handbrake">
-            <span style="font-size:8px;font-weight:800;text-transform:uppercase;color:#94a3b8;">Handbrake</span>
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8;">Handbrake</span>
             <div style="position:relative;width:20px;height:26px;display:flex;align-items:flex-end;justify-content:center;">
               <div style="width:8px;height:24px;border-radius:999px;background:#1e293b;border:1px solid #334155;"></div>
               <div id="pov-hb-lever" style="position:absolute;bottom:2px;width:10px;height:22px;border-radius:999px;background:linear-gradient(0deg,#475569,#cbd5e1);border:1px solid #94a3b8;transform-origin:bottom;transition:transform 0.2s;transform:rotate(-18deg);">
                 <div style="width:6px;height:4px;border-radius:999px;background:#f43f5e;margin:-2px auto 0;"></div>
               </div>
             </div>
-            <span id="pov-hb-label" style="font-size:8px;font-weight:800;color:#6ee7b7;">OFF</span>
+            <span id="pov-hb-label" style="font-size:11px;font-weight:800;color:#6ee7b7;">OFF</span>
           </button>
 
           <div style="display:flex;flex-direction:column;gap:4px;">
@@ -661,8 +765,8 @@
             <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
               <span id="dash-sig-left" class="sig-lamp">◀</span>
               <div style="display:flex;align-items:center;gap:4px;">
-                <span id="dash-hb-lamp" class="hidden" style="padding:1px 4px;border-radius:4px;font-size:8.5px;font-weight:800;background:rgba(225,29,72,0.35);color:#fda4af;">(P)</span>
-                <span id="dash-hazard-lamp" class="hidden" style="padding:1px 4px;border-radius:4px;font-size:8.5px;font-weight:800;background:rgba(245,158,11,0.35);color:#fde68a;">HAZ</span>
+                <span id="dash-hb-lamp" class="hidden" style="padding:1px 4px;border-radius:4px;font-size:11px;font-weight:800;background:rgba(225,29,72,0.35);color:#fda4af;">(P)</span>
+                <span id="dash-hazard-lamp" class="hidden" style="padding:1px 4px;border-radius:4px;font-size:11px;font-weight:800;background:rgba(245,158,11,0.35);color:#fde68a;">HAZ</span>
                 <span id="dash-limit-badge" class="limit-badge">50</span>
                 <span id="dash-signal-ahead" class="sig-ahead-pill"><span id="dash-signal-dot" class="sig-ahead-dot G"></span><span id="dash-signal-txt">Clear</span></span>
               </div>
@@ -677,12 +781,12 @@
               </svg>
               <div>
                 <span id="dash-speed-num" style="font-size:21px;font-weight:900;font-family:ui-monospace,Menlo,monospace;color:#fff;line-height:1;">0</span>
-                <span style="font-size:9.5px;font-weight:600;color:#94a3b8;">km/h</span>
+                <span style="font-size:11.5px;font-weight:600;color:#94a3b8;">km/h</span>
               </div>
-              <div id="dash-gear-readout" style="padding:1px 7px;border-radius:5px;background:rgba(14,165,233,0.2);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;font-family:monospace;font-size:13px;font-weight:900;">D</div>
-              <div id="dash-steer-deg" style="font-size:10.5px;font-family:monospace;font-weight:800;color:#fcd34d;">0°</div>
+              <div id="dash-gear-readout" style="padding:1px 7px;border-radius:5px;background:rgba(14,165,233,0.2);border:1px solid rgba(56,189,248,0.45);color:#bae6fd;font-family:monospace;font-size:15px;font-weight:900;">D</div>
+              <div id="dash-steer-deg" style="font-size:12.5px;font-family:monospace;font-weight:800;color:#fcd34d;">0°</div>
             </div>
-            <div id="dash-road-name" style="font-size:9.5px;color:#cbd5e1;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">BBDC Gate 50 Exit</div>
+            <div id="dash-road-name" style="font-size:11.5px;color:#cbd5e1;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">BBDC Gate 50 Exit</div>
           </div>
 
           <div id="steer-wheel-pad" title="Drag steering wheel or press A/D">
@@ -701,19 +805,19 @@
 
           <div style="display:flex;flex-direction:column;gap:2px;width:58px;">
             <button type="button" id="pov-sig-left" class="stalk-btn" title="Q: Left Signal (Stalk UP)">▲ L (Q)</button>
-            <button type="button" id="pov-sig-off" class="stalk-btn" style="font-size:8.5px;color:#94a3b8;">Off</button>
+            <button type="button" id="pov-sig-off" class="stalk-btn" style="font-size:11px;color:#94a3b8;">Off</button>
             <button type="button" id="pov-sig-right" class="stalk-btn" title="E: Right Signal (Stalk DOWN)">▼ R (E)</button>
             <button type="button" id="pov-sig-hazard" class="stalk-btn" style="border-color:rgba(244,63,94,0.45);color:#fecdd3;" title="X: Hazard Lights">Haz</button>
           </div>
 
           <div style="display:flex;align-items:flex-end;gap:4px;">
             <button type="button" id="pov-pedal-brake" class="pedal-btn pedal-brk" title="Hold S / ↓ to Brake">
-              <span style="font-size:8px;font-weight:900;">BRAKE</span>
-              <span style="font-size:8px;font-family:monospace;">S/↓</span>
+              <span style="font-size:11px;font-weight:900;">BRAKE</span>
+              <span style="font-size:11px;font-family:monospace;">S/↓</span>
             </button>
             <button type="button" id="pov-pedal-gas" class="pedal-btn pedal-gas" title="Hold W / ↑ to Accelerate">
-              <span style="font-size:8px;font-weight:900;">ACCEL</span>
-              <span style="font-size:8px;font-family:monospace;">W/↑</span>
+              <span style="font-size:11px;font-weight:900;">ACCEL</span>
+              <span style="font-size:11px;font-family:monospace;">W/↑</span>
             </button>
           </div>
         </div>
@@ -799,10 +903,10 @@
       </div>
     </div>
 
-    <div id="measure-box" class="hidden" style="border-radius:8px;padding:7px;font-size:10.5px;border:1px solid rgba(251,191,36,0.5);background:rgba(69,26,3,0.75);color:#fef3c7;">
+    <div id="measure-box" class="hidden" style="border-radius:8px;padding:7px;font-size:12.5px;border:1px solid rgba(251,191,36,0.5);background:rgba(69,26,3,0.75);color:#fef3c7;">
       <div style="font-weight:800;color:#fcd34d;margin-bottom:2px;">Distance Ruler</div>
       <div id="measure-text">Click two points on road to measure meters.</div>
-      <button type="button" id="clear-measure" style="margin-top:4px;background:none;border:none;color:#fcd34d;text-decoration:underline;padding:0;font-size:10.5px;">Clear</button>
+      <button type="button" id="clear-measure" style="margin-top:4px;background:none;border:none;color:#fcd34d;text-decoration:underline;padding:0;font-size:12.5px;">Clear</button>
     </div>
   </div>
 
@@ -814,11 +918,11 @@
     </div>
     <div id="driver-action-pill" class="hidden glass">
       <div style="display:flex;align-items:center;justify-content:center;gap:7px;">
-        <span id="action-badge" style="padding:1px 6px;border-radius:4px;font-size:9.5px;text-transform:uppercase;background:rgba(245,158,11,0.35);color:#fde68a;">CHECK</span>
+        <span id="action-badge" style="padding:1px 6px;border-radius:4px;font-size:11.5px;text-transform:uppercase;background:rgba(245,158,11,0.35);color:#fde68a;">CHECK</span>
         <span id="action-title">Checking Mirrors</span>
         <span id="action-timer" class="hidden" style="font-family:monospace;color:#fda4af;background:rgba(136,19,55,0.85);padding:1px 5px;border-radius:4px;border:1px solid rgba(244,63,94,0.5);">2.0s</span>
       </div>
-      <div id="action-sub" style="font-size:10.5px;font-weight:500;color:#cbd5e1;margin-top:2px;">Center → Right → Left Mirror Scan</div>
+      <div id="action-sub" style="font-size:12.5px;font-weight:500;color:#cbd5e1;margin-top:2px;">Center → Right → Left Mirror Scan</div>
       <div id="stop-bar-wrap" class="hidden stop-bar-wrap">
         <div id="stop-bar-fill" class="stop-bar-fill"></div>
       </div>
@@ -831,12 +935,12 @@
       <div style="min-width:0;">
         <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;">
           <span id="coach-mode-pill" class="mode-pill" title="Switch between Guided Demo and Manual Practice">Guided Demo</span>
-          <span id="coach-step-counter" style="font-size:9.5px;font-weight:800;font-family:monospace;color:#7dd3fc;">Step 1 / 18</span>
+          <span id="coach-step-counter" style="font-size:11.5px;font-weight:800;font-family:monospace;color:#7dd3fc;">Step 1 / 18</span>
         </div>
-        <div id="route-title" style="font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Test Route 1 — Teck Whye Loop</div>
-        <div id="route-subtitle" style="font-size:9.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Handbook p. 209 · Gate 50 Exit</div>
+        <div id="route-title" style="font-size:13.5px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Test Route 1 — Teck Whye Loop</div>
+        <div id="route-subtitle" style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Handbook p. 209 · Gate 50 Exit</div>
       </div>
-      <button type="button" id="toggle-inspector" class="btn-pill" style="padding:3px 7px;font-size:10px;">Hide</button>
+      <button type="button" id="toggle-inspector" class="btn-pill" style="padding:3px 7px;font-size:12px;">Hide</button>
     </div>
 
     <div id="coach-tabs-bar" class="coach-tabs">
@@ -965,10 +1069,10 @@
         <div id="coach-callout" class="coach-callout">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:5px;">
             <span id="coach-phase-badge" class="coach-phase-badge">GATE 50 EXIT</span>
-            <span id="coach-dist-tag" style="font-size:9.5px;font-family:monospace;font-weight:800;color:#7dd3fc;">35m ahead</span>
+            <span id="coach-dist-tag" style="font-size:11.5px;font-family:monospace;font-weight:800;color:#7dd3fc;">35m ahead</span>
           </div>
-          <div id="coach-action-title" style="font-size:11.5px;font-weight:800;color:#fff;line-height:1.25;">Approach Gate 50 Stop Line</div>
-          <div id="coach-action-desc" style="font-size:10px;color:#cbd5e1;line-height:1.38;">Check Center Mirror, signal Left (Stalk UP), and brake smoothly to a full 2.0s stop behind the white STOP line.</div>
+          <div id="coach-action-title" style="font-size:13.5px;font-weight:800;color:#fff;line-height:1.25;">Approach Gate 50 Stop Line</div>
+          <div id="coach-action-desc" style="font-size:12px;color:#cbd5e1;line-height:1.38;">Check Center Mirror, signal Left (Stalk UP), and brake smoothly to a full 2.0s stop behind the white STOP line.</div>
         </div>
 
         <div class="coach-next-row">
@@ -979,7 +1083,7 @@
 
       <!-- TAB 2: FULL ROUTE STEP-BY-STEP CHECKLIST -->
       <div id="tab-steps" class="hidden">
-        <div style="font-size:9.5px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;">Click any step to jump directly to it:</div>
+        <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:5px;">Click any step to jump directly to it:</div>
         <div id="coach-steps-list"></div>
       </div>
 
@@ -993,11 +1097,11 @@
 
         <div id="telemetry-box" class="sub-card" style="border-color:rgba(56,189,248,0.35);">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <span style="font-size:9px;font-weight:800;text-transform:uppercase;color:#38bdf8;">Current Road</span>
-            <span id="tele-speed" style="font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;background:rgba(16,185,129,0.2);color:#6ee7b7;">50 km/h</span>
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#38bdf8;">Current Road</span>
+            <span id="tele-speed" style="font-size:12px;font-weight:800;padding:1px 6px;border-radius:4px;background:rgba(16,185,129,0.2);color:#6ee7b7;">50 km/h</span>
           </div>
-          <div id="tele-road" style="font-size:11px;font-weight:700;color:#fff;margin-bottom:4px;">BBDC Gate 50 Exit</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:10px;color:#cbd5e1;">
+          <div id="tele-road" style="font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">BBDC Gate 50 Exit</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:12px;color:#cbd5e1;">
             <div>Width: <strong id="tele-width">12.0 m</strong></div>
             <div>Lanes: <strong id="tele-lanes">2+2</strong></div>
             <div>Progress: <strong id="tele-dist" style="color:#7dd3fc;">0 m</strong></div>
@@ -1007,14 +1111,14 @@
 
         <div class="sub-card" style="display:flex;flex-direction:column;gap:5px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span style="font-size:9px;font-weight:800;text-transform:uppercase;color:#fcd34d;">Simulation Rules</span>
-            <button type="button" id="toggle-autostop" class="btn-pill btn-emerald" style="padding:2px 6px;font-size:9.5px;">Auto 2s Stops: ON</button>
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:#fcd34d;">Simulation Rules</span>
+            <button type="button" id="toggle-autostop" class="btn-pill btn-emerald" style="padding:2px 6px;font-size:11.5px;">Auto 2s Stops: ON</button>
           </div>
-          <button type="button" id="toggle-buslane-hours" class="btn-pill" style="font-size:9.5px;">Lane Mode: Keep Left (Normal)</button>
+          <button type="button" id="toggle-buslane-hours" class="btn-pill" style="font-size:11.5px;">Lane Mode: Keep Left (Normal)</button>
         </div>
 
         <div>
-          <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Route Segments (Click to Jump)</div>
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:#94a3b8;margin-bottom:4px;">Route Segments (Click to Jump)</div>
           <div id="segment-list"></div>
         </div>
       </div>
@@ -1027,7 +1131,7 @@
       <button type="button" id="btn-play" class="btn-pill" style="background:#0284c7;border-color:#38bdf8;color:#fff;min-width:56px;">Pause</button>
       <button type="button" id="btn-reset" class="btn-pill">Reset</button>
       <input type="range" id="scrubber" min="0" max="1000" value="0" />
-      <span id="scrub-pct" style="font-size:10.5px;font-family:monospace;color:#cbd5e1;width:34px;text-align:right;">0%</span>
+      <span id="scrub-pct" style="font-size:12.5px;font-family:monospace;color:#cbd5e1;width:34px;text-align:right;">0%</span>
       <select id="speed-mult" title="Playback Speed">
         <option value="0.75">0.75×</option>
         <option value="1" selected>1× Real</option>
@@ -6025,7 +6129,7 @@
         if (!list) return;
         list.innerHTML = '';
         if (routeKey === 'all') {
-          list.innerHTML = '<div style="font-size:11px;color:#94a3b8;padding:6px;">Select any Test Route R1–R8 above to view its step-by-step Perfect Drive checklist.</div>';
+          list.innerHTML = '<div style="font-size:13px;color:#94a3b8;padding:6px;">Select any Test Route R1–R8 above to view its step-by-step Perfect Drive checklist.</div>';
           return;
         }
         const steps = perfectState.stepsByRoute[routeKey] || [];
@@ -6038,10 +6142,10 @@
           btn.dataset.stepIdx = String(idx);
           btn.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <span style="font-size:10.5px;font-weight:800;color:#fff;">${st.dispNum}. ${st.actionLabel}</span>
+              <span style="font-size:12.5px;font-weight:800;color:#fff;">${st.dispNum}. ${st.actionLabel}</span>
               <span class="step-tag ${st.badgeCls}">${st.badge}</span>
             </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:9.5px;color:#94a3b8;">
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#94a3b8;">
               <span>${st.seg.roadName.split('(')[0].trim()} · ${st.seg.cls.lanesText}</span>
               <span style="font-family:monospace;color:#7dd3fc;">≤${st.seg.cls.speedLimit} km/h</span>
             </div>`;
@@ -7396,6 +7500,28 @@
       const MIRROR_SIDES = ['left', 'center', 'right'];
       let mirrorRR = 0;
 
+      // Readability pass (10 Dec 2026): a mirror's render target follows the size it is shown at (mirror zoom), up to 4x the base size.
+      const MIRROR_BASE = { left: { w: MIRROR_RES.left.w, h: MIRROR_RES.left.h }, center: { w: MIRROR_RES.center.w, h: MIRROR_RES.center.h }, right: { w: MIRROR_RES.right.w, h: MIRROR_RES.right.h } };
+      function fitMirrorRes(side) {
+        const cv = mirrorCanvases[side];
+        const base = MIRROR_BASE[side];
+        if (!cv || !base || !mirrorCtxs[side]) return;
+        const shown = cv.clientWidth;
+        if (!shown) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const k = Math.max(1, Math.min(4, Math.ceil((shown * dpr / base.w) * 4) / 4));
+        const w = Math.round(base.w * k), h = Math.round(base.h * k);
+        const rt = mirrorRTs[side];
+        if (rt.width === w && rt.height === h) return;
+        rt.setSize(w, h);
+        mirrorBufs[side] = new Uint8Array(w * h * 4);
+        mirrorBufs32[side] = new Uint32Array(mirrorBufs[side].buffer);
+        cv.width = w;
+        cv.height = h;
+        mirrorImgs[side] = mirrorCtxs[side].createImageData(w, h);
+        mirrorImgs32[side] = new Uint32Array(mirrorImgs[side].data.buffer);
+      }
+
       function renderLiveMirrors() {
         if (!carGroup.visible || camMode !== 'driver') return;
         const needHUD = driverState.mirrorsEnabled;
@@ -7411,6 +7537,7 @@
         const prevShadowAuto = renderer.shadowMap.autoUpdate;
         renderer.shadowMap.autoUpdate = false;
 
+        if (needHUD) fitMirrorRes(side);
         const rt = mirrorRTs[side];
         const cam = mirrorCams[side];
         const w = rt.width, h = rt.height;
@@ -7595,7 +7722,7 @@
           Object.keys(ROUTES).forEach(rk => {
             const r = ROUTES[rk], m = routeMetrics[rk];
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'seg-btn';
-            btn.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.hex};margin-right:6px;"></span>Route ${rk}</span><span style="font-family:monospace;color:#94a3b8;">${(m.totalMeters / 1000).toFixed(2)} km</span></div>`;
+            btn.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;"><span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${r.hex};margin-right:6px;"></span>Route ${rk}</span><span style="font-family:monospace;color:#94a3b8;">${(m.totalMeters / 1000).toFixed(2)} km</span></div>`;
             btn.addEventListener('click', () => selectRoute(rk)); segList.appendChild(btn);
           });
         } else {
@@ -7608,7 +7735,7 @@
           document.getElementById('telemetry-box').style.display = 'block';
           m.segments.forEach((seg, segI) => {
             const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'seg-btn';
-            btn.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;"><span>${seg.index}. ${seg.roadName}</span><span style="font-family:monospace;color:#7dd3fc;">${seg.cls.speedLimit}</span></div><div style="display:flex;justify-content:space-between;font-size:9.5px;color:#94a3b8;margin-top:2px;"><span>${seg.cls.totalWidth.toFixed(1)}m · ${seg.cls.lanesText}</span><span>${Math.round(seg.length)}m</span></div>`;
+            btn.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;"><span>${seg.index}. ${seg.roadName}</span><span style="font-family:monospace;color:#7dd3fc;">${seg.cls.speedLimit}</span></div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-top:2px;"><span>${seg.cls.totalWidth.toFixed(1)}m · ${seg.cls.lanesText}</span><span>${Math.round(seg.length)}m</span></div>`;
             btn.addEventListener('click', () => {
               jumpToRouteStep(segI);
               if (camMode !== 'driver' && camMode !== 'chase' && camMode !== 'hood') { camState.target.set(seg.midPt.x, 0, seg.midPt.z); camState.radius = Math.max(160, seg.length * 0.85); updateOrbitCamera(); }
@@ -7806,6 +7933,116 @@
       document.getElementById('mirror-left-box').addEventListener('click', () => triggerCockpitLook('mirrorL', 1.4));
       document.getElementById('mirror-center-box').addEventListener('click', () => triggerCockpitLook('mirrorC', 1.4));
       document.getElementById('mirror-right-box').addEventListener('click', () => triggerCockpitLook('mirrorR', 1.4));
+
+      // ======================================================================================================
+      // READABILITY PASS (10 Dec 2026) — mirror zoom. Generated: edit s4_zoom.js in
+      // "_backup/2026-12-10 3D app before readability pass/_read-tools/" and re-run apply_network.py.
+      //  • − / + under the mirrors (keys − and +) change the mirror size; the choice is remembered.
+      //  • The ⤢ chip on a mirror enlarges just that mirror (clicking the mirror itself still glances at it); Esc closes.
+      //  • The pills that sit under the mirrors move down as the mirrors grow.
+      // ======================================================================================================
+      (function initMirrorZoom4() {
+        const LEVELS = [1, 1.25, 1.5, 2, 2.5, 3];
+        const KEY = 'bbdc-s4-mirror-zoom';
+        const NAMES = { left: 'left mirror', center: 'rear-view mirror', right: 'right mirror' };
+        const row = document.getElementById('cockpit-mirrors-row');
+        if (!row) return;
+        const bezels = {
+          left: document.getElementById('mirror-left-box'),
+          center: document.getElementById('mirror-center-box'),
+          right: document.getElementById('mirror-right-box')
+        };
+        let level = 1.25;
+        let focus = null;
+        try { const v = parseFloat(localStorage.getItem(KEY)); if (LEVELS.indexOf(v) >= 0) level = v; } catch (err) { /* private mode */ }
+
+        const ctl = document.createElement('div');
+        ctl.className = 'mz-ctl';
+        ctl.id = 'mz-ctl';
+        ctl.title = 'Mirror size (keys − and +). ⤢ on a mirror enlarges it.';
+        ctl.innerHTML = '<button type="button" id="mz-out" aria-label="Smaller mirrors">−</button><span class="mz-lbl" id="mz-lbl">Mirrors 1×</span><button type="button" id="mz-in" aria-label="Bigger mirrors">+</button>';
+        row.appendChild(ctl);
+
+        function layoutBelow() {
+          const pills = ['action-hud', 'cockpit-toast', 'head-check-pill'].map((id) => document.getElementById(id)).filter(Boolean);
+          pills.forEach((el) => { el.style.top = ''; });
+          if (row.classList.contains('hidden') || !row.offsetWidth) return;
+          // the size control hangs below the right mirror (absolute, so not in the row's box): clear it too
+          const ctl = document.getElementById('mz-ctl');
+          const bottom = Math.max(row.getBoundingClientRect().bottom, ctl && ctl.offsetWidth ? ctl.getBoundingClientRect().bottom : 0);
+          // move the pills down together by one amount, so they keep their usual spacing from each other
+          const moving = pills.filter((el) => !(el.id === 'action-hud' && el.classList.contains('top-low')));
+          const bases = moving.map((el) => parseFloat(getComputedStyle(el).top) || 0);
+          const shift = Math.max(0, bottom + 8 - Math.min(...bases));
+          if (shift > 0.5) moving.forEach((el, i) => { el.style.top = Math.round(bases[i] + shift) + 'px'; });
+        }
+
+        function apply() {
+          row.style.setProperty('--mz', String(level));
+          document.getElementById('mz-lbl').textContent = 'Mirrors ' + level + '×';
+          document.getElementById('mz-out').disabled = level <= LEVELS[0];
+          document.getElementById('mz-in').disabled = level >= LEVELS[LEVELS.length - 1];
+          row.classList.toggle('mz-focus', !!focus);
+          Object.keys(bezels).forEach((k) => {
+            const b = bezels[k];
+            if (!b) return;
+            const on = focus === k;
+            b.classList.toggle('mz-focused', on);
+            b.style.width = '';
+            b.style.height = '';
+            const chip = b.querySelector('.mz-exp');
+            if (chip) {
+              chip.textContent = on ? '✕' : '⤢';
+              chip.title = on ? 'Shrink the ' + NAMES[k] + ' back (Esc)' : 'Enlarge the ' + NAMES[k];
+            }
+          });
+          if (focus && bezels[focus]) {
+            const cv = bezels[focus].querySelector('canvas');
+            const aspect = (cv && cv.width && cv.height) ? cv.width / cv.height : 2;
+            const maxW = window.innerWidth * 0.6;
+            const maxH = window.innerHeight * 0.45;
+            let w = maxW;
+            let h = w / aspect;
+            if (h > maxH) { h = maxH; w = h * aspect; }
+            bezels[focus].style.width = Math.round(w) + 'px';
+            bezels[focus].style.height = Math.round(h) + 'px';
+          }
+          layoutBelow();
+        }
+
+        function step(dir) {
+          let i = LEVELS.indexOf(level);
+          if (i < 0) i = 1;
+          level = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, i + dir))];
+          try { localStorage.setItem(KEY, String(level)); } catch (err) { /* private mode */ }
+          apply();
+        }
+
+        Object.keys(bezels).forEach((k) => {
+          const b = bezels[k];
+          const hdr = b && b.querySelector('.mirror-hdr');
+          if (!hdr) return;
+          const chip = document.createElement('span');
+          chip.className = 'mz-exp';
+          chip.setAttribute('role', 'button');
+          chip.textContent = '⤢';
+          chip.addEventListener('click', (e) => { e.stopPropagation(); e.preventDefault(); focus = focus === k ? null : k; apply(); });
+          hdr.appendChild(chip);
+        });
+        document.getElementById('mz-out').addEventListener('click', (e) => { e.stopPropagation(); step(-1); });
+        document.getElementById('mz-in').addEventListener('click', (e) => { e.stopPropagation(); step(1); });
+        window.addEventListener('keydown', (e) => {
+          const tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.metaKey || e.ctrlKey || e.altKey) return;
+          if (e.key === '=' || e.key === '+') { e.preventDefault(); step(1); }
+          else if (e.key === '-' || e.key === '_') { e.preventDefault(); step(-1); }
+          else if (e.key === 'Escape' && focus) { focus = null; apply(); }
+        });
+        window.addEventListener('resize', () => { if (focus) apply(); else layoutBelow(); });
+        if (window.ResizeObserver) new ResizeObserver(() => layoutBelow()).observe(row);
+        apply();
+      })();
       document.getElementById('btn-scan-mirrors').addEventListener('click', () => { ensureAudio(); markSafetyCheck('mirror'); triggerCarAction('checkMirror'); });
       document.getElementById('btn-pov-stop2s').addEventListener('click', () => { ensureAudio(); markSafetyCheck('mirror'); markSafetyCheck('blindspot'); triggerCarAction('stop2s', { duration: 2.0 }); });
       document.getElementById('pov-handbrake-btn').addEventListener('click', toggleHandbrake);

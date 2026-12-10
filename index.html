@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BBDC Class 3A — Stage 3 Circuit &amp; Stage 4 Test Routes 1–8 (3D)</title>
-  <link rel="stylesheet" href="./styles.css?v=11">
+  <link rel="stylesheet" href="./styles.css?v=12">
 </head>
 <body>
   <div class="app-shell">
@@ -45,6 +45,11 @@
               <button class="vp-btn" id="mode-drive">🚗 Drive Circuit</button>
               <span class="vp-divider"></span>
               <button class="vp-btn active" id="btn-mirrors">3 Mirrors: ON</button>
+              <span class="mz-ctl" title="Mirror size (keys − and +). Click any mirror to enlarge it.">
+                <button class="vp-btn" id="btn-mz-out" aria-label="Smaller mirrors">−</button>
+                <span class="mz-lbl" id="mz-lbl">Mirror size 1.5×</span>
+                <button class="vp-btn" id="btn-mz-in" aria-label="Bigger mirrors">+</button>
+              </span>
             </div>
             <div class="vp-cam-group">
               <button class="vp-btn active" data-cam="orbit">Orbit</button>
@@ -200,7 +205,7 @@
         <section class="viewport-card routes-viewport-card" id="routes-viewport-card" style="display:none;">
           <div class="viewport-topbar">
             <div class="vp-mode-group">
-              <span style="font-size:11.5px;font-weight:700;color:#fde68a;padding:0 6px;">🛣️ Stage 4 · Bukit Batok / CCK Test Routes (1–8)</span>
+              <span style="font-size:13.5px;font-weight:700;color:#fde68a;padding:0 6px;">🛣️ Stage 4 · Bukit Batok / CCK Test Routes (1–8)</span>
               <span class="vp-divider"></span>
               <button class="vp-btn" id="rt-btn-gate50">📍 Gate 50</button>
             </div>
@@ -234,8 +239,8 @@
   <script src="./stage3-data.js?v=12"></script>
   <script src="./stage3-survey-drills.js?v=4"></script>
   <script src="./stage3-diagrams.js?v=14"></script>
-  <script src="./stage3-engine.js?v=14"></script>
+  <script src="./stage3-engine.js?v=15"></script>
   <script src="./routes-data.js?v=6"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

@@ -169,7 +169,7 @@
           postToRoutesFrame({ type: 'bbdc-select-route', route: pendingIframeRouteId });
         }
       }, { once: true });
-      frame.src = './routes-sim.html?route=' + encodeURIComponent(rid) + '&embed=1&v=9';
+      frame.src = './routes-sim.html?route=' + encodeURIComponent(rid) + '&embed=1&v=10';
     } else {
       pendingIframeRouteId = rid;
       postToRoutesFrame({ type: 'bbdc-set-active', active: true });
@@ -421,16 +421,16 @@
 
     const stepsHtml = sp.frames.map((f, i) => {
       const st = (sp.steps && sp.steps[i]) || {};
-      const markLine = st.mark ? `<div style="font-size:11.5px;color:#0e7490;font-weight:700;margin-top:3px;">👁️ MARK: ${esc(st.mark)}</div>` : '';
-      const mirLine = st.mirrorNote ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;margin-top:2px;">🪞 MIRROR: ${esc(st.mirrorNote)}</div>` : '';
-      const actLine = st.action ? `<div style="font-size:11.5px;color:#047857;font-weight:700;margin-top:2px;">🎯 DO NOW: ${esc(st.action)}</div>` : '';
+      const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
+      const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
+      const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
       return `
       <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
         <span class="sighting-badge ${f[11].startsWith('bs_') ? 'warn' : ''}">STEP ${i + 1}</span>
         <div>
-          <strong>${esc(f[12])}</strong> <span style="font-size:11px;color:var(--ink-soft);font-family:var(--font-mono);">(${f[0].toFixed(1)}s · Gear ${f[9]} · ${f[11].toUpperCase()})</span>
+          <strong>${esc(f[12])}</strong> <span class="step-meta">(${f[0].toFixed(1)}s · Gear ${f[9]} · ${f[11].toUpperCase()})</span>
           ${markLine}${mirLine}${actLine}
-          <div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">${esc(f[13])}</div>
+          <div class="step-desc">${esc(f[13])}</div>
         </div>
       </div>`;
     }).join('');
@@ -494,7 +494,7 @@
     const sightHtml = (c.sightings || []).map((s) => `
       <div class="sighting-row">
         <span class="sighting-badge">${esc(s.tag)}</span>
-        <div><strong>${esc(s.title)}</strong><div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">${esc(s.desc)}</div></div>
+        <div><strong>${esc(s.title)}</strong><div style="font-size:14.5px;color:var(--ink-muted);margin-top:2px;">${esc(s.desc)}</div></div>
       </div>
     `).join('');
 
@@ -505,7 +505,7 @@
           ${c.corrective.map((x) => `
             <div class="sighting-row">
               <span class="sighting-badge warn">${esc(x.tag)}</span>
-              <div><strong>${esc(x.title)}</strong><div style="font-size:12.5px;color:var(--ink-muted);margin-top:2px;">${esc(x.desc)}</div></div>
+              <div><strong>${esc(x.title)}</strong><div style="font-size:14.5px;color:var(--ink-muted);margin-top:2px;">${esc(x.desc)}</div></div>
             </div>
           `).join('')}
         </div>
@@ -593,7 +593,7 @@
         let badge = it.type === 'IF'
           ? '<span class="pen-tag if">IMMEDIATE FAILURE</span>'
           : `<span class="pen-tag dp">${it.pts} DP${it.free ? ` (${it.free} free)` : ''}</span>`;
-        if (it.note) badge += `<div style="font-size:10.5px;color:var(--ink-soft);margin-top:2px;">${esc(it.note)}</div>`;
+        if (it.note) badge += `<div style="font-size:12.5px;color:var(--ink-soft);margin-top:2px;">${esc(it.note)}</div>`;
         html += `<tr style="${cnt > 0 ? 'background:#fff9eb;' : ''}">
           <td style="font-family:var(--font-mono);font-weight:700;">#${it.id}</td>
           <td>${esc(it.text)} ${it.stage31 ? '<span class="nav-pill" style="margin-left:6px;">S3.1</span>' : ''}</td>
@@ -627,7 +627,7 @@
       const picked = state.quizAns[qi];
       const hasAns = picked !== undefined;
       html += `<div class="quiz-card">
-        <div style="font-size:10.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber);margin-bottom:4px;">Q${qi + 1} · ${esc(q.tag)}</div>
+        <div style="font-size:12.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--amber);margin-bottom:4px;">Q${qi + 1} · ${esc(q.tag)}</div>
         <div class="quiz-q">${esc(q.q)}</div>
         ${q.opts.map((op, oi) => {
           let cls = '';
@@ -659,7 +659,7 @@
       <div class="sighting-row">
         <span class="sighting-badge ${i === 0 || i === rt.turns.length - 1 ? 'ok' : ''}">STEP ${i + 1}</span>
         <div>
-          <div style="font-size:13px;color:var(--ink);line-height:1.45;">${esc(t)}</div>
+          <div style="font-size:15px;color:var(--ink);line-height:1.45;">${esc(t)}</div>
         </div>
       </div>
     `).join('');
@@ -1019,6 +1019,307 @@
     }
   }
 
+  // ======================================================================================================
+  // READABILITY PASS (10 Dec 2026) — mirror zoom and diagram zoom. Generated: edit s3_zoom.js in
+  // "_backup/2026-12-10 3D app before readability pass/_read-tools/" and re-run apply_survey.py.
+  //  • Mirror size: − / + buttons beside "3 Mirrors" (keys − and +), remembered between visits.
+  //  • Click any live mirror to enlarge just that one; click it again or press Esc to close.
+  //  • The engine matches each mirror's render size to its shown size, so zoomed mirrors stay sharp.
+  //  • Every diagram gets an "Enlarge" button (or click the drawing) that opens it full screen with zoom.
+  // ======================================================================================================
+  const MZ_LEVELS = [1, 1.25, 1.5, 2, 2.5, 3];
+  const MZ_KEY = 'bbdc-s3-mirror-zoom';
+  const MZ_NAMES = { left: 'left mirror', center: 'centre rear-view mirror', right: 'right mirror' };
+  let mzLevel = 1.5;
+  let mzFocus = null;
+  let mzLastToggle = 0;
+
+  function mzBoxes() {
+    return {
+      left: document.getElementById('mbox-left'),
+      center: document.getElementById('mbox-center'),
+      right: document.getElementById('mbox-right')
+    };
+  }
+
+  function mzStage() {
+    return document.querySelector('#viewport-card .viewport-stage');
+  }
+
+  // Keep the signal pill and the Driver-POV coaching box clear of the (possibly enlarged) mirror strip.
+  function layoutMirrorOverlays() {
+    const stage = mzStage();
+    const hud = document.getElementById('mirrors-hud');
+    if (!stage || !hud) return;
+    const pill = stage.querySelector('.vp-signal-pill');
+    const callout = document.getElementById('vp-callout');
+    if (pill) { pill.style.maxWidth = ''; pill.style.top = ''; }
+    if (callout) callout.style.top = '';
+    if (hud.classList.contains('hidden') || !hud.offsetWidth) return;
+    // an enlarged mirror is a short look: it sits over the signal pill and coaching box (higher z-index), so leave them in place
+    if (mzFocus) return;
+    const sr = stage.getBoundingClientRect();
+    const hr = hud.getBoundingClientRect();
+    const hudBottom = hr.bottom - sr.top;
+    let pillBottom = 0;
+    if (pill) {
+      let pr = pill.getBoundingClientRect();
+      if (pr.right > hr.left - 10 && pr.top < hr.bottom && pr.left < hr.right) {
+        const room = hr.left - 10 - pr.left;
+        if (room >= 170) pill.style.maxWidth = Math.floor(room) + 'px';
+        else pill.style.top = Math.round(hudBottom + 8) + 'px';
+        pr = pill.getBoundingClientRect();
+      }
+      pillBottom = pr.bottom - sr.top;
+    }
+    if (callout && stage.classList.contains('cam-driver')) {
+      const cr = callout.getBoundingClientRect();
+      let top = cr.top - sr.top;
+      if (pillBottom && top < pillBottom + 6) top = pillBottom + 6;
+      const overlapsHud = cr.right > hr.left - 8 && cr.left < hr.right + 8;
+      if (overlapsHud && top < hudBottom + 8) top = hudBottom + 8;
+      if (Math.abs(top - (cr.top - sr.top)) > 0.5) callout.style.top = Math.round(top) + 'px';
+    }
+  }
+
+  function applyMirrorZoom() {
+    const hud = document.getElementById('mirrors-hud');
+    if (!hud) return;
+    hud.style.setProperty('--mz', String(mzLevel));
+    const lbl = document.getElementById('mz-lbl');
+    if (lbl) lbl.textContent = 'Mirror size ' + mzLevel + '×';
+    const bOut = document.getElementById('btn-mz-out');
+    const bIn = document.getElementById('btn-mz-in');
+    if (bOut) bOut.disabled = mzLevel <= MZ_LEVELS[0];
+    if (bIn) bIn.disabled = mzLevel >= MZ_LEVELS[MZ_LEVELS.length - 1];
+    const boxes = mzBoxes();
+    hud.classList.toggle('mz-focus', !!mzFocus);
+    Object.keys(boxes).forEach((k) => {
+      const box = boxes[k];
+      if (!box) return;
+      const on = mzFocus === k;
+      box.classList.toggle('mz-focused', on);
+      const cv = box.querySelector('canvas');
+      if (cv) { cv.style.width = ''; cv.style.height = ''; }
+      const ico = box.querySelector('.mz-ico');
+      if (ico) ico.textContent = on ? '✕' : '⤢';
+      box.title = on ? 'Click (or press Esc) to shrink the ' + MZ_NAMES[k] + ' back' : 'Click to enlarge the ' + MZ_NAMES[k];
+      box.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const stage = mzStage();
+    if (mzFocus && boxes[mzFocus] && stage) {
+      const cv = boxes[mzFocus].querySelector('canvas');
+      if (cv && cv.width && cv.height) {
+        const aspect = cv.width / cv.height;
+        const maxW = stage.clientWidth * 0.72;
+        const maxH = stage.clientHeight * 0.6;
+        let w = maxW;
+        let h = w / aspect;
+        if (h > maxH) { h = maxH; w = h * aspect; }
+        cv.style.width = Math.round(w) + 'px';
+        cv.style.height = Math.round(h) + 'px';
+      }
+    }
+    layoutMirrorOverlays();
+  }
+
+  function stepMirrorZoom(dir) {
+    let i = MZ_LEVELS.indexOf(mzLevel);
+    if (i < 0) i = 2;
+    i = Math.max(0, Math.min(MZ_LEVELS.length - 1, i + dir));
+    mzLevel = MZ_LEVELS[i];
+    try { localStorage.setItem(MZ_KEY, String(mzLevel)); } catch (err) { /* private mode */ }
+    applyMirrorZoom();
+  }
+
+  function toggleMirrorFocus(side) {
+    const now = performance.now();
+    if (now - mzLastToggle < 300) return; // a double-click counts once
+    mzLastToggle = now;
+    mzFocus = (!side || mzFocus === side) ? null : side;
+    applyMirrorZoom();
+  }
+
+  function initMirrorZoom() {
+    try {
+      const v = parseFloat(localStorage.getItem(MZ_KEY));
+      if (MZ_LEVELS.indexOf(v) >= 0) mzLevel = v;
+    } catch (err) { /* private mode */ }
+    const boxes = mzBoxes();
+    Object.keys(boxes).forEach((k) => {
+      const box = boxes[k];
+      if (!box) return;
+      const hdr = box.querySelector('.mirror-hdr');
+      if (hdr && !hdr.querySelector('.mz-ico')) {
+        const s = document.createElement('span');
+        s.className = 'mz-ico';
+        s.setAttribute('aria-hidden', 'true');
+        s.textContent = '⤢';
+        hdr.appendChild(s);
+      }
+      box.setAttribute('role', 'button');
+      box.tabIndex = 0;
+      box.addEventListener('click', (e) => { e.stopPropagation(); toggleMirrorFocus(k); });
+      box.addEventListener('dblclick', (e) => e.stopPropagation());
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); toggleMirrorFocus(k); }
+      });
+    });
+    const bOut = document.getElementById('btn-mz-out');
+    const bIn = document.getElementById('btn-mz-in');
+    if (bOut) bOut.addEventListener('click', () => stepMirrorZoom(-1));
+    if (bIn) bIn.addEventListener('click', () => stepMirrorZoom(1));
+    window.addEventListener('keydown', (e) => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const dz = document.getElementById('dz-overlay');
+      if (dz && !dz.classList.contains('hidden')) return;
+      const s3Card = document.getElementById('viewport-card');
+      if (!s3Card || s3Card.style.display === 'none') return;
+      if (e.key === '=' || e.key === '+') { e.preventDefault(); stepMirrorZoom(1); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); stepMirrorZoom(-1); }
+      else if (e.key === 'Escape' && mzFocus) { mzFocus = null; applyMirrorZoom(); }
+    });
+    const hud = document.getElementById('mirrors-hud');
+    const stage = mzStage();
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => { if (mzFocus) applyMirrorZoom(); else layoutMirrorOverlays(); });
+      if (hud) ro.observe(hud);
+      if (stage) ro.observe(stage);
+    }
+    if (stage && window.MutationObserver) {
+      new MutationObserver(() => layoutMirrorOverlays()).observe(stage, { attributes: true, attributeFilter: ['class'] });
+    }
+    applyMirrorZoom();
+  }
+
+  // ---------------------------------------------------------------- diagram zoom
+  let dzZoom = 1;
+  let dzAspect = 1;
+  const DZ_LEVELS = [1, 1.5, 2, 3, 4];
+
+  function sizeDiagramZoom() {
+    const sc = document.getElementById('dz-scroll');
+    const st = document.getElementById('dz-stage');
+    if (!sc || !st) return;
+    const availW = sc.clientWidth - 32 - 24;
+    const availH = sc.clientHeight - 26 - 24;
+    const fit = Math.max(240, Math.min(availW, availH * dzAspect));
+    st.style.width = Math.round(fit * dzZoom + 24) + 'px';
+    const lbl = document.getElementById('dz-lbl');
+    if (lbl) lbl.textContent = dzZoom === 1 ? 'Fit' : Math.round(dzZoom * 100) + '%';
+  }
+
+  function stepDiagramZoom(dir) {
+    let i = DZ_LEVELS.indexOf(dzZoom);
+    if (i < 0) i = 0;
+    i = Math.max(0, Math.min(DZ_LEVELS.length - 1, i + dir));
+    const sc = document.getElementById('dz-scroll');
+    const cx = sc ? (sc.scrollLeft + sc.clientWidth / 2) / Math.max(1, sc.scrollWidth) : 0.5;
+    const cy = sc ? (sc.scrollTop + sc.clientHeight / 2) / Math.max(1, sc.scrollHeight) : 0.5;
+    dzZoom = DZ_LEVELS[i];
+    sizeDiagramZoom();
+    if (sc) {
+      sc.scrollLeft = cx * sc.scrollWidth - sc.clientWidth / 2;
+      sc.scrollTop = cy * sc.scrollHeight - sc.clientHeight / 2;
+    }
+  }
+
+  function closeDiagramZoom() {
+    const ov = document.getElementById('dz-overlay');
+    if (!ov || ov.classList.contains('hidden')) return;
+    ov.classList.add('hidden');
+    const st = document.getElementById('dz-stage');
+    if (st) st.innerHTML = '';
+  }
+
+  function openDiagramZoom(frame) {
+    const svg = frame.querySelector('svg');
+    const ov = document.getElementById('dz-overlay');
+    const st = document.getElementById('dz-stage');
+    if (!svg || !ov || !st) return;
+    st.innerHTML = '';
+    const clone = svg.cloneNode(true);
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    st.appendChild(clone);
+    const vb = clone.viewBox && clone.viewBox.baseVal;
+    if (vb && vb.width && vb.height) dzAspect = vb.width / vb.height;
+    else { const r = svg.getBoundingClientRect(); dzAspect = r.width / Math.max(1, r.height); }
+    const cap = frame.querySelector('.diagram-caption strong') || frame.querySelector('.diagram-caption');
+    const title = document.getElementById('dz-title');
+    if (title) title.textContent = cap ? cap.textContent.trim().replace(/[.:]\s*$/, '') : 'Diagram';
+    clone.querySelectorAll('.map-pin').forEach((p) => {
+      p.addEventListener('click', () => { closeDiagramZoom(); openPage(p.getAttribute('data-spot-id')); });
+    });
+    dzZoom = 1;
+    ov.classList.remove('hidden');
+    sizeDiagramZoom();
+    const sc = document.getElementById('dz-scroll');
+    if (sc) { sc.scrollTop = 0; sc.scrollLeft = 0; }
+    const closeBtn = document.getElementById('dz-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function initDiagramZoom() {
+    const ov = document.createElement('div');
+    ov.id = 'dz-overlay';
+    ov.className = 'dz-overlay hidden';
+    ov.setAttribute('role', 'dialog');
+    ov.setAttribute('aria-modal', 'true');
+    ov.setAttribute('aria-label', 'Enlarged diagram');
+    ov.innerHTML = `
+      <div class="dz-bar">
+        <span class="dz-title" id="dz-title">Diagram</span>
+        <button type="button" id="dz-out" aria-label="Zoom out" title="Zoom out (−)">−</button>
+        <span class="dz-zoom-lbl" id="dz-lbl">Fit</span>
+        <button type="button" id="dz-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
+        <button type="button" id="dz-fit" title="Fit to screen (0)">Fit</button>
+        <button type="button" class="dz-close" id="dz-close" title="Close (Esc)">✕ Close</button>
+      </div>
+      <div class="dz-scroll" id="dz-scroll"><div class="dz-stage" id="dz-stage"></div></div>`;
+    document.body.appendChild(ov);
+    document.getElementById('dz-in').addEventListener('click', () => stepDiagramZoom(1));
+    document.getElementById('dz-out').addEventListener('click', () => stepDiagramZoom(-1));
+    document.getElementById('dz-fit').addEventListener('click', () => { dzZoom = 1; sizeDiagramZoom(); });
+    document.getElementById('dz-close').addEventListener('click', closeDiagramZoom);
+    document.getElementById('dz-scroll').addEventListener('click', (e) => { if (e.target.id === 'dz-scroll') closeDiagramZoom(); });
+    window.addEventListener('resize', () => { if (!ov.classList.contains('hidden')) sizeDiagramZoom(); });
+    window.addEventListener('keydown', (e) => {
+      if (ov.classList.contains('hidden')) return;
+      // while the diagram is open, keys belong to it (not to the 3D drill or the mirror zoom)
+      e.stopImmediatePropagation();
+      if (e.key === 'Escape') { e.preventDefault(); closeDiagramZoom(); }
+      else if (e.key === '=' || e.key === '+') { e.preventDefault(); stepDiagramZoom(1); }
+      else if (e.key === '-' || e.key === '_') { e.preventDefault(); stepDiagramZoom(-1); }
+      else if (e.key === '0') { e.preventDefault(); dzZoom = 1; sizeDiagramZoom(); }
+    }, true);
+
+    const pc = document.getElementById('page-content');
+    if (!pc) return;
+    const addButtons = () => {
+      pc.querySelectorAll('.diagram-frame').forEach((fr) => {
+        if (!fr.querySelector('svg') || fr.querySelector(':scope > .dz-btn')) return;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dz-btn';
+        b.textContent = '🔍 Enlarge';
+        b.title = 'Open this diagram full screen and zoom in to read the labels';
+        fr.appendChild(b);
+      });
+    };
+    new MutationObserver(addButtons).observe(pc, { childList: true });
+    addButtons();
+    pc.addEventListener('click', (e) => {
+      const fr = e.target.closest('.diagram-frame');
+      if (!fr) return;
+      if (e.target.closest('.dz-btn')) { openDiagramZoom(fr); return; }
+      if (e.target.closest('.map-pin') || e.target.closest('a, button')) return;
+      if (e.target.closest('svg')) openDiagramZoom(fr);
+    });
+  }
+
   function init() {
     engine = new window.Stage3Engine.Engine({
       container: document.getElementById('three-canvas-wrap'),
@@ -1034,7 +1335,7 @@
         if (err) {
           ld.innerHTML = `<div style="max-width:440px;text-align:center;padding:20px;">
             <strong style="color:#f87171;">Could not load 3D GLB files directly from file://</strong>
-            <p style="font-size:12px;color:#cbd5e1;margin-top:8px;">Double-click <code>Launch Stage 3 Tutorial.command</code> in this folder (or run <code>python3 -m http.server 8093</code>) to view the real-scale 3D BBDC Circuit &amp; Honda Jazz GK3!</p>
+            <p style="font-size:14px;color:#cbd5e1;margin-top:8px;">Double-click <code>Launch Stage 3 Tutorial.command</code> in this folder (or run <code>python3 -m http.server 8093</code>) to view the real-scale 3D BBDC Circuit &amp; Honda Jazz GK3!</p>
           </div>`;
         } else {
           ld.classList.add('hidden');
@@ -1279,6 +1580,9 @@
         }
       }
     });
+
+    initMirrorZoom();
+    initDiagramZoom();
 
     // Initial render
     renderSidebar();
