@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14223b">
+  <meta name="description" content="Memorise every Stage 3 step in order: BBDC Class 3A circuit spots and manoeuvre courses, with top views and driver views from the 3D app.">
+  <title>Stage 3 Step Memory Trainer · BBDC Class 3A</title>
+  <link rel="stylesheet" href="./memorise.css?v=2">
+</head>
+<body>
+  <header class="mm-top">
+    <a class="mm-iconbtn" href="./index.html" title="Back to the 3D app">← <span class="wide">3D app</span></a>
+    <a class="mm-brand" href="#/" style="text-decoration:none">
+      <div class="mm-kicker">BBDC Class 3A · Stage 3</div>
+      <h1>Step Memory Trainer</h1>
+    </a>
+    <button class="mm-iconbtn" id="mm-help-btn" type="button" title="Keyboard shortcuts and how it works (?)" aria-label="Help">?</button>
+  </header>
+
+  <main id="mm-app" tabindex="-1">
+    <noscript><p>This page needs JavaScript.</p></noscript>
+  </main>
+
+  <div class="overlay hidden" id="mm-zoom" role="dialog" aria-label="Enlarged picture">
+    <button class="mm-iconbtn close" type="button" id="mm-zoom-close" aria-label="Close">✕</button>
+    <img id="mm-zoom-img" alt="">
+  </div>
+
+  <div class="overlay hidden" id="mm-help" role="dialog" aria-label="Help">
+    <div class="help">
+      <h2>How it works</h2>
+      <p>Every drill in Stage 3 of the 3D app is here with the same steps, in the same order. Learn the steps with the pictures, then test yourself until you know <b>how many steps</b> each drill has and <b>which step comes after which</b>.</p>
+      <p>Your progress stays on this device. Steps you get wrong come back sooner; steps you know come back after 1, 2, 4, 8 and then 16 days.</p>
+      <table>
+        <tr><td><span class="kbd">←</span> <span class="kbd">→</span> or swipe</td><td>Previous / next step (Learn)</td></tr>
+        <tr><td><span class="kbd">T</span></td><td>Next picture: top view, driver view, mirror (Learn)</td></tr>
+        <tr><td><span class="kbd">H</span></td><td>Hide the words, guess from the pictures (Learn)</td></tr>
+        <tr><td><span class="kbd">1</span>–<span class="kbd">4</span></td><td>Pick an answer</td></tr>
+        <tr><td><span class="kbd">Enter</span> / <span class="kbd">Space</span></td><td>Continue · check · reveal</td></tr>
+        <tr><td><span class="kbd">1</span> / <span class="kbd">2</span> in Recall</td><td>I had it / I missed it</td></tr>
+        <tr><td><span class="kbd">Backspace</span> in Order it</td><td>Take back the last card</td></tr>
+        <tr><td><span class="kbd">↑</span> <span class="kbd">↓</span> in Missing step</td><td>Move the gap</td></tr>
+        <tr><td><span class="kbd">V</span> <span class="kbd">L</span> <span class="kbd">C</span> <span class="kbd">N</span> <span class="kbd">O</span> <span class="kbd">R</span> <span class="kbd">M</span></td><td>Overview · Learn · Count · Next · Order it · Recall · Missing step</td></tr>
+        <tr><td><span class="kbd">Esc</span></td><td>Close / back to all drills</td></tr>
+        <tr><td><span class="kbd">?</span></td><td>This help</td></tr>
+      </table>
+      <p class="muted" style="font-size:15px">Pictures: top view (start direction points up, north arrow in the corner), driver view and side mirror, all drawn by the 3D app at the moment each step starts. Grey line = driven so far, orange = next part forwards, blue = next part in reverse. Lit kerb stones, numbers and the green or yellow line are the 3D app's kerb counter and the point where the car meets the kerb. Under each step, Gear, Signal and Handbrake show the car <b>after</b> that step; an orange border means the step changes it.</p>
+      <p style="text-align:right;margin-bottom:0"><button class="btn navy" type="button" id="mm-help-close">Close</button></p>
+    </div>
+  </div>
+
+  <script src="./memorise-data.js?v=2"></script>
+  <script src="./memorise.js?v=2"></script>
+</body>
+</html>

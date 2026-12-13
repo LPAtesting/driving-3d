@@ -298,6 +298,22 @@ window.BBDC_CIRCUIT = (function () {
     }
   }
 
+  // 13 Dec 2026: batch with per-vertex colours (slope shading and chevrons, concrete pads). Set .c = [r, g, b] (or setHex) before adding.
+  class ColBatch extends GeoBatch {
+    constructor() { super(); this.col = []; this.c = [1, 1, 1]; }
+    addTri(ax, ay, az, bx, by, bz, cx, cy, cz) {
+      const n0 = this.pos.length;
+      super.addTri(ax, ay, az, bx, by, bz, cx, cy, cz);
+      for (let i = n0; i < this.pos.length; i += 3) this.col.push(this.c[0], this.c[1], this.c[2]);
+    }
+    setHex(hex) { const k = new THREE.Color(hex); this.c = [k.r, k.g, k.b]; return this; }
+    toMesh(material, castShadow, receiveShadow) {
+      const m = super.toMesh(material, castShadow, receiveShadow);
+      m.geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+      return m;
+    }
+  }
+
   // Helper: sample circular arc points in XZ
   function arcPts(cx, cz, r, a0Deg, a1Deg, steps) {
     const out = [];
@@ -328,6 +344,8 @@ window.BBDC_CIRCUIT = (function () {
     buildOpts = buildOpts || {};
     PUB.kerbSegments = [];
     PUB.islands = [];
+    PUB.kerbStones = [];
+    PUB.kerbPaths = [];
     LEGACY = !!SURVEY; MUTE = false;
 
     const root = new THREE.Group();
@@ -358,6 +376,9 @@ window.BBDC_CIRCUIT = (function () {
     const bTrunk = new GeoBatch();
     const bFoliage = new GeoBatch();
     const bTeal = new GeoBatch();
+    const bSlope = new ColBatch(); // 13 Dec 2026: slope 8/51 (shaded top, chevron walls)
+    const bPad = new ColBatch();   // 13 Dec 2026: measured concrete pads
+    const bRail = new GeoBatch();  // 14 Dec 2026: measured ramp rail (own material so Stage 3 can darken it)
 
     // Helper: add alternating B&W 0.15m raised kerb blocks along a polyline (closed or open)
     function addKerbLine(pts, closed, opts) {
@@ -1420,6 +1441,10 @@ window.BBDC_CIRCUIT = (function () {
       if (closed && P.length > 2 && Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]) <= 0.03) P.pop();
       const N = P.length;
       if (N < 2) return;
+      // 13 Dec 2026: every drawn stone is exported (PUB.kerbStones) for the kerb counter and the wheel meeting point
+      const kStones = PUB.kerbStones || (PUB.kerbStones = []), kPaths = PUB.kerbPaths || (PUB.kerbPaths = []);
+      const kPath = { closed: !!closed, first: kStones.length, n: 0 };
+      const kPathId = kPaths.push(kPath) - 1;
       const nSeg = closed ? N : N - 1;
       const dir = [], S = [0];
       for (let i = 0; i < nSeg; i++) {
@@ -1507,6 +1532,9 @@ window.BBDC_CIRCUIT = (function () {
         }
         stations.push(st[1]);
         stations.sort((a, b) => a - b);
+        const kp = stations.map((sv) => { const q = section(sv); return [+q.x.toFixed(3), +q.z.toFixed(3)]; });
+        kStones.push({ path: kPathId, k, c: k % 2 === 0 ? 'w' : 'b', a: kp[0], b: kp[kp.length - 1], pts: kp, hw, h, fh: followH ? 1 : 0 });
+        kPath.n++;
         for (let q = 0; q < stations.length - 1; q++) {
           emit(B, section(stations[q]), section(stations[q + 1]), !closed && k === 0 && q === 0, !closed && k === stones.length - 1 && q === stations.length - 2);
         }
@@ -1527,11 +1555,22 @@ window.BBDC_CIRCUIT = (function () {
       SV.walls.forEach((wl) => {
         for (let i = 0; i < wl.pts.length - 1; i++) {
           const a = wl.pts[i], c = wl.pts[i + 1];
-          bTeal.addSegBox(a[0], a[1], c[0], c[1], wl.w, 0.15, 0.15 + wl.h);
+          (wl.id === 'ramp_rail' ? bRail : bTeal).addSegBox(a[0], a[1], c[0], c[1], wl.w, 0.15, 0.15 + wl.h);
         }
       });
-      // concrete slabs in the lanes (measured): the taught marks use their edges
-      (SV.pads || []).forEach((p) => bConcrete.addFlatRect(p[0], p[1], p[2], p[3], 0.006));
+      // concrete slabs in the lanes (measured): the taught marks use their edges.
+      // 13 Dec 2026: pale concrete only moderately lighter than the road (was a near-white sheet in Stage 3) with a dark 5 cm
+      // sealed joint on the edge; own material lifted to 1 cm with polygonOffset so it never shimmers.
+      (SV.pads || []).forEach((p) => {
+        const x0 = p[0], z0 = p[1], x1 = p[2], z1 = p[3], J = 0.05, y = 0.010;
+        bPad.setHex(0x34332f);
+        bPad.addFlatRect(x0, z0, x1, z0 + J, y);
+        bPad.addFlatRect(x0, z1 - J, x1, z1, y);
+        bPad.addFlatRect(x0, z0 + J, x0 + J, z1 - J, y);
+        bPad.addFlatRect(x1 - J, z0 + J, x1, z1 - J, y);
+        bPad.setHex(0x8f8b83);
+        bPad.addFlatRect(x0 + J, z0 + J, x1 - J, z1 - J, y);
+      });
       SV.lots.forEach((lot) => {
         const r = lot.rect;
         if (lot.type === 'pp') {
@@ -1578,7 +1617,6 @@ window.BBDC_CIRCUIT = (function () {
       for (let i = 0; i < slopeSegs; i++) {
         const xa = sl.x0 + (sl.x1 - sl.x0) * (i / slopeSegs), xb = sl.x0 + (sl.x1 - sl.x0) * ((i + 1) / slopeSegs);
         const ya = heightAt(xa, sl.lane8Z), yb = heightAt(xb, sl.lane8Z);
-        bConcrete.addQuad(xa, ya + 0.005, sl.z0, xa, ya + 0.005, sl.z1, xb, yb + 0.005, sl.z1, xb, yb + 0.005, sl.z0);
         if (i % 2 === 0) bPaintW.addQuad(xa, ya + 0.022, sl.laneLineZ - 0.07, xa, ya + 0.022, sl.laneLineZ + 0.07, xb, yb + 0.022, sl.laneLineZ + 0.07, xb, yb + 0.022, sl.laneLineZ - 0.07);
       }
       const addSlopeSide = (zEdge, southOutward) => {
@@ -1588,18 +1626,118 @@ window.BBDC_CIRCUIT = (function () {
           else bConcrete.addQuad(pts[i][0], 0, zEdge, pts[i][0], pts[i][1], zEdge, pts[i + 1][0], pts[i + 1][1], zEdge, pts[i + 1][0], 0, zEdge);
         }
       };
-      addSlopeSide(sl.z0, false);
-      addSlopeSide(sl.z1, true);
+      // ---- 13 Dec 2026: the slope drawn so its 1.5 m rise is easy to see (measured lanes, crest and heights unchanged) ----
+      // Top: muted brick (a teaching colour, not the real surface), one shade lighter per 0.25 m of height, lightest on the crest;
+      // a thin dark groove at every 0.25 m of rise (closer together where it is steeper) and darker lines at the feet and crest edges.
+      // Side walls: dark wall with a yellow/black chevron band along the top edge; the south wall sits on the slope kerb's outer face.
+      {
+        const hOf = (x) => heightAt(x, sl.lane8Z);
+        const H = sl.peakY, NB = 6, dH = H / NB;
+        const cA = new THREE.Color(0x652415), cB = new THREE.Color(0xa36e44);
+        const bandCol = (k) => { const t = k / NB; return [cA.r + (cB.r - cA.r) * t, cA.g + (cB.g - cA.g) * t, cA.b + (cB.b - cA.b) * t]; };
+        const upX = (h) => sl.x0 + (h / H) * (sl.crestX0 - sl.x0), dnX = (h) => sl.x1 - (h / H) * (sl.x1 - sl.crestX1);
+        const lines = [[sl.x0, sl.x0 + 0.12], [sl.x1 - 0.12, sl.x1], [sl.crestX0 - 0.06, sl.crestX0 + 0.06], [sl.crestX1 - 0.06, sl.crestX1 + 0.06]];
+        for (let k = 1; k < NB; k++) { const a = upX(k * dH), c = dnX(k * dH); lines.push([a - 0.03, a + 0.03], [c - 0.03, c + 0.03]); }
+        const cuts = [sl.x0, sl.x1, sl.crestX0, sl.crestX1];
+        lines.forEach((l) => cuts.push(l[0], l[1]));
+        const xs = Array.from(new Set(cuts.map((v) => Math.round(v * 1e4) / 1e4))).sort((a, c) => a - c);
+        for (let i = 0; i < xs.length - 1; i++) {
+          const xa = xs[i], xb = xs[i + 1];
+          if (xb - xa < 1e-4) continue;
+          const xm = (xa + xb) / 2, k = Math.min(NB, Math.floor(hOf(xm) / dH + 1e-6)), base = bandCol(k);
+          bSlope.c = lines.some((l) => xm > l[0] && xm < l[1]) ? base.map((v) => v * 0.55) : base;
+          const ya = hOf(xa) + 0.005, yb = hOf(xb) + 0.005;
+          bSlope.addQuad(xa, ya, sl.z0, xa, ya, sl.z1, xb, yb, sl.z1, xb, yb, sl.z0);
+        }
+        const BAND = 0.30, SW = 0.32, xMid = (sl.crestX0 + sl.crestX1) / 2;
+        const cY = new THREE.Color(0xc49a1f), cK = new THREE.Color(0x141518), cW = new THREE.Color(0x463c37);
+        const clip = (poly, f) => { // keep the part with f(p) >= 0 (convex polygon, Sutherland-Hodgman)
+          const out = [];
+          for (let i = 0; i < poly.length; i++) {
+            const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
+            if (fp >= 0) out.push(p);
+            if ((fp >= 0) !== (fq >= 0)) { const t = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]); }
+          }
+          return out;
+        };
+        const wallPoly = (poly, zF, outward, col) => { // poly in (x, y) on the vertical plane z = zF, facing +z (outward 1) or -z (-1)
+          if (poly.length < 3) return;
+          bSlope.c = [col.r, col.g, col.b];
+          for (let i = 1; i < poly.length - 1; i++) {
+            const a = poly[0], b = poly[i], c = poly[i + 1];
+            const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            if (Math.abs(nz) < 1e-7) continue;
+            if ((nz > 0) === (outward > 0)) bSlope.addTri(a[0], a[1], zF, b[0], b[1], zF, c[0], c[1], zF);
+            else bSlope.addTri(a[0], a[1], zF, c[0], c[1], zF, b[0], b[1], zF);
+          }
+        };
+        const brk = [sl.x0, upX(BAND), sl.crestX0, xMid, sl.crestX1, dnX(BAND), sl.x1];
+        const sideWall = (zF, outward) => {
+          for (let i = 0; i < brk.length - 1; i++) {
+            const xa = brk[i], xb = brk[i + 1], ha = hOf(xa), hb = hOf(xb);
+            const la = Math.max(0, ha - BAND), lb = Math.max(0, hb - BAND);
+            if (la > 1e-4 || lb > 1e-4) wallPoly([[xa, 0], [xb, 0], [xb, lb], [xa, la]], zF, outward, cW);
+            const band = [[xa, la], [xb, lb], [xb, hb], [xa, ha]];
+            const right = xa >= xMid - 1e-6;
+            const u = (p) => (right ? 2 * xMid - p[0] : p[0]) - p[1];
+            const us = band.map(u), u0 = Math.min.apply(null, us), u1 = Math.max.apply(null, us);
+            for (let s = Math.floor(u0 / SW); s * SW < u1; s++) {
+              const c0 = s * SW, c1 = c0 + SW;
+              const pg = clip(clip(band, (p) => u(p) - c0), (p) => c1 - u(p));
+              wallPoly(pg, zF, outward, ((s % 2) + 2) % 2 === 0 ? cY : cK);
+            }
+          }
+        };
+        sideWall(sl.z0, -1);
+        sideWall(sl.kerbZ + 0.155, 1);
+      }
       const slopeKerbX = [];
       for (let x = sl.laneX0; x <= sl.laneX1 + 0.01; x += 2.0) slopeKerbX.push(x);
       addKerbPath(slopeKerbX.map((x) => [x, sl.kerbZ]), false, { h: 0.20, w: 0.30, followHeight: true });
       const xm8 = sl.x0 + 0.79 * (sl.crestX0 - sl.x0), xm51 = sl.x1 - 0.79 * (sl.x1 - sl.crestX1);
-      bPaintY.addFlatStrip(xm8, sl.z0 + 0.2, xm8, sl.laneLineZ - 0.2, 0.36, heightAt(xm8, sl.lane8Z) + 0.025);
-      bPaintY.addFlatStrip(xm51, sl.laneLineZ + 0.2, xm51, sl.z1 - 0.2, 0.36, heightAt(xm51, sl.lane51Z) + 0.025);
+      // 13 Dec 2026: the yellow hill-start marks follow the slope. A flat strip sank its uphill edge into the slope and showed
+      // a jagged edge; each mark is one quad with its two edges at the slope height (both marks sit on a straight part).
+      const markOnSlope = (xm, zA, zB, laneZ) => {
+        const xa = xm - 0.18, xb = xm + 0.18, ya = heightAt(xa, laneZ) + 0.025, yb = heightAt(xb, laneZ) + 0.025;
+        bPaintY.addQuad(xa, ya, zA, xa, ya, zB, xb, yb, zB, xb, yb, zA);
+      };
+      markOnSlope(xm8, sl.z0 + 0.2, sl.laneLineZ - 0.2, sl.lane8Z);
+      markOnSlope(xm51, sl.laneLineZ + 0.2, sl.z1 - 0.2, sl.lane51Z);
       addStopLine(sl.laneX1 - 0.8, sl.z0 + 0.2, sl.laneX1 - 0.8, sl.laneLineZ - 0.2);
       addStopLine(sl.laneX0 + 0.8, sl.laneLineZ + 0.2, sl.laneX0 + 0.8, sl.z1 - 0.2);
-      addArrow(sl.laneX0 + 3.0, sl.lane8Z, 90, 'S');
-      addArrow(sl.laneX1 - 3.0, sl.lane51Z, -90, 'S');
+      // 13 Dec 2026: the two 'straight ahead' arrows on the slope lanes follow the slope surface. addArrow paints at road
+      // level, so on the slope they were hidden under it. Same shapes and same places as addArrow; every piece is cut small
+      // (quads into 0.25 m strips, triangles into 16) so the paint bends over the foot of the slope instead of sinking.
+      const addArrowOnSlope = (cx, cz, yawDeg, type) => {
+        const rad = yawDeg * DEG, sy = Math.sin(rad), cy = Math.cos(rad);
+        const toW = (p) => { const x = cx + p[1] * sy + p[0] * cy, z = cz + p[1] * cy - p[0] * sy; return [x, heightAt(x, z) + 0.020, z]; };
+        const mid = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+        const tri1 = (p0, p1, p2) => {
+          const a = toW(p0), b = toW(p1), c = toW(p2);
+          const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+          if (ny >= 0) bPaintW.addTri(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+          else bPaintW.addTri(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]);
+        };
+        const tri = (p0, p1, p2, depth) => {
+          if (depth === undefined) depth = 2;
+          if (!depth) return tri1(p0, p1, p2);
+          const m01 = mid(p0, p1, 0.5), m12 = mid(p1, p2, 0.5), m20 = mid(p2, p0, 0.5);
+          tri(p0, m01, m20, depth - 1); tri(m01, p1, m12, depth - 1); tri(m20, m12, p2, depth - 1); tri(m01, m12, m20, depth - 1);
+        };
+        const quad = (p0, p1, p2, p3) => {
+          const n = Math.max(1, Math.ceil(Math.hypot(p3[0] - p0[0], p3[1] - p0[1]) / 0.25));
+          for (let i = 0; i < n; i++) {
+            const a = mid(p0, p3, i / n), b = mid(p1, p2, i / n), c = mid(p1, p2, (i + 1) / n), d = mid(p0, p3, (i + 1) / n);
+            tri1(a, b, c); tri1(a, c, d);
+          }
+        };
+        quad([-0.14, -1.35], [0.14, -1.35], [0.14, 0.55], [-0.14, 0.55]);
+        if (type === 'S' || type === 'SL' || type === 'SR') tri([-0.46, 0.48], [0.46, 0.48], [0.0, 1.38]);
+        if (type === 'L' || type === 'SL' || type === 'LR') { quad([0.08, -0.08], [0.08, 0.22], [0.72, 0.22], [0.72, -0.08]); tri([0.65, -0.34], [0.65, 0.48], [1.22, 0.07]); }
+        if (type === 'R' || type === 'SR' || type === 'LR') { quad([-0.72, -0.08], [-0.72, 0.22], [-0.08, 0.22], [-0.08, -0.08]); tri([-0.65, -0.34], [-0.65, 0.48], [-1.22, 0.07]); }
+      };
+      addArrowOnSlope(sl.laneX0 + 3.0, sl.lane8Z, 90, 'S');
+      addArrowOnSlope(sl.laneX1 - 3.0, sl.lane51Z, -90, 'S');
 
       // Gate 50 driveway: centre line and stop line at the mouth
       const g = SV.gate;
@@ -1615,6 +1753,8 @@ window.BBDC_CIRCUIT = (function () {
     const matPaintW   = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.50 });
     const matPaintY   = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.45 });
     const matConcrete = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.85 });
+    const matSlope    = new THREE.MeshStandardMaterial({ color: 0xfcfbfa, vertexColors: true, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.35 });
+    const matPad      = new THREE.MeshStandardMaterial({ color: 0xfdfcfb, vertexColors: true, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.5, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -2 });
     const matSteel    = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.45, metalness: 0.35 });
     const matWall     = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85 });
     const matBarrier  = new THREE.MeshStandardMaterial({ color: 0x262c36, roughness: 0.70 });
@@ -1631,6 +1771,8 @@ window.BBDC_CIRCUIT = (function () {
       [bPaintW, matPaintW, false, true],
       [bPaintY, matPaintY, false, true],
       [bConcrete, matConcrete, true, true],
+      [bSlope, matSlope, true, true],
+      [bPad, matPad, false, true],
       [bSteel, matSteel, true, true],
       [bWall, matWall, true, true],
       [bDarkBarrier, matBarrier, true, true],
@@ -1712,6 +1854,7 @@ window.BBDC_CIRCUIT = (function () {
 
     if (SURVEY) {
       if (bTeal.pos.length) rootAdd(bTeal.toMesh(new THREE.MeshStandardMaterial({ color: 0x86cfc6, roughness: 0.82 }), true, true));
+      if (bRail.pos.length) rootAdd(bRail.toMesh(new THREE.MeshStandardMaterial({ color: 0x86cfc5, roughness: 0.82 }), true, true)); // 14 Dec 2026
       // Move every position-placed legacy object onto the surveyed circuit
       const moveObj = (o) => {
         if (o.userData && o.userData.native) return;

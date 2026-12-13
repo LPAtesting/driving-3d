@@ -518,6 +518,36 @@
       106.32
      ],
      "label": "WHEEL TO THE LAST STRAIGHT KERB"
+    },
+    "kerbCount": {
+     "part": "wheel_rr",
+     "to": [
+      88.86,
+      106.31
+     ],
+     "tol": 0.2,
+     "n": 1,
+     "label": "last straight kerb stone",
+     "corner": [
+      87.6,
+      106.5
+     ],
+     "cornerTag": "CORNER",
+     "stones": [
+      [
+       87.6,
+       106.5,
+       null,
+       "corner"
+      ],
+      [
+       88.41,
+       106.32,
+       "LAST",
+       "mark"
+      ]
+     ],
+     "ref": "next"
     }
    },
    {
@@ -539,6 +569,36 @@
       107.0
      ],
      "label": "REAR WHEEL ROUND THE CORNER"
+    },
+    "kerbCount": {
+     "part": "wheel_rr",
+     "to": [
+      88.86,
+      106.31
+     ],
+     "tol": 0.2,
+     "n": 1,
+     "label": "last straight kerb stone",
+     "corner": [
+      87.6,
+      106.5
+     ],
+     "cornerTag": "CORNER",
+     "stones": [
+      [
+       87.6,
+       106.5,
+       null,
+       "corner"
+      ],
+      [
+       88.41,
+       106.32,
+       "LAST",
+       "mark"
+      ]
+     ],
+     "ref": "step"
     }
    },
    {
@@ -601,6 +661,14 @@
       106.82
      ],
      "label": "LEFT KERB TO YOUR SHOULDER → FULL L"
+    },
+    "kerbMark": {
+     "part": "shoulder_l",
+     "to": [
+      83.42,
+      106.82
+     ],
+     "ref": "step"
     }
    },
    {
@@ -811,6 +879,48 @@
       111.64
      ],
      "label": "WHEEL TO THE CONCRETE EDGE"
+    },
+    "kerbCount": {
+     "part": "wheel_rl",
+     "to": [
+      56.0,
+      113.25
+     ],
+     "tol": 0.1,
+     "n": 2.5,
+     "label": "about 2½ kerbs to the lot",
+     "corner": [
+      58.32,
+      113.38
+     ],
+     "cornerTag": "LOT",
+     "stones": [
+      [
+       58.32,
+       113.38,
+       null,
+       "corner"
+      ],
+      [
+       57.7,
+       113.24,
+       "1",
+       "count"
+      ],
+      [
+       56.78,
+       113.25,
+       "2",
+       "count"
+      ],
+      [
+       56.16,
+       113.25,
+       "½",
+       "mark"
+      ]
+     ],
+     "ref": "next"
     }
    },
    {
@@ -831,6 +941,48 @@
       113.24
      ],
      "label": "ABOUT 2½ KERBS TO THE LOT"
+    },
+    "kerbCount": {
+     "part": "wheel_rl",
+     "to": [
+      56.0,
+      113.25
+     ],
+     "tol": 0.1,
+     "n": 2.5,
+     "label": "about 2½ kerbs to the lot",
+     "corner": [
+      58.32,
+      113.38
+     ],
+     "cornerTag": "LOT",
+     "stones": [
+      [
+       58.32,
+       113.38,
+       null,
+       "corner"
+      ],
+      [
+       57.7,
+       113.24,
+       "1",
+       "count"
+      ],
+      [
+       56.78,
+       113.25,
+       "2",
+       "count"
+      ],
+      [
+       56.16,
+       113.25,
+       "½",
+       "mark"
+      ]
+     ],
+     "ref": "step"
     }
    },
    {
@@ -1191,6 +1343,42 @@
       130.35
      ],
      "label": "WHEEL TO 2 KERBS BEFORE THE LOT"
+    },
+    "kerbCount": {
+     "part": "wheel_rl",
+     "to": [
+      111.545,
+      130.35
+     ],
+     "tol": 0.1,
+     "n": 2,
+     "label": "2 kerbs to the lot",
+     "corner": [
+      113.42,
+      130.4
+     ],
+     "cornerTag": "LOT",
+     "stones": [
+      [
+       113.42,
+       130.4,
+       null,
+       "corner"
+      ],
+      [
+       112.83,
+       130.35,
+       "1",
+       "count"
+      ],
+      [
+       111.89,
+       130.35,
+       "2",
+       "mark"
+      ]
+     ],
+     "ref": "next"
     }
    },
    {
@@ -1211,6 +1399,42 @@
       130.35
      ],
      "label": "2 KERBS TO THE LOT"
+    },
+    "kerbCount": {
+     "part": "wheel_rl",
+     "to": [
+      111.545,
+      130.35
+     ],
+     "tol": 0.1,
+     "n": 2,
+     "label": "2 kerbs to the lot",
+     "corner": [
+      113.42,
+      130.4
+     ],
+     "cornerTag": "LOT",
+     "stones": [
+      [
+       113.42,
+       130.4,
+       null,
+       "corner"
+      ],
+      [
+       112.83,
+       130.35,
+       "1",
+       "count"
+      ],
+      [
+       111.89,
+       130.35,
+       "2",
+       "mark"
+      ]
+     ],
+     "ref": "step"
     }
    },
    {
@@ -1945,6 +2169,286 @@
   "keyPointsAdd": [
    "Taught mark: watch the kerb in the right side mirror. If it stays parallel to the car with the same gap, you are reversing straight."
   ]
+ },
+ "3.10": {
+  "frame": "survey",
+  "subtitle": "Turn the car round in three movements on a flat two-way road, with full safety checks before every movement.",
+  "stationLabel": "Flat road between the S-course and vertical parking",
+  "coord": {
+   "x": 43.05,
+   "z": 119.8,
+   "legacyX": 46.47,
+   "legacyZ": 125.04
+  },
+  "lookAt": {
+   "x": 43.05,
+   "z": 119.8
+  },
+  "camOffset": {
+   "x": 2,
+   "y": 15,
+   "z": 15
+  },
+  "objectives": [
+   "Turn the car round in 3 movements (D, R, D) without touching either kerb",
+   "Check front, rear, left and right before EVERY movement",
+   "If a vehicle comes while you are turning: finish the movement, stop, and let it pass"
+  ],
+  "keyPoints": [
+   "Where NOT to do a three-point turn (p.173): never near junctions, pedestrian crossings, side roads, bends or double white lines.",
+   "Start (steps 1-3): signal left and pull in close to the left kerb. Stop, check front and rear, signal right, then check the right blind spot for about a second.",
+   "Move 1 (D, steps 4-5): move off slowly and quickly turn to full lock right (about 1¼ turns). Begin unwinding just before you stop, when the FRONT KERB appears UNDER THE RIGHT SIDE MIRROR (p.173).",
+   "Move 2 (R, steps 6-8): select R and check left, right and rear. Look through the rear windscreen, creep back and turn to full lock left (about 1¼ turns). Unwind and stop when the REAR KERB appears at the MIDDLE OF THE REAR-RIGHT DOOR (p.174).",
+   "Move 3 (D, steps 9-11): select D, check left and right, signal right, steer right into the left lane of your new direction, straighten and cancel the signal.",
+   "Keep the car slow in all three movements and turn the wheel while the car is moving, so you use the whole width of the road.",
+   "This drill is placed on the straight two-way road between the S-course and the vertical parking lots: flat, about 7 m between the kerbs, and away from the slope and the ramp. That place is my choice, not a BBDC rule.",
+   "Be careful here: the vertical parking lanes join this road on your right, one beside where you start and one just ahead of the turn. They are side roads, so on a real road you would not turn here (p.173). No two-way road in the circuit meets every rule, so this is the closest fit for practice (my choice). Watch for cars coming out of them.",
+   "Model check, 13 Dec 2026: at the Move 1 stop the front bumper corner is about 0.2 m and the front right tyre about 0.6 m from the far kerb. At the Move 2 stop the rear bumper corner is about 0.4 m and the rear right tyre about 0.8 m from the kerb. No tyre comes closer than about 0.25 m to a kerb.",
+   "Model check, 13 Dec 2026: from the driver's seat the far kerb is just below the right mirror housing at the Move 1 stop, and the kerb behind is just below the window line in the middle of the rear-right door at the Move 2 stop."
+  ],
+  "sightings": [
+   {
+    "tag": "START",
+    "title": "Pulled in on the left, then signal right",
+    "desc": "Stop close to the left kerb. Check front and rear, signal right, check the right blind spot for about a second."
+   },
+   {
+    "tag": "MOVE 1 STOP",
+    "title": "Front kerb under the right side mirror (p.173)",
+    "desc": "Unwind just before you stop. Stop before the front wheels reach the far kerb."
+   },
+   {
+    "tag": "MOVE 2 STOP",
+    "title": "Rear kerb at the middle of the rear-right door (p.174)",
+    "desc": "Look through the rear windscreen, then over your right shoulder. Unwind and stop before the rear wheels reach the kerb."
+   },
+   {
+    "tag": "MOVE 3",
+    "title": "Steer right into the left lane",
+    "desc": "Check left and right, signal right, drive round into the lane for your new direction, straighten, cancel the signal."
+   },
+   {
+    "tag": "COURTESY",
+    "title": "If traffic comes during the turn",
+    "desc": "Finish the movement you are doing, stop, and let the other vehicle pass before you start the next movement."
+   }
+  ],
+  "kinematics": {
+   "start": {
+    "x": 41.25,
+    "z": 127.2,
+    "yaw": 180,
+    "gear": "D",
+    "frame": "survey"
+   },
+   "maneuvers": [
+    {
+     "op": "laneChange",
+     "dist": 8.0,
+     "lat": 0.4,
+     "v0": 1.8,
+     "v1": 0,
+     "gear": "D"
+    },
+    {
+     "op": "hold",
+     "dur": 3.0,
+     "gear": "D",
+     "brake": 1
+    },
+    {
+     "op": "turn",
+     "dir": "R",
+     "arcDeg": 63,
+     "steerMag": 720,
+     "v0": 0,
+     "v1": 0,
+     "vPeak": 1.0,
+     "gear": "D",
+     "rampIn": 0.12,
+     "rampOut": 0.15
+    },
+    {
+     "op": "hold",
+     "dur": 2.6,
+     "gear": "R",
+     "brake": 1
+    },
+    {
+     "op": "turn",
+     "dir": "L",
+     "arcDeg": 33,
+     "steerMag": 720,
+     "v0": 0,
+     "v1": 0,
+     "vPeak": 0.85,
+     "gear": "R",
+     "rampIn": 0.12,
+     "rampOut": 0.15
+    },
+    {
+     "op": "hold",
+     "dur": 2.6,
+     "gear": "D",
+     "brake": 1
+    },
+    {
+     "op": "turn",
+     "dir": "R",
+     "arcDeg": 84,
+     "steerMag": 670,
+     "v0": 0,
+     "v1": 1.6,
+     "gear": "D",
+     "rampIn": 0.15,
+     "rampOut": 0.3
+    },
+    {
+     "op": "straight",
+     "dist": 5.0,
+     "v0": 1.6,
+     "v1": 2.2,
+     "gear": "D"
+    }
+   ]
+  },
+  "steps": [
+   {
+    "seg": 0,
+    "frac": 0,
+    "hb": 0,
+    "sig": 1,
+    "focus": "left",
+    "title": "SIGNAL LEFT · PULL IN TO THE LEFT KERB",
+    "desc": "Signal left and pull in close to the left kerb, parallel to it. Stop the car.",
+    "mark": "Left wheels about 0.4 m from the kerb · car straight",
+    "mirrorNote": "CENTRE then LEFT MIRROR before you pull in"
+   },
+   {
+    "seg": 1,
+    "frac": 0,
+    "hb": 0,
+    "sig": 0,
+    "focus": "center",
+    "title": "STOP · CHECK FRONT AND REAR",
+    "desc": "Footbrake on. Look ahead, then check the centre and right mirrors for traffic behind.",
+    "mirrorNote": "FRONT and REAR: the road must be clear both ways",
+    "action": "Wait until both directions are clear"
+   },
+   {
+    "seg": 1,
+    "frac": 0.5,
+    "hb": 0,
+    "sig": -1,
+    "focus": "bs_right",
+    "title": "SIGNAL RIGHT · CHECK THE RIGHT BLIND SPOT",
+    "desc": "Signal right, then look over your right shoulder for about a second.",
+    "mirrorNote": "RIGHT BLIND SPOT (about 1 second)"
+   },
+   {
+    "seg": 2,
+    "frac": 0.03,
+    "hb": 0,
+    "sig": -1,
+    "focus": "right",
+    "title": "MOVE 1 (D): MOVE SLOWLY · QUICK FULL LOCK RIGHT",
+    "desc": "Release the brake and creep. Turn quickly to full lock right (about 1¼ turns) while the car rolls slowly.",
+    "mirrorNote": "Look ahead and right: the far kerb comes towards the right mirror",
+    "action": "FULL LOCK RIGHT while creeping"
+   },
+   {
+    "seg": 3,
+    "frac": 0,
+    "hb": 0,
+    "sig": 0,
+    "focus": "right",
+    "title": "FRONT KERB UNDER R MIRROR · UNWIND AND STOP",
+    "desc": "When the front kerb appears under the right side mirror, begin unwinding and stop, before the front wheels reach the far kerb.",
+    "mark": "FAR KERB appears just UNDER THE RIGHT SIDE MIRROR",
+    "action": "Unwind as you stop · footbrake",
+    "sight": {
+     "part": "mirror_r",
+     "target": [
+      46.56,
+      117.6
+     ],
+     "label": "FRONT KERB UNDER R MIRROR → STOP"
+    }
+   },
+   {
+    "seg": 3,
+    "frac": 0.45,
+    "hb": 0,
+    "sig": 0,
+    "focus": "bs_left",
+    "title": "GEAR R · CHECK LEFT, RIGHT AND REAR",
+    "desc": "Select R. Check left, right, and turn round to the rear windscreen.",
+    "mirrorNote": "LEFT, RIGHT, then the REAR WINDSCREEN",
+    "action": "If anything is coming, wait"
+   },
+   {
+    "seg": 4,
+    "frac": 0.03,
+    "hb": 0,
+    "sig": 0,
+    "focus": "rear",
+    "title": "MOVE 2 (R): REAR WINDSCREEN · QUICK FULL LOCK LEFT",
+    "desc": "Look through the rear windscreen. Creep back and turn quickly to full lock left (about 1¼ turns). Keep looking back.",
+    "mirrorNote": "REAR WINDSCREEN, then over your right shoulder to the rear-right door",
+    "action": "FULL LOCK LEFT while creeping back"
+   },
+   {
+    "seg": 5,
+    "frac": 0,
+    "hb": 0,
+    "sig": 0,
+    "focus": "bs_right",
+    "title": "REAR KERB AT MID REAR-R DOOR · UNWIND AND STOP",
+    "desc": "When the rear kerb is at the middle of the rear-right door, unwind and stop, before the rear wheels reach the kerb.",
+    "mark": "Kerb behind you meets the MIDDLE OF THE REAR-RIGHT DOOR",
+    "action": "Unwind as you stop · footbrake",
+    "sight": {
+     "part": "win_rr",
+     "target": [
+      39.47,
+      119.9
+     ],
+     "label": "KERB AT MID REAR-R DOOR → STOP"
+    }
+   },
+   {
+    "seg": 5,
+    "frac": 0.45,
+    "hb": 0,
+    "sig": -1,
+    "focus": "left",
+    "title": "GEAR D · CHECK LEFT AND RIGHT · SIGNAL RIGHT",
+    "desc": "Select D, check left and right for traffic, then signal right.",
+    "mirrorNote": "LEFT then RIGHT: both directions clear",
+    "action": "Signal right"
+   },
+   {
+    "seg": 6,
+    "frac": 0.03,
+    "hb": 0,
+    "sig": -1,
+    "focus": "left",
+    "title": "MOVE 3 (D): STEER RIGHT · INTO THE LEFT LANE",
+    "desc": "Move off slowly and steer right so the car comes round into the left-hand lane for your new direction.",
+    "mirrorNote": "FRONT LEFT: the nose passes the kerb corner with room to spare",
+    "action": "Steer right (nearly full lock) · then unwind"
+   },
+   {
+    "seg": 7,
+    "frac": 0.2,
+    "hb": 0,
+    "sig": 0,
+    "focus": "center",
+    "title": "STRAIGHTEN · CANCEL THE SIGNAL · DRIVE ON",
+    "desc": "Straighten in the lane, cancel the signal and check the centre mirror. Three movements, no kerb touched.",
+    "mirrorNote": "CENTRE MIRROR before you speed up"
+   }
+  ]
  }
 };
   Object.keys(M).forEach((id) => {
@@ -1957,7 +2461,8 @@
       else s[k] = m[k];
     });
     // the 2D overview map is still the handbook-grid schematic: keep the original anchor for its pin
-    if (m.coord && oc.x !== undefined) { s.coord.legacyX = oc.legacyX !== undefined ? oc.legacyX : oc.x; s.coord.legacyZ = oc.legacyZ !== undefined ? oc.legacyZ : oc.z; }
+    // a drill moved to a new place (13 Dec 2026: 3.10) brings its own 2D-map pin as coord.legacyX/legacyZ
+    if (m.coord && m.coord.legacyX === undefined && oc.x !== undefined) { s.coord.legacyX = oc.legacyX !== undefined ? oc.legacyX : oc.x; s.coord.legacyZ = oc.legacyZ !== undefined ? oc.legacyZ : oc.z; }
     delete s.frames; delete s._compiledTrack;
     s.__resync = true;
   });

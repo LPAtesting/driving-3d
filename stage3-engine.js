@@ -723,6 +723,7 @@ window.Stage3Engine = (function () {
       this.scene.add(this.markerGroup);
       this.scene.add(this.sightGroup);
       this._initSightVisuals();
+      this._initKerbHL();
 
       this._ro = new ResizeObserver(() => this.resize());
       this._ro.observe(this.container);
@@ -931,6 +932,10 @@ window.Stage3Engine = (function () {
         if (!m || !m.color) return;
         const hx = m.color.getHex();
         if (hx === 0x3b424d) m.color.setHex(0x0f1012);
+        else if (hx === 0xfcfbfa) m.color.setHex(0x5b5b5b); // 13 Dec 2026: slope 8/51 vertex colours, scaled for the strong Stage 3 lights
+        else if (hx === 0xfdfcfb) m.color.setHex(0x404040); // 13 Dec 2026: concrete pads (pale, not a white patch)
+        else if (hx === 0x9aa3ad) m.color.setHex(0x242321); // 13 Dec 2026: car park concrete = same pale concrete as the pads
+        else if (hx === 0x86cfc5) m.color.setHex(0x16211f); // 14 Dec 2026: ramp rail muted grey-teal (was a near-white wall beside lane 8)
         else if (hx === 0x6ea65b) m.color.setHex(0x1d3a17);
       });
       this._buildCircuitOverlays();
@@ -1011,8 +1016,10 @@ window.Stage3Engine = (function () {
       // Attach live 3-mirror cameras inside hero car with clean unobstructed framing!
       // Left mirror (+X): a sliver of the left flank on the inner edge, the rest is the left lane and kerb.
       // Aimed ~22° outward and ~10° down so the kerb beside the rear wheel stays in view for the parking sightings.
-      this.mirrorCams.left.position.set(0.97, 1.02, 0.45);
-      this.mirrorCams.left.lookAt(5.11, -0.89, -9.55);
+      // 13 Dec 2026: glass point moved out and down (a convex mirror looks from its outer part), aim 4 deg further in:
+      // a little more of the car's flank, and the tilted view shows about twice as much rear wheel.
+      this.mirrorCams.left.position.set(1.05, 0.97, 0.45);
+      this.mirrorCams.left.lookAt(4.482, -0.94, -9.814);
       this.heroCar.root.add(this.mirrorCams.left);
 
       // Center rearview mirror: mounted just inside rear hatch glass above headrests for crystal-clear view!
@@ -1021,13 +1028,13 @@ window.Stage3Engine = (function () {
       this.heroCar.root.add(this.mirrorCams.center);
 
       // Right (driver) mirror (-X): shows ~15% right door flank on inner edge + 85% right lane, kerb & signs
-      this.mirrorCams.right.position.set(-0.97, 1.02, 0.45);
-      this.mirrorCams.right.lookAt(-5.11, -0.89, -9.55);
+      this.mirrorCams.right.position.set(-1.05, 0.97, 0.45);
+      this.mirrorCams.right.lookAt(-4.482, -0.94, -9.814);
       this.heroCar.root.add(this.mirrorCams.right);
       ['left', 'right'].forEach((sd) => {
         const c = this.mirrorCams[sd], sx = sd === 'left' ? 1 : -1, tmp = new THREE.PerspectiveCamera();
         tmp.position.copy(c.position);
-        tmp.lookAt(sx * 1.92, -0.62, -4.02); // tilted down about 20 degrees: rear wheel, the kerb beside it and the ground behind as far as a wheel stopper one lot away
+        tmp.lookAt(sx * 2.00, -0.67, -4.02); c.userData.kerbMirror = true; // tilted down about 20 degrees: rear wheel, the kerb beside it and the ground behind as far as a wheel stopper one lot away
         c.userData.qNorm = c.quaternion.clone();
         c.userData.qDown = tmp.quaternion.clone();
       });
@@ -1718,6 +1725,525 @@ window.Stage3Engine = (function () {
       this.sightGroup.visible = true;
     }
 
+    // =====================================================================================================================
+    // 13 Dec 2026 (d13_mirror.py): KERB COUNTER + MEETING POINT. One small layer (this.kerbHL) drawn in the main view AND
+    // in the two side mirrors (never the centre mirror): the kerb stone at the mark lit up, the stones counted back from
+    // the lot opening numbered (1, 2, ½), the lot corner marked, and a live line from the car part (rear-wheel contact
+    // patch, mirror, shoulder ...) across the ground to the kerb with a white dot where it meets the kerb face. Line and
+    // mark stone are amber while the car comes up to the mark, green (pulsing) at the mark (within 10 cm), and once the
+    // mark is passed everything fades except a faint green mark stone. A step that leads straight into a mark met when
+    // the next step starts shows that mark during its last 4 s. Data: step.kerbCount / step.kerbMark (taught-method
+    // drills); any other step with a sight on a kerb gets the stone and the meeting point worked out from step.sight.
+    // Stones come from BBDC_CIRCUIT.SPEC.kerbStones (exported by the builder, exactly the drawn 0.915 m stones).
+    // =====================================================================================================================
+    _initKerbHL() {
+      this.kerbHL = new THREE.Group();
+      this.kerbHL.name = 'KerbCounterLayer';
+      this.kerbHL.visible = false;
+      this.scene.add(this.kerbHL);
+      this.mirrorLayer = this.kerbHL;
+      this._khPlans = {};
+      this._khKey = '';
+      this._khVis = null;
+    }
+
+    _khGrid() {
+      const S = window.BBDC_CIRCUIT && window.BBDC_CIRCUIT.SPEC, st = S && S.kerbStones;
+      if (!st || !st.length) return null;
+      if (this._khGridCache && this._khGridCache.stones === st) return this._khGridCache;
+      const cell = 2, map = new Map();
+      st.forEach((s, i) => {
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        s.pts.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); });
+        for (let ix = Math.floor((x0 - 1.3) / cell); ix <= Math.floor((x1 + 1.3) / cell); ix++) {
+          for (let iz = Math.floor((z0 - 1.3) / cell); iz <= Math.floor((z1 + 1.3) / cell); iz++) {
+            const k = ix + ',' + iz;
+            let a = map.get(k);
+            if (!a) map.set(k, (a = []));
+            a.push(i);
+          }
+        }
+      });
+      this._khGridCache = { stones: st, paths: S.kerbPaths || [], cell, map };
+      return this._khGridCache;
+    }
+
+    // foot of (x, z) on a stone's centre line: { d, x, z, dx, dz } (dx, dz = unit direction of that piece)
+    _khFoot(s, x, z) {
+      let best = null;
+      for (let k = 0; k < s.pts.length - 1; k++) {
+        const a = s.pts[k], b = s.pts[k + 1];
+        const ex = b[0] - a[0], ez = b[1] - a[1], l2 = ex * ex + ez * ez;
+        if (l2 < 1e-10) continue;
+        const u = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / l2, 0, 1);
+        const fx = a[0] + ex * u, fz = a[1] + ez * u, d = Math.hypot(x - fx, z - fz), l = Math.sqrt(l2);
+        if (!best || d < best.d) best = { d, x: fx, z: fz, dx: ex / l, dz: ez / l };
+      }
+      return best || { d: 1e9, x: s.pts[0][0], z: s.pts[0][1], dx: 1, dz: 0 };
+    }
+
+    _khNearest(x, z, maxD) {
+      const G = this._khGrid();
+      if (!G) return null;
+      const a = G.map.get(Math.floor(x / G.cell) + ',' + Math.floor(z / G.cell)) || [];
+      let best = null;
+      a.forEach((i) => {
+        const r = this._khFoot(G.stones[i], x, z);
+        if (r.d <= maxD && (!best || r.d < best.d)) { best = r; best.i = i; }
+      });
+      return best;
+    }
+
+    // the kerb face (side wall) point next to a foot, on the side where `side` (the car) is
+    _khFace(s, f, side) {
+      let nx = -f.dz, nz = f.dx;
+      if ((side[0] - f.x) * nx + (side[1] - f.z) * nz < 0) { nx = -nx; nz = -nz; }
+      return [f.x + nx * s.hw, f.z + nz * s.hw];
+    }
+
+    _khPose(t) {
+      if (this.compiledTrack) { const s = sampleCompiledTrack(this.compiledTrack, t); return { x: s.x, z: s.z, yaw: s.yaw }; }
+      const fr = (this.activeScenario && this.activeScenario.frames) || [];
+      let i = 0;
+      while (i < fr.length - 1 && fr[i + 1][0] <= t) i++;
+      return fr[i] ? { x: fr[i][1], z: fr[i][3], yaw: fr[i][4] } : { x: 0, z: 0, yaw: 0 };
+    }
+
+    // car-local (left, forward) -> world [x, z]; world offset -> car-local [left, forward]
+    _khW(pose, lx, lz) { const r = pose.yaw * DEG, s = Math.sin(r), c = Math.cos(r); return [pose.x + lz * s + lx * c, pose.z + lz * c - lx * s]; }
+    _khL(pose, ex, ez) { const r = pose.yaw * DEG, s = Math.sin(r), c = Math.cos(r); return [ex * c - ez * s, ex * s + ez * c]; }
+
+    _khPlanFor(sc, idx) {
+      const cache = this._khPlans[sc.id] || (this._khPlans[sc.id] = {});
+      if (!(idx in cache)) {
+        let plan = null;
+        try { plan = this._khPlan(sc, idx); } catch (err) { console.warn('kerb highlight', sc.id, idx, err); }
+        cache[idx] = plan;
+      }
+      return cache[idx];
+    }
+
+    _khPlan(sc, i) {
+      const st = sc.steps && sc.steps[i];
+      if (!st) return null;
+      const kc = st.kerbCount || st.kerbMark || null, sight = st.sight || null;
+      const part = (kc && kc.part) || (sight && sight.part);
+      if (!part || !CAR_SIGHT_PARTS[part] || (!kc && !sight)) return null;
+      const G = this._khGrid();
+      if (!G) return null;
+      const L = CAR_SIGHT_PARTS[part];
+      const plan = { idx: i, part, lx: L[0], lz: L[2], tol: (kc && kc.tol) || 0.10, stones: [], corner: null, cornerTag: (kc && kc.cornerTag) || 'LOT', kerbH: 0.15 };
+      // a target given relative to the car moves with the car: only the dashboard / windscreen guides that ride on a
+      // kerb (S-course) get a live meeting point; other car-relative sights (the 3.02 "kerb line in the right mirror",
+      // a give-way look) have no point where the car meets the kerb
+      if (!kc && sight.target && !Array.isArray(sight.target)) {
+        if (!/^(dash_|ws_)/.test(part)) return null;
+        plan.mode = 'live'; plan.rel = sight.target; return plan;
+      }
+      const T = kc ? (kc.to || (sight && Array.isArray(sight.target) ? sight.target : null)) : sight.target;
+      if (!T) return null;
+      const fr = sc.frames || [];
+      const t0 = fr[i] ? fr[i][0] : 0, t1 = fr[i + 1] ? fr[i + 1][0] : (sc.duration || t0);
+      const fwdOff = (pose) => { const P = this._khW(pose, L[0], L[2]); return this._khL(pose, T[0] - P[0], T[1] - P[1])[1]; };
+      // a step whose next step has the same sight is the approach to it: it shows that step's plan (one plan, no colour
+      // change at the step change)
+      if (!kc) {
+        const nx = sc.steps[i + 1];
+        const same = nx && !nx.kerbCount && !nx.kerbMark && nx.sight && nx.sight.part === part && Array.isArray(nx.sight.target) && Math.hypot(nx.sight.target[0] - T[0], nx.sight.target[1] - T[1]) < 0.05;
+        if (same) { const np = this._khPlanFor(sc, i + 1); if (np) return np; }
+      }
+      const near = this._khNearest(T[0], T[1], kc ? 0.9 : 0.6);
+      // a sight on something that is neither a kerb stone nor close to the car part (as the step starts, or as it ends
+      // when the step drives up to it) is a "look there" point (a stop line far ahead, a sign, traffic in a mirror): the
+      // sight beam already shows it, so no meeting point
+      if (!kc && !near) {
+        const tE = Math.max(t0, t1 - 0.005), atEnd = Math.abs(fwdOff(this._khPose(tE))) <= 0.12 && Math.abs(fwdOff(this._khPose(t0))) > 0.12;
+        const pL = this._khPose(atEnd ? tE : t0), PL = this._khW(pL, L[0], L[2]);
+        if (Math.hypot(T[0] - PL[0], T[1] - PL[1]) > 2.5) return null;
+      }
+      // when is the car at the mark? kerbCount/kerbMark ref: 'step' = when the step starts, 'next' = when the next step
+      // starts, or a time; otherwise worked out from the drive (_khMeetTime).
+      let tR = t0;
+      if (kc && kc.ref === 'next') tR = t1;
+      else if (kc && typeof kc.ref === 'number') tR = kc.ref;
+      else if (!(kc && kc.ref === 'step')) tR = this._khMeetTime(t0, t1, fwdOff);
+      const pR = this._khPose(tR);
+      const P = this._khW(pR, L[0], L[2]);
+      let M = [T[0], T[1]];
+      if (near) {
+        const s = G.stones[near.i];
+        M = this._khFace(s, near, P);
+        plan.pathId = s.path;
+        plan.kerbH = s.h;
+        if (!(kc && kc.stones)) plan.stones.push({ i: near.i, role: 'mark', tag: null });
+      }
+      if (kc && kc.stones) kc.stones.forEach((e) => {
+        const n = this._khNearest(e[0], e[1], 0.6);
+        if (n) plan.stones.push({ i: n.i, role: e[3] || 'count', tag: e[2] || null, at: [n.x, n.z] });
+      });
+      if (kc && kc.corner) { const n = this._khNearest(kc.corner[0], kc.corner[1], 0.6); plan.corner = n ? [n.x, n.z] : kc.corner; plan.cornerH = n ? G.stones[n.i].h : 0.15; }
+      plan.M = M;
+      plan.vR = this._khL(pR, M[0] - P[0], M[1] - P[1]);
+      plan.side = plan.vR[0] >= 0 ? 1 : -1;
+      plan.cands = [];
+      if (plan.pathId !== undefined) {
+        const pth = G.paths[plan.pathId];
+        if (pth) for (let j = pth.first; j < pth.first + pth.n; j++) {
+          if (G.stones[j].pts.some((q) => Math.hypot(q[0] - M[0], q[1] - M[1]) < 6)) plan.cands.push(j);
+        }
+      }
+      // "level with" mark (part beside the kerb when the mark is met): the line runs straight across the ground to the
+      // kerb face, as long as that sideways line really lands next to the mark at that moment
+      plan.mode = 'guide';
+      if (Math.abs(plan.vR[1]) <= Math.max(0.15, plan.tol) && Math.abs(plan.vR[0]) > 0.05 && plan.cands.length) {
+        const rr = pR.yaw * DEG, hit = this._khRay(plan, P, [Math.cos(rr) * plan.side, -Math.sin(rr) * plan.side]);
+        if (hit && Math.hypot(hit.x - M[0], hit.z - M[1]) <= Math.max(0.3, plan.tol * 1.5)) plan.mode = 'lateral';
+      }
+      plan.tR = tR;
+      // lead-in (shown during the previous step): only for a mark met as this step starts that the car really drives up
+      // to in the previous step (the part moves at least 15 cm against the mark over that step's last 4 s)
+      if (i > 0 && fr[i - 1] && tR - t0 <= 1.0) {
+        const rel = (t) => { const q = this._khPose(t), Q = this._khW(q, L[0], L[2]); return this._khL(q, M[0] - Q[0], M[1] - Q[1]); };
+        const a = rel(Math.max(fr[i - 1][0], t0 - 4)), b = rel(t0);
+        plan.lead = Math.hypot(a[0] - b[0], a[1] - b[1]) >= 0.15;
+      }
+      return plan;
+    }
+
+    // when does the car part meet the mark during [t0, t1]? (f = forward offset from the part to the mark)
+    //  - the car stands still the whole step, or waits at the mark (stands still at the start, part level with it): the start
+    //  - the car drives up and stops ("... → STOP"): the end
+    //  - otherwise the moment the part passes level with the mark ("wheel clears the corner", "kerb at the door
+    //    handle"), or, if it never does, the moment it comes closest
+    _khMeetTime(t0, t1, f) {
+      const dur = t1 - t0;
+      if (!(dur > 0.02)) return t0;
+      const moved = (a, b) => { const p = this._khPose(a), q = this._khPose(b); return Math.hypot(p.x - q.x, p.z - q.z); };
+      const f0 = f(this._khPose(t0));
+      if (moved(t0, t1 - 0.005) < 0.004 && moved(t0, t0 + dur * 0.5) < 0.004) return t0; // stands still the whole step
+      if (moved(t0, t0 + Math.min(0.3, dur * 0.5)) < 0.004 && Math.abs(f0) <= 0.6) return t0;
+      if (moved(Math.max(t0, t1 - 0.105), t1 - 0.005) < 0.003) return t1;
+      const n = Math.max(8, Math.ceil(dur / 0.04));
+      let pt = t0, pv = f0, bt = t0, bv = Math.abs(f0);
+      for (let k = 1; k <= n; k++) {
+        const t = k === n ? t1 - 0.005 : t0 + dur * k / n, v = f(this._khPose(t));
+        if (pv === 0) return pt;
+        if ((v < 0) !== (pv < 0)) return pt + (t - pt) * Math.abs(pv) / (Math.abs(pv) + Math.abs(v));
+        if (Math.abs(v) < bv) { bv = Math.abs(v); bt = t; }
+        pt = t; pv = v;
+      }
+      return bt;
+    }
+
+    _khRay(plan, P, u) {
+      const G = this._khGrid();
+      let best = null;
+      plan.cands.forEach((j) => {
+        const s = G.stones[j];
+        for (let k = 0; k < s.pts.length - 1; k++) {
+          const a = s.pts[k], b = s.pts[k + 1];
+          const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
+          if (l < 1e-6) continue;
+          let nx = -dz / l, nz = dx / l;
+          if ((P[0] - a[0]) * nx + (P[1] - a[1]) * nz < 0) { nx = -nx; nz = -nz; }
+          const ax = a[0] + nx * s.hw, az = a[1] + nz * s.hw;
+          const ex = dx, ez = dz, den = u[0] * ez - u[1] * ex;
+          if (Math.abs(den) < 1e-9) continue;
+          const qx = ax - P[0], qz = az - P[1];
+          const t = (qx * ez - qz * ex) / den, sp = (qx * u[1] - qz * u[0]) / den;
+          if (t > 0 && t < 4.5 && sp >= -0.03 && sp <= 1.03 && (!best || t < best.t)) best = { t, x: P[0] + u[0] * t, z: P[1] + u[1] * t };
+        }
+      });
+      return best;
+    }
+
+    _khTag(text, bg) {
+      const txt = String(text);
+      const long = txt.length > 2;
+      const W = long ? 256 : 128, H = 128;
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const c = cv.getContext('2d');
+      c.fillStyle = bg;
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 11;
+      c.beginPath();
+      if (long) {
+        const r = 46, x0 = 10, y0 = 18, x1 = W - 10, y1 = H - 18;
+        c.moveTo(x0 + r, y0); c.lineTo(x1 - r, y0); c.arc(x1 - r, y0 + r, r, -Math.PI / 2, 0); c.lineTo(x1, y1 - r);
+        c.arc(x1 - r, y1 - r, r, 0, Math.PI / 2); c.lineTo(x0 + r, y1); c.arc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI);
+        c.lineTo(x0, y0 + r); c.arc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5);
+      } else {
+        c.arc(64, 64, 54, 0, Math.PI * 2);
+      }
+      c.closePath();
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#ffffff';
+      let fs = long ? 62 : 74;
+      c.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      while (fs > 30 && c.measureText(txt).width > W - 44) { fs -= 4; c.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`; }
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(txt, W / 2, H / 2 + 5);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true, depthWrite: false, toneMapped: false }));
+      sp.renderOrder = 9;
+      sp.userData.aspect = W / H;
+      // side mirrors show a flipped picture: pre-flip the tag there so the number still reads the right way round;
+      // size per view (small in Driver POV, larger in Orbit/Top, mirror size in the mirrors)
+      sp.onBeforeRender = (r, scn, cam) => {
+        const mir = !!(cam && cam.userData && cam.userData.kerbMirror);
+        tex.repeat.x = mir ? -1 : 1;
+        tex.offset.x = mir ? 1 : 0;
+        const pov = !mir && cam === this.camera && this.camMode === 'driver';
+        const hgt = (mir && sp.userData.noMirror) ? 1e-4 : (mir ? 0.26 : (pov ? 0.17 : 0.48)) * (sp.userData.k || 1);
+        sp.scale.set(hgt * sp.userData.aspect, hgt, 1);
+        sp.position.y = sp.userData.yBase + hgt * 0.5 + (pov ? 0.08 : 0.25);
+        sp.updateMatrixWorld();
+      };
+      return sp;
+    }
+
+    _khStoneMesh(s, color, opacity) {
+      const w = s.hw + 0.045, top = s.h + 0.03, pts = s.pts, pos = [], edge = [];
+      const yAt = (p) => (s.fh ? circuitHeightAt(p[0], p[1]) : 0);
+      const quad = (a, b, c, d) => { pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2], a[0], a[1], a[2], c[0], c[1], c[2], d[0], d[1], d[2]); };
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p = pts[i], q = pts[i + 1];
+        const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1;
+        const nx = -dz / l * w, nz = dx / l * w, yp = yAt(p), yq = yAt(q);
+        const pL = [p[0] + nx, yp + top, p[1] + nz], pR = [p[0] - nx, yp + top, p[1] - nz];
+        const qL = [q[0] + nx, yq + top, q[1] + nz], qR = [q[0] - nx, yq + top, q[1] - nz];
+        const pLb = [pL[0], yp - 0.005, pL[2]], pRb = [pR[0], yp - 0.005, pR[2]], qLb = [qL[0], yq - 0.005, qL[2]], qRb = [qR[0], yq - 0.005, qR[2]];
+        quad(pL, qL, qR, pR);
+        quad(pLb, qLb, qL, pL);
+        quad(pR, qR, qRb, pRb);
+        if (i === 0) quad(pRb, pLb, pL, pR);
+        if (i === pts.length - 2) quad(qL, qLb, qRb, qR);
+        edge.push(...pL, ...qL, ...pR, ...qR);
+        if (i === 0) edge.push(...pL, ...pR);
+        if (i === pts.length - 2) edge.push(...qL, ...qR);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
+      m.renderOrder = 7;
+      const eg = new THREE.BufferGeometry();
+      eg.setAttribute('position', new THREE.Float32BufferAttribute(edge, 3));
+      const ln = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, toneMapped: false }));
+      ln.renderOrder = 8;
+      m.add(ln);
+      return m;
+    }
+
+    _khClear() {
+      const g = this.kerbHL;
+      while (g && g.children.length) {
+        const o = g.children.pop();
+        o.traverse((n) => {
+          if (n.geometry) n.geometry.dispose();
+          if (n.material) { if (n.material.map) n.material.map.dispose(); n.material.dispose(); }
+        });
+      }
+      this._khVis = null;
+    }
+
+    _buildKerbHL() {
+      this._khClear();
+      this._khPlans = {};
+      this._khKey = '';
+      if (this.kerbHL) this.kerbHL.visible = false;
+    }
+
+    _khBuild(plan) {
+      this._khClear();
+      const g = this.kerbHL, G = this._khGrid();
+      // fade: everything that goes once the mark has been passed (kept: the mark stone, faint green)
+      const V = { marks: [], live: null, fade: [] };
+      const keep = (o) => { o.userData.op0 = o.material.opacity; o.userData.on = o.visible; V.fade.push(o); return o; };
+      const COL = { mark: 0xfbbf24, corner: 0xe879f9 };
+      const TAGBG = { count: '#0e7490', mark: '#b45309', corner: '#a21caf' };
+      const addStone = (e) => {
+        const s = G.stones[e.i];
+        // counted stones keep the black / white stripes the learner counts: light cyan on a white stone, dark teal on a black one
+        const color = e.role === 'count' ? (s.c === 'b' ? 0x155e75 : 0x67e8f9) : (COL[e.role] || COL.mark);
+        const m = this._khStoneMesh(s, color, e.role === 'count' ? 0.72 : 0.82);
+        g.add(m);
+        if (e.role === 'mark') V.marks.push(m); else { keep(m); keep(m.children[0]); }
+        if (e.tag) {
+          const f = e.at ? this._khFoot(s, e.at[0], e.at[1]) : this._khFoot(s, s.pts[0][0], s.pts[0][1]);
+          const tg = this._khTag(e.tag, TAGBG[e.role] || TAGBG.count);
+          tg.position.set(f.x, 0, f.z);
+          tg.userData.yBase = (s.fh ? circuitHeightAt(f.x, f.z) : 0) + s.h;
+          g.add(keep(tg));
+        }
+        return m;
+      };
+      plan.stones.forEach(addStone);
+      if (plan.corner) {
+        const cm = new THREE.MeshBasicMaterial({ color: COL.corner, toneMapped: false, transparent: true, opacity: 1 });
+        const ch = (plan.cornerH || 0.15) + 0.35, cy = circuitHeightAt(plan.corner[0], plan.corner[1]);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, ch, 8), cm);
+        post.position.set(plan.corner[0], cy + ch / 2, plan.corner[1]);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), cm.clone());
+        knob.position.set(plan.corner[0], cy + ch, plan.corner[1]);
+        g.add(keep(post), keep(knob));
+        // the corner tag stands half a metre past the corner, over the lot opening (the step's sight label already sits
+        // on the corner itself in the 3D views)
+        const ax = plan.corner[0] - plan.M[0], az = plan.corner[1] - plan.M[1], al = Math.hypot(ax, az) || 1;
+        const tx = plan.corner[0] + ax / al * 0.55, tz = plan.corner[1] + az / al * 0.55;
+        const tg = this._khTag(plan.cornerTag, TAGBG.corner);
+        tg.userData.k = 0.85;
+        tg.userData.noMirror = true; // mirrors keep only the post and the tinted corner stone (no labels there)
+        tg.position.set(tx, 0, tz);
+        tg.userData.yBase = circuitHeightAt(tx, tz) + 0.1;
+        g.add(keep(tg));
+      }
+      const mat = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, transparent: true, opacity: 0.97, depthWrite: true });
+      V.line = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat(0xfbbf24));
+      V.line.renderOrder = 8;
+      // the meeting dot: white with a dark rim, drawn after the tinted stone so it stays visible on an amber / green stone
+      V.dot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), mat(0xffffff));
+      V.dot.material.opacity = 1;
+      V.dotRim = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), new THREE.MeshBasicMaterial({ color: 0x111827, side: THREE.BackSide, toneMapped: false, transparent: true, opacity: 1, depthWrite: true }));
+      V.dotRim.scale.setScalar(1.4);
+      V.dot.add(V.dotRim);
+      V.dot.renderOrder = V.dotRim.renderOrder = 9;
+      V.pin = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 8), mat(0xffffff));
+      V.pin.renderOrder = 9;
+      V.goal = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1, 8), mat(0xffffff));
+      V.goalCap = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.12, 12), mat(0xffffff));
+      V.goalCap.rotation.x = Math.PI;
+      V.patch = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.15, 24), new THREE.MeshBasicMaterial({ color: 0xfbbf24, toneMapped: false, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false }));
+      V.patch.rotation.x = -Math.PI / 2;
+      g.add(V.line, V.dot, V.pin, V.goal, V.goalCap, V.patch);
+      V.goal.visible = V.goalCap.visible = plan.mode !== 'live';
+      // dashboard / windscreen guides are seen over the bonnet: no ground line from under the dashboard, only the dot
+      V.line.visible = !/^(dash_|ws_)/.test(plan.part);
+      // the ring marks where a mirror / door / shoulder is over the ground; under a wheel it would only hide the tyre
+      V.patch.visible = V.line.visible && !/^wheel_/.test(plan.part);
+      [V.line, V.dot, V.dotRim, V.pin, V.goal, V.goalCap, V.patch].forEach(keep);
+      this._khVis = V;
+    }
+
+    // where the car part is against the mark right now: { P part over the ground, dot (where its line meets the kerb),
+    // M (the mark), kerbH, reached } or null (live guide with no kerb under it)
+    _khMeasure(plan, pose) {
+      const G = this._khGrid();
+      const P = this._khW(pose, plan.lx, plan.lz);
+      const r = pose.yaw * DEG, sn = Math.sin(r), cs = Math.cos(r);
+      if (plan.mode === 'live') {
+        const sgn = plan.rel.side === 'L' ? 1 : -1;
+        const Tl = this._khW(pose, (plan.rel.dist || 1.8) * sgn, plan.rel.fwd || 1.8);
+        // only when a kerb is really at the guide point (face within about half a metre), not some kerb nearby
+        const near = this._khNearest(Tl[0], Tl[1], 0.65);
+        if (!near) { plan._on = false; return null; }
+        const s = G.stones[near.i];
+        // on the kerb = the guide point lies on the stone (within 10 cm of it); it has to move 18 cm off the stone before
+        // it counts as off again, so the colour cannot chatter while the guide rides the kerb edge
+        plan._on = near.d <= s.hw + (plan._on ? 0.18 : 0.10);
+        return { P, dot: Tl, M: this._khFace(s, near, P), kerbH: s.h, reached: plan._on, liveStone: near.i };
+      }
+      if (plan.mode === 'lateral') {
+        const u = [cs * plan.side, -sn * plan.side];
+        const hit = this._khRay(plan, P, u);
+        const dot = hit ? [hit.x, hit.z] : [P[0] + u[0] * Math.abs(plan.vR[0]), P[1] + u[1] * Math.abs(plan.vR[0])];
+        return { P, dot, M: plan.M, kerbH: plan.kerbH, reached: Math.hypot(dot[0] - plan.M[0], dot[1] - plan.M[1]) <= plan.tol };
+      }
+      // not a "level with" mark (corner under the mirror, stop before the stopper ...): the line shows the gap from the
+      // part to the nearest face of the mark stone; the car is at the mark when it stands where the lesson puts it
+      let best = null;
+      plan.stones.forEach((e) => {
+        if (e.role !== 'mark') return;
+        const s = G.stones[e.i], f = this._khFoot(s, P[0], P[1]);
+        if (!best || f.d < best.d) { best = f; best.face = this._khFace(s, f, P); }
+      });
+      const v = this._khL(pose, plan.M[0] - P[0], plan.M[1] - P[1]);
+      return { P, dot: best ? best.face : plan.M, M: plan.M, kerbH: plan.kerbH, reached: Math.hypot(v[0] - plan.vR[0], v[1] - plan.vR[1]) <= Math.max(plan.tol, 0.12) };
+    }
+
+    // 'near' (amber: coming up to the mark), 'at' (green, pulsing: at the mark now), 'done' (mark passed: fades to a
+    // faint green stone, never back to amber)
+    _khState(plan, m, t) {
+      if (plan.mode === 'live') return m.reached ? 'at' : 'near';
+      if (m.reached || (t >= plan.tR - 0.02 && t <= plan.tR + 0.4)) return 'at';
+      return t > plan.tR ? 'done' : 'near';
+    }
+
+    _updateKerbHL(pose, sc) {
+      const g = this.kerbHL;
+      if (!g) return;
+      const show = !!pose && !!sc && this.mode === 'watch' && this.camMode !== 'overview' && !!this.heroCar;
+      if (!show) { g.visible = false; return; }
+      const idx = pose.stepIdx || 0, t = this.time, fr = sc.frames || [];
+      let plan = this._khPlanFor(sc, idx);
+      let m = plan ? this._khMeasure(plan, pose) : null;
+      let state = m ? this._khState(plan, m, t) : null;
+      // lead-in: when the next step's mark is met as that step starts (stop at the line, kerb under the mirror → stop),
+      // show it during the last 4 s of this step, so the dot runs into the mark (amber → green)
+      if ((!m || state === 'done') && fr[idx + 1]) {
+        const np = this._khPlanFor(sc, idx + 1), tn = fr[idx + 1][0];
+        if (np && np !== plan && np.lead && t >= tn - 4) {
+          const nm = this._khMeasure(np, pose);
+          if (nm && Math.hypot(nm.M[0] - nm.P[0], nm.M[1] - nm.P[1]) <= 5) { plan = np; m = nm; state = this._khState(np, nm, t); }
+        }
+      }
+      if (!m) { g.visible = false; return; }
+      const key = sc.id + ':' + plan.idx;
+      if (key !== this._khKey) { this._khKey = key; this._khBuild(plan); }
+      const V = this._khVis;
+      if (plan.mode === 'live' && V.liveStone !== m.liveStone) {
+        if (V.live) { g.remove(V.live); V.live.traverse((n) => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); }); }
+        V.liveStone = m.liveStone;
+        V.live = this._khStoneMesh(this._khGrid().stones[m.liveStone], 0xfbbf24, 0.82);
+        g.add(V.live);
+        V.marks = [V.live];
+      }
+      const P = m.P, dot = m.dot, M = m.M, kerbH = m.kerbH;
+      const reached = state === 'at', done = state === 'done';
+      const fade = done ? clamp((t - plan.tR - 0.4) / 0.6, 0, 1) : 0;
+      const col = reached || done ? 0x22c55e : 0xfbbf24;
+      const pulse = reached ? 1 + Math.sin(this.simElapsed * 9) * 0.22 : 1;
+      const yP = circuitHeightAt(P[0], P[1]), yD = circuitHeightAt(dot[0], dot[1]);
+      const dx = dot[0] - P[0], dz = dot[1] - P[1], len = Math.max(0.02, Math.hypot(dx, dz));
+      V.line.position.set((P[0] + dot[0]) / 2, (yP + yD) / 2 + 0.03, (P[1] + dot[1]) / 2);
+      V.line.rotation.set(0, Math.atan2(dx, dz), 0);
+      V.line.scale.set(0.07, 0.03, len);
+      // the dot sits on the kerb face, a little towards the car so most of it shows
+      const ox = len > 0.05 ? -dx / len * 0.03 : 0, oz = len > 0.05 ? -dz / len * 0.03 : 0;
+      V.dot.position.set(dot[0] + ox, yD + Math.max(0.09, kerbH * 0.6), dot[1] + oz);
+      V.dot.scale.setScalar(pulse);
+      const ph = kerbH + 0.07;
+      V.pin.position.set(dot[0] + ox, yD + ph / 2, dot[1] + oz);
+      V.pin.scale.set(1, ph, 1);
+      V.patch.position.set(P[0], yP + 0.03, P[1]);
+      if (plan.mode !== 'live') {
+        const yM = circuitHeightAt(M[0], M[1]), gh = kerbH + 0.1;
+        V.goal.position.set(M[0], yM + gh / 2, M[1]);
+        V.goal.scale.set(1, gh, 1);
+        V.goalCap.position.set(M[0], yM + gh + 0.06, M[1]);
+      }
+      [V.line, V.patch].forEach((o) => o.material.color.setHex(col));
+      V.goal.material.color.setHex(reached ? 0x22c55e : 0xffffff);
+      V.goalCap.material.color.setHex(reached ? 0x22c55e : 0xffffff);
+      V.fade.forEach((o) => {
+        const k = o.userData.op0 * (1 - fade);
+        o.material.opacity = k;
+        o.visible = o.userData.on && k > 0.01;
+      });
+      V.marks.forEach((mk) => {
+        mk.material.color.setHex(col);
+        mk.material.opacity = 0.82 + (0.35 - 0.82) * fade;
+        const edge = mk.children[0];
+        if (edge) { edge.material.opacity = 0.95 * (1 - fade); edge.visible = fade < 0.99; }
+      });
+      this._khReached = reached;
+      this._khStateNow = state;
+      g.visible = true;
+    }
+
     loadScenario(scenario) {
       this.activeScenario = scenario;
       this.compiledTrack = this._syncScenarioTrack(scenario);
@@ -1738,6 +2264,7 @@ window.Stage3Engine = (function () {
 
       this._buildPathRibbon(this.compiledTrack, scenario);
       this._buildStepMarkers(scenario);
+      this._buildKerbHL();
       this._lastSightKey = '';
 
       // Clear & spawn NPC conflict vehicles (with compiled kinematic tracks if provided!)
@@ -2363,8 +2890,11 @@ window.Stage3Engine = (function () {
         if (cam.userData.isDown !== down) { cam.userData.isDown = down; cam.quaternion.copy(down ? cam.userData.qDown : cam.userData.qNorm); cam.updateMatrixWorld(true); }
       }
 
+      const khVis = this.kerbHL ? this.kerbHL.visible : false;
+      if (this.kerbHL && side === 'center') this.kerbHL.visible = false;
       renderer.setRenderTarget(rt);
       renderer.render(this.scene, cam);
+      if (this.kerbHL) this.kerbHL.visible = khVis;
 
       if (needHUD && this._mirrorCtx[side]) {
         const buf = this._mirrorBufs[side];
@@ -2444,9 +2974,11 @@ window.Stage3Engine = (function () {
         }
         this._updateNPCs(this.time);
         this._updateStepMarkers(pose, this.activeScenario);
+        this._updateKerbHL(pose, this.activeScenario);
       } else if (this.mode === 'drive' && this.heroCar) {
         pose = this._stepDrive(dt);
         this._updateStepMarkers(null, null);
+        this._updateKerbHL(null, null);
       }
 
       this._updateTrafficSignals(this.activeScenario, this.time);
