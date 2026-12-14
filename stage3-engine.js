@@ -1018,7 +1018,9 @@ window.Stage3Engine = (function () {
       // Aimed ~22° outward and ~10° down so the kerb beside the rear wheel stays in view for the parking sightings.
       // 13 Dec 2026: glass point moved out and down (a convex mirror looks from its outer part), aim 4 deg further in:
       // a little more of the car's flank, and the tilted view shows about twice as much rear wheel.
-      this.mirrorCams.left.position.set(1.05, 0.97, 0.45);
+      // 14 Dec 2026: viewpoint 0.2 m further out (a wing mirror's reflected view comes from outside the glass) and the
+      // tilted aim a little steeper: the tilted mirror now shows the rear wheel about twice as large, with its contact point.
+      this.mirrorCams.left.position.set(1.25, 0.95, 0.40);
       this.mirrorCams.left.lookAt(4.482, -0.94, -9.814);
       this.heroCar.root.add(this.mirrorCams.left);
 
@@ -1028,15 +1030,16 @@ window.Stage3Engine = (function () {
       this.heroCar.root.add(this.mirrorCams.center);
 
       // Right (driver) mirror (-X): shows ~15% right door flank on inner edge + 85% right lane, kerb & signs
-      this.mirrorCams.right.position.set(-1.05, 0.97, 0.45);
+      this.mirrorCams.right.position.set(-1.25, 0.95, 0.40);
       this.mirrorCams.right.lookAt(-4.482, -0.94, -9.814);
       this.heroCar.root.add(this.mirrorCams.right);
       ['left', 'right'].forEach((sd) => {
         const c = this.mirrorCams[sd], sx = sd === 'left' ? 1 : -1, tmp = new THREE.PerspectiveCamera();
         tmp.position.copy(c.position);
-        tmp.lookAt(sx * 2.00, -0.67, -4.02); c.userData.kerbMirror = true; // tilted down about 20 degrees: rear wheel, the kerb beside it and the ground behind as far as a wheel stopper one lot away
+        tmp.lookAt(sx * 1.80, -0.85, -3.50); c.userData.kerbMirror = true; // tilted down: the whole rear wheel, where it meets the ground, the kerb beside it and the ground behind
         c.userData.qNorm = c.quaternion.clone();
         c.userData.qDown = tmp.quaternion.clone();
+        c.userData.tilt = 0; // 0 = normal, 1 = tilted down (animated, not snapped)
       });
 
       // Bind live WebGLRenderTarget textures directly onto ALL 3D in-cabin mirror glasses (incl. BBDC instructor mirror)!
@@ -1051,6 +1054,7 @@ window.Stage3Engine = (function () {
         applyPlanarMirrorUVs(mesh);
         mesh.material = new THREE.MeshBasicMaterial({ map: rt.texture, toneMapped: false });
       });
+      this._initMirrorGlassPivots();
 
       if (this.heroCar.cockpit) {
         this.heroCar.cockpit.setPovMode(this.camMode === 'driver');
@@ -2124,7 +2128,20 @@ window.Stage3Engine = (function () {
       V.line.visible = !/^(dash_|ws_)/.test(plan.part);
       // the ring marks where a mirror / door / shoulder is over the ground; under a wheel it would only hide the tyre
       V.patch.visible = V.line.visible && !/^wheel_/.test(plan.part);
-      [V.line, V.dot, V.dotRim, V.pin, V.goal, V.goalCap, V.patch].forEach(keep);
+      // 14 Dec 2026: a pulsing ring on the ground at the exact meeting point, and a ring round the tyre when the guide
+      // is a wheel, so the kerb point and the wheel that meets it are easy to find in every view and in the mirrors
+      const ringMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false, side: THREE.DoubleSide, transparent: true, opacity: o, depthWrite: false });
+      V.halo = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.22, 32), ringMat(0xffffff, 0.95));
+      V.halo.rotation.x = -Math.PI / 2;
+      V.halo.renderOrder = 9;
+      V.wheelRing = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.45, 40), ringMat(0xfbbf24, 0.9));
+      V.wheelRing.rotation.x = -Math.PI / 2;
+      V.wheelRing.renderOrder = 8;
+      V.wheelRing.visible = /^wheel_/.test(plan.part);
+      g.add(V.halo, V.wheelRing);
+      [V.line, V.dot, V.dotRim, V.pin, V.goal, V.goalCap, V.patch, V.halo, V.wheelRing].forEach(keep);
+      V.distTxt = '';
+      V.dist = null;
       this._khVis = V;
     }
 
@@ -2225,7 +2242,24 @@ window.Stage3Engine = (function () {
         V.goal.scale.set(1, gh, 1);
         V.goalCap.position.set(M[0], yM + gh + 0.06, M[1]);
       }
-      [V.line, V.patch].forEach((o) => o.material.color.setHex(col));
+      const hp = 1 + 0.35 * (0.5 + 0.5 * Math.sin(this.simElapsed * (reached ? 9 : 5)));
+      V.halo.position.set(dot[0] + ox, yD + 0.025, dot[1] + oz);
+      V.halo.scale.setScalar(hp);
+      V.wheelRing.position.set(P[0], yP + 0.025, P[1]);
+      // live gap from the guide (tyre side wall for a wheel) to the kerb face, on a label over the line
+      const gap = Math.max(0, len - (/^wheel_/.test(plan.part) ? 0.1 : 0));
+      const gtxt = reached ? 'AT MARK' : (gap < 0.995 ? (Math.round(gap * 20) / 20).toFixed(2) : (Math.round(gap * 10) / 10).toFixed(1)) + ' m';
+      if (V.distTxt !== gtxt) {
+        if (V.dist) { g.remove(V.dist); if (V.dist.material.map) V.dist.material.map.dispose(); V.dist.material.dispose(); }
+        V.dist = this._khTag(gtxt, reached ? '#15803d' : '#111827');
+        V.dist.userData.k = 0.85;
+        V.distTxt = gtxt;
+        g.add(V.dist);
+      }
+      V.dist.position.set((P[0] + dot[0]) / 2, 0, (P[1] + dot[1]) / 2);
+      V.dist.userData.yBase = Math.max(yP, yD) + kerbH + 0.05;
+      V.dist.visible = !done && plan.mode !== 'live' && len > 0.04;
+      [V.line, V.patch, V.halo, V.wheelRing].forEach((o) => o.material.color.setHex(col));
       V.goal.material.color.setHex(reached ? 0x22c55e : 0xffffff);
       V.goalCap.material.color.setHex(reached ? 0x22c55e : 0xffffff);
       V.fade.forEach((o) => {
@@ -2526,6 +2560,7 @@ window.Stage3Engine = (function () {
           mark: stMeta.mark || '',
           mirrorNote: stMeta.mirrorNote || '',
           action: stMeta.action || '',
+          fix: stMeta.fix || '',
           sightLabel: (stMeta.sight && stMeta.sight.label) || '',
           nextStepTitle: nextFrame ? (nextFrame[12] || '').split('·')[0].trim() : '',
           speedKmh: s.speedKmh,
@@ -2856,6 +2891,123 @@ window.Stage3Engine = (function () {
       }
     }
 
+    // ---- Live kerb gauge (14 Dec 2026) ----
+    // Gap from the left tyres' outer side walls to the kerb face beside them (front and rear wheel), measured square to
+    // the car. Shown in drills that ask for it (scenario.curbGauge) and when driving close to a kerb.
+    _curbGap(pose, lz) {
+      const G = this._khGrid();
+      if (!G) return null;
+      const W = this._khW(pose, 0.835, lz);
+      const cx = Math.floor(W[0] / G.cell), cz = Math.floor(W[1] / G.cell);
+      const seen = new Set();
+      let best = null;
+      for (let ix = cx - 1; ix <= cx + 1; ix++) for (let iz = cz - 1; iz <= cz + 1; iz++) {
+        (G.map.get(ix + ',' + iz) || []).forEach((i) => {
+          if (seen.has(i)) return;
+          seen.add(i);
+          const st = G.stones[i], f = this._khFoot(st, W[0], W[1]);
+          const v = this._khL(pose, f.x - W[0], f.z - W[1]);
+          // only a kerb running along the car on its left (not a stopper or a kerb in front or behind)
+          if (v[0] <= -0.05 || Math.abs(v[1]) > 0.9) return;
+          if (Math.abs(f.dx * Math.cos(pose.yaw * DEG) - f.dz * Math.sin(pose.yaw * DEG)) > 0.6) return; // piece runs across the car
+          const gap = Math.max(0, v[0] - st.hw);
+          if (gap < 2.5 && (!best || gap < best)) best = gap;
+        });
+      }
+      return best;
+    }
+    _updateCurbGauge(pose) {
+      this._curbNow = null;
+      if (!pose || !this.heroCar) return;
+      const want = this.mode === 'watch' ? !!(this.activeScenario && this.activeScenario.curbGauge) : this.mode === 'drive';
+      if (!want) return;
+      const f = this._curbGap(pose, 1.195), r = this._curbGap(pose, -1.335);
+      if (f == null && r == null) return;
+      this._curbNow = { front: f, rear: r };
+    }
+
+    // ---- Side mirror adjustment (14 Dec 2026) ----
+    // Works like the car's mirror switch: the reflected view moves AND the mirror glass itself turns
+    // (by half the view's turn, as a real mirror does). The reverse tilt of a drill now glides down
+    // and back up instead of jumping.
+    _initMirrorGlassPivots() {
+      this.mirrorAdj = { left: { yaw: 0, pitch: 0 }, right: { yaw: 0, pitch: 0 } };
+      this._mirrorGlassPiv = {};
+      this._mirrorAimKey = {};
+      if (!this.heroCar) return;
+      this.heroCar.root.updateMatrixWorld(true);
+      const qRootW = this.heroCar.root.getWorldQuaternion(new THREE.Quaternion());
+      ['left', 'right'].forEach((sd) => {
+        const m = this.heroCar.mirrorGlass[sd];
+        if (!m || !m.parent || !m.geometry) return;
+        m.updateMatrix();
+        m.geometry.computeBoundingBox();
+        const c = m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrix);
+        const qParW = m.parent.getWorldQuaternion(new THREE.Quaternion());
+        const qC2P = qParW.clone().invert().multiply(qRootW); // car-local rotation -> mirror's parent space
+        this._mirrorGlassPiv[sd] = { mesh: m, m0: m.matrix.clone(), c, qC2P, qP2C: qC2P.clone().invert() };
+        m.matrixAutoUpdate = false;
+      });
+    }
+    _updateMirrorAim(dt) {
+      if (!this.heroCar || !this.mirrorAdj) return;
+      const LIM_Y = 16 * DEG, LIM_P = 12 * DEG;
+      ['left', 'right'].forEach((sd) => {
+        const cam = this.mirrorCams[sd];
+        if (!cam || !cam.userData.qDown) return;
+        const want = (this.mode === 'watch' && !!this._mirrorTilt && this._mirrorTilt.indexOf(sd === 'left' ? 'L' : 'R') >= 0) ? 1 : 0;
+        const u = cam.userData;
+        if (u.tilt !== want) {
+          const k = Math.min(1, (dt || 0.016) * 3.2);
+          u.tilt += Math.sign(want - u.tilt) * Math.min(Math.abs(want - u.tilt), Math.max(k, 0.02));
+          if (Math.abs(u.tilt - want) < 0.002) u.tilt = want;
+        }
+        const a = this.mirrorAdj[sd];
+        a.yaw = Math.max(-LIM_Y, Math.min(LIM_Y, a.yaw));
+        a.pitch = Math.max(-LIM_P, Math.min(LIM_P, a.pitch));
+        const key = u.tilt.toFixed(4) + '|' + a.yaw.toFixed(4) + '|' + a.pitch.toFixed(4);
+        if (this._mirrorAimKey[sd] === key) return;
+        this._mirrorAimKey[sd] = key;
+        const e = u.tilt * u.tilt * (3 - 2 * u.tilt); // ease in/out
+        const q = u.qNorm.clone().slerp(u.qDown, e);
+        q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw));
+        q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a.pitch));
+        cam.quaternion.copy(q);
+        cam.updateMatrixWorld(true);
+        // turn the glass itself by half of the view's turn (car frame), about the glass centre
+        const pv = this._mirrorGlassPiv && this._mirrorGlassPiv[sd];
+        if (pv) {
+          const dq = q.clone().multiply(u.qNorm.clone().invert());
+          const half = new THREE.Quaternion().slerp(dq, 0.5);
+          const dP = pv.qC2P.clone().multiply(half).multiply(pv.qP2C);
+          const M = new THREE.Matrix4().makeTranslation(pv.c.x, pv.c.y, pv.c.z)
+            .multiply(new THREE.Matrix4().makeRotationFromQuaternion(dP))
+            .multiply(new THREE.Matrix4().makeTranslation(-pv.c.x, -pv.c.y, -pv.c.z))
+            .multiply(pv.m0);
+          pv.mesh.matrix.copy(M);
+          pv.mesh.matrixWorldNeedsUpdate = true;
+        }
+      });
+    }
+    // dx > 0 aims the view more to the right, dy > 0 aims it higher (degrees)
+    nudgeMirror(side, dxDeg, dyDeg) {
+      if (!this.mirrorAdj || !this.mirrorAdj[side]) return null;
+      const a = this.mirrorAdj[side];
+      a.yaw = Math.max(-16 * DEG, Math.min(16 * DEG, a.yaw + (dxDeg || 0) * DEG));
+      a.pitch = Math.max(-12 * DEG, Math.min(12 * DEG, a.pitch + (dyDeg || 0) * DEG));
+      return this.getMirrorAdjust(side);
+    }
+    resetMirror(side) {
+      if (!this.mirrorAdj) return null;
+      (side ? [side] : ['left', 'right']).forEach((sd) => { if (this.mirrorAdj[sd]) { this.mirrorAdj[sd].yaw = 0; this.mirrorAdj[sd].pitch = 0; } });
+      return side ? this.getMirrorAdjust(side) : null;
+    }
+    getMirrorAdjust(side) {
+      const a = this.mirrorAdj && this.mirrorAdj[side];
+      if (!a) return { right: 0, up: 0 };
+      return { right: Math.round(a.yaw / DEG), up: Math.round(a.pitch / DEG) };
+    }
+
     _renderMirrors() {
       if (!this.heroCar) return;
       const needHUD = this.mirrorsEnabled && !!this.mirrorCanvases;
@@ -2885,10 +3037,6 @@ window.Stage3Engine = (function () {
       const rt = this.mirrorRTs[side];
       const cam = this.mirrorCams[side];
       const w = rt.width, h = rt.height;
-      if (cam.userData.qDown) {
-        const down = this.mode === 'watch' && !!this._mirrorTilt && this._mirrorTilt.indexOf(side === 'left' ? 'L' : 'R') >= 0;
-        if (cam.userData.isDown !== down) { cam.userData.isDown = down; cam.quaternion.copy(down ? cam.userData.qDown : cam.userData.qNorm); cam.updateMatrixWorld(true); }
-      }
 
       const khVis = this.kerbHL ? this.kerbHL.visible : false;
       if (this.kerbHL && side === 'center') this.kerbHL.visible = false;
@@ -2982,6 +3130,8 @@ window.Stage3Engine = (function () {
       }
 
       this._updateTrafficSignals(this.activeScenario, this.time);
+      this._updateMirrorAim(dt);
+      this._updateCurbGauge(pose);
       this._renderMirrors(); // Render mirrors BEFORE main pass so 3D in-cabin mirrors display this exact frame!
       this._updateCamera(pose, dt);
 
@@ -3006,7 +3156,8 @@ window.Stage3Engine = (function () {
           waitingForStep: this.waitingForStep,
           drillComplete: this.drillComplete,
           signal: this.currentSignalHUD || { label: 'Auto', dot: 'green' },
-          ...pose
+          ...pose,
+          curb: this._curbNow || null
         });
       }
     }

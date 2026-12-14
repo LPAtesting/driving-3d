@@ -424,6 +424,7 @@
       const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
       const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
       const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
+      const fixLine = st.fix ? `<div class="cue-line fix"><span class="cue-k">🛠 If it goes wrong</span><span>${esc(st.fix)}</span></div>` : '';
       return `
       <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
         <span class="sighting-badge ${f[11].startsWith('bs_') ? 'warn' : ''}">STEP ${i + 1}</span>
@@ -431,6 +432,7 @@
           <strong>${esc(f[12])}</strong> <span class="step-meta">(${f[0].toFixed(1)}s · Gear ${f[9]} · ${f[11].toUpperCase()})</span>
           ${markLine}${mirLine}${actLine}
           <div class="step-desc">${esc(f[13])}</div>
+          ${fixLine}
         </div>
       </div>`;
     }).join('');
@@ -512,6 +514,33 @@
       </div>
     ` : '';
 
+    // step by step list with the correction for each step (drills that carry `fix` lines, e.g. parallel parking)
+    const hasFix = (c.steps || []).some((st) => st && st.fix);
+    const stepsHtml = hasFix && (c.frames || []).length ? `
+      <div class="section-block">
+        <div class="section-title"><span>Every Step, With the Correction If It Goes Wrong (Click a Step to Jump There)</span><span>${c.frames.length} steps</span></div>
+        <div class="card">
+          ${c.frames.map((f, i) => {
+            const st = (c.steps && c.steps[i]) || {};
+            const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
+            const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
+            const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
+            const fixLine = st.fix ? `<div class="cue-line fix"><span class="cue-k">🛠 If it goes wrong</span><span>${esc(st.fix)}</span></div>` : '';
+            return `
+            <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
+              <span class="sighting-badge ${String(f[11] || '').startsWith('bs_') ? 'warn' : ''}">STEP ${i + 1}</span>
+              <div>
+                <strong>${esc(f[12])}</strong> <span class="step-meta">(${f[0].toFixed(1)}s · Gear ${esc(f[9])})</span>
+                ${markLine}${mirLine}${actLine}
+                <div class="step-desc">${esc(f[13])}</div>
+                ${fixLine}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    ` : '';
+
     const penRows = c.tpPenalties.map((p) => `
       <tr>
         <td style="font-family:var(--font-mono);font-weight:700;width:88px;">${esc(p.item)}</td>
@@ -541,6 +570,8 @@
           <div>${DIAG.renderDiagram(c.diagram)}</div>
         </div>
       </div>
+
+      ${stepsHtml}
 
       ${corrHtml}
 
@@ -851,7 +882,7 @@
     }
 
     // Structured Sighting Mark / Mirror Mark / Do-Now cues inside coaching card (hide redundant paragraph desc when both MARK & DO NOW are shown!)
-    const cueKey = `${t.mode}|${t.mark || ''}|${t.mirrorNote || ''}|${t.action || ''}|${t.desc || ''}`;
+    const cueKey = `${t.mode}|${t.mark || ''}|${t.mirrorNote || ''}|${t.action || ''}|${t.fix || ''}|${t.desc || ''}`;
     if (hudCache.cueKey !== cueKey) {
       hudCache.cueKey = cueKey;
       const isW = t.mode === 'watch';
@@ -873,6 +904,12 @@
       if (elA) {
         elA.classList.toggle('hidden', !showA);
         if (showA) document.getElementById('vp-cue-action-txt').textContent = t.action;
+      }
+      const elF = document.getElementById('vp-cue-fix');
+      const showF = isW && !!t.fix;
+      if (elF) {
+        elF.classList.toggle('hidden', !showF);
+        if (showF) document.getElementById('vp-cue-fix-txt').textContent = t.fix;
       }
       if (elDesc) {
         const hideRedundant = showM && showA;
@@ -940,6 +977,24 @@
         hp.classList.toggle('hidden', !showPill);
         hp.classList.toggle('bs', t.focus === 'bs_left' || t.focus === 'bs_right');
         if (lbl) hp.textContent = lbl;
+      }
+    }
+
+    // Live gap from the left tyres to the kerb (front and rear wheel)
+    const cb = t.curb;
+    const fmtGap = (v) => (v == null ? '–' : (v < 0.015 ? 'touching' : (v < 1 ? Math.round(v * 100) + ' cm' : v.toFixed(2) + ' m')));
+    const gapCls = (v) => (v == null ? 'far' : (v < 0.1 ? 'touch' : (v <= 0.5 ? 'ok' : (v <= 1.0 ? 'close' : 'far'))));
+    const curbKey = cb ? `${fmtGap(cb.front)}|${fmtGap(cb.rear)}` : '';
+    if (hudCache.curbKey !== curbKey) {
+      hudCache.curbKey = curbKey;
+      const cp = document.getElementById('s3-curb-pill');
+      if (cp) {
+        cp.classList.toggle('hidden', !cb);
+        if (cb) {
+          const ef = document.getElementById('curb-f'), er = document.getElementById('curb-r');
+          ef.textContent = fmtGap(cb.front); ef.className = gapCls(cb.front);
+          er.textContent = fmtGap(cb.rear); er.className = gapCls(cb.rear);
+        }
       }
     }
 
@@ -1138,6 +1193,51 @@
     mzLastToggle = now;
     mzFocus = (!side || mzFocus === side) ? null : side;
     applyMirrorZoom();
+  }
+
+  // Side mirror adjuster: like the car's mirror switch. Pick L or R, then aim with the arrows (hold to keep moving).
+  // The engine turns the mirror view and the mirror glass itself.
+  function initMirrorAdjust() {
+    const ctl = document.getElementById('madj-ctl');
+    if (!ctl) return;
+    let side = 'left', timer = null;
+    const val = document.getElementById('madj-val');
+    const show = () => {
+      const a = engine && engine.getMirrorAdjust ? engine.getMirrorAdjust(side) : { right: 0, up: 0 };
+      const h = a.right === 0 ? '0°' : (a.right > 0 ? a.right + '° R' : -a.right + '° L');
+      const v = a.up === 0 ? '0°' : (a.up > 0 ? a.up + '° up' : -a.up + '° down');
+      if (val) val.textContent = `${h}, ${v}`;
+    };
+    const STEP = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
+    const nudge = (dir, k) => {
+      if (!engine || !engine.nudgeMirror) return;
+      const d = STEP[dir];
+      engine.nudgeMirror(side, d[0] * k, d[1] * k);
+      show();
+    };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
+    ctl.querySelectorAll('.madj-side').forEach((b) => {
+      b.addEventListener('click', () => {
+        side = b.getAttribute('data-mside');
+        ctl.querySelectorAll('.madj-side').forEach((x) => x.classList.toggle('active', x === b));
+        show();
+      });
+    });
+    ctl.querySelectorAll('.madj-btn').forEach((b) => {
+      const dir = b.getAttribute('data-mdir');
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        stop();
+        nudge(dir, 1);
+        timer = setInterval(() => nudge(dir, 0.5), 60);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, stop));
+      b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nudge(dir, 1); } });
+    });
+    window.addEventListener('pointerup', stop);
+    const rb = document.getElementById('madj-reset');
+    if (rb) rb.addEventListener('click', () => { if (engine && engine.resetMirror) engine.resetMirror(side); show(); });
+    show();
   }
 
   function initMirrorZoom() {
@@ -1582,6 +1682,7 @@
     });
 
     initMirrorZoom();
+    initMirrorAdjust();
     initDiagramZoom();
 
     // Initial render

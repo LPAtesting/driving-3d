@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BBDC Class 3A — Stage 3 Circuit &amp; Stage 4 Test Routes 1–8 (3D)</title>
-  <link rel="stylesheet" href="./styles.css?v=12">
+  <link rel="stylesheet" href="./styles.css?v=13">
 </head>
 <body>
   <div class="app-shell">
@@ -53,6 +53,17 @@
                 <span class="mz-lbl" id="mz-lbl">Mirror size 1.5×</span>
                 <button class="vp-btn" id="btn-mz-in" aria-label="Bigger mirrors">+</button>
               </span>
+              <span class="madj-ctl" id="madj-ctl" title="Adjust a side mirror like the mirror switch in the car: pick L or R, then use the arrows (hold to keep moving). The view and the mirror glass both move.">
+                <span class="mz-lbl">Adjust mirror</span>
+                <button class="vp-btn madj-side active" data-mside="left" aria-label="Adjust left mirror">L</button>
+                <button class="vp-btn madj-side" data-mside="right" aria-label="Adjust right mirror">R</button>
+                <button class="vp-btn madj-btn" data-mdir="left" aria-label="Aim mirror left">◀</button>
+                <button class="vp-btn madj-btn" data-mdir="up" aria-label="Aim mirror up">▲</button>
+                <button class="vp-btn madj-btn" data-mdir="down" aria-label="Aim mirror down">▼</button>
+                <button class="vp-btn madj-btn" data-mdir="right" aria-label="Aim mirror right">▶</button>
+                <button class="vp-btn" id="madj-reset" aria-label="Reset mirror">Reset</button>
+                <span class="mz-lbl madj-val" id="madj-val">0°, 0°</span>
+              </span>
             </div>
             <div class="vp-cam-group">
               <button class="vp-btn active" data-cam="orbit">Orbit</button>
@@ -84,6 +95,13 @@
             <!-- Live Driver Head-Check Indicator Pill (Driver POV) -->
             <div class="s3-head-pill hidden" id="s3-head-pill">👀 Checking Mirrors</div>
 
+            <!-- Live gap from the left tyres to the kerb (parallel parking, and when driving near a kerb) -->
+            <div class="s3-curb-pill hidden" id="s3-curb-pill">
+              <div class="curb-hdr">Left tyres to kerb</div>
+              <div class="curb-row"><span>Front</span><b id="curb-f">–</b></div>
+              <div class="curb-row"><span>Rear</span><b id="curb-r">–</b></div>
+            </div>
+
             <!-- Live 3-Mirror Real-Time Render Strip -->
             <div class="mirrors-hud" id="mirrors-hud">
               <div class="mirror-box" id="mbox-left">
@@ -111,6 +129,7 @@
                 <div class="vp-cue-row mark hidden" id="vp-cue-mark"><span class="vp-cue-lbl">👁️ MARK</span><span id="vp-cue-mark-txt"></span></div>
                 <div class="vp-cue-row mirror hidden" id="vp-cue-mirror"><span class="vp-cue-lbl">🪞 MIRROR</span><span id="vp-cue-mirror-txt"></span></div>
                 <div class="vp-cue-row action hidden" id="vp-cue-action"><span class="vp-cue-lbl">🎯 DO NOW</span><span id="vp-cue-action-txt"></span></div>
+                <div class="vp-cue-row fix hidden" id="vp-cue-fix"><span class="vp-cue-lbl">🛠 IF IT GOES WRONG</span><span id="vp-cue-fix-txt"></span></div>
               </div>
               <p class="vp-callout-desc" id="vp-callout-desc">Preparing Honda Jazz GK3 telemetry…</p>
               <button type="button" class="vp-proceed-hint hidden" id="vp-proceed-hint">🖱️ Double-click 3D scene (or Space) to proceed →</button>
@@ -241,9 +260,10 @@
   <script src="./honda-cockpit-rig.js?v=11"></script>
   <script src="./stage3-data.js?v=12"></script>
   <script src="./stage3-survey-drills.js?v=5"></script>
+  <script src="./stage3-parallel-parking.js?v=1"></script>
   <script src="./stage3-diagrams.js?v=14"></script>
-  <script src="./stage3-engine.js?v=16"></script>
+  <script src="./stage3-engine.js?v=17"></script>
   <script src="./routes-data.js?v=6"></script>
-  <script src="./app.js?v=18"></script>
+  <script src="./app.js?v=19"></script>
 </body>
 </html>
