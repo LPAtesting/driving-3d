@@ -99,7 +99,7 @@
         return;
       }
       const nFix = D.courses.filter((x) => x.parent === c.id).length;
-      const pill = nFix ? `<span class="nav-pill fix-pill" title="${nFix} correction drills">${nFix} fixes</span>` : '';
+      const pill = nFix ? `<span class="nav-pill fix-pill" title="${nFix} correction drills">${nFix} ${nFix === 1 ? "fix" : "fixes"}</span>` : '';
       html += `<button class="nav-item ${active}" data-nav="${c.id}">
         <span class="nav-code">${esc(c.code)}</span>
         <span class="nav-label">${esc(c.title.replace(/ \(.*\)/, ''))}</span>
