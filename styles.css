@@ -1744,3 +1744,4 @@ html, body {
 .madj-ctl .vp-btn { min-width: 28px; padding: 5px 7px; font-size: 13px; line-height: 1; }
 .madj-ctl .madj-val { min-width: 64px; font-variant-numeric: tabular-nums; }
 .madj-ctl .mz-lbl:first-child { min-width: 0; }
+.corr-row .corr-fix { font-size: 14.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.42; }

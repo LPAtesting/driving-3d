@@ -411,6 +411,29 @@
     `;
   }
 
+  // The lesson's own corrections, kept apart from its steps: one row per step that has a correction.
+  // Click a row to jump the 3D drill to that step.
+  function buildCorrectionsHTML(l) {
+    const rows = (l.steps || []).map((st, i) => ({ st: st || {}, i })).filter((r) => r.st.fix);
+    if (!rows.length) return '';
+    const fr = l.frames || [];
+    const name = (st) => st.mistake || String(st.fix).split('?')[0];
+    return `
+      <div class="section-block">
+        <div class="section-title"><span>If It Goes Wrong in the Test: Corrections for This Lesson</span><span>Click a row to see that step in 3D</span></div>
+        <div class="card">
+          ${rows.map(({ st, i }) => `
+            <div class="sighting-row corr-row" style="cursor:pointer;" data-jump-step="${i}">
+              <span class="sighting-badge warn">STEP ${i + 1}</span>
+              <div>
+                <strong>${esc(name(st))}</strong>${fr[i] ? ` <span class="step-meta">(${esc(String(fr[i][12] || '').split('·')[0].trim())})</span>` : ''}
+                <div class="corr-fix">${esc(st.fix)}</div>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
   function buildSpotHTML(sp) {
     const whyHtml = sp.whyHard.map((t, i) => `
       <div class="kp-row">
@@ -424,7 +447,6 @@
       const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
       const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
       const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
-      const fixLine = st.fix ? `<div class="cue-line fix"><span class="cue-k">🛠 If it goes wrong</span><span>${esc(st.fix)}</span></div>` : '';
       return `
       <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
         <span class="sighting-badge ${f[11].startsWith('bs_') ? 'warn' : ''}">STEP ${i + 1}</span>
@@ -432,7 +454,6 @@
           <strong>${esc(f[12])}</strong> <span class="step-meta">(${f[0].toFixed(1)}s · Gear ${f[9]} · ${f[11].toUpperCase()})</span>
           ${markLine}${mirLine}${actLine}
           <div class="step-desc">${esc(f[13])}</div>
-          ${fixLine}
         </div>
       </div>`;
     }).join('');
@@ -475,6 +496,8 @@
         <div class="card">${stepsHtml}</div>
       </div>
 
+      ${buildCorrectionsHTML(sp)}
+
       <div class="section-block">
         <div class="section-title"><span>Exact Official BBDC TP Penalties at This Spot</span><span>Handbook p. 204–207</span></div>
         <table class="tp-table">
@@ -514,32 +537,7 @@
       </div>
     ` : '';
 
-    // step by step list with the correction for each step (drills that carry `fix` lines, e.g. parallel parking)
-    const hasFix = (c.steps || []).some((st) => st && st.fix);
-    const stepsHtml = hasFix && (c.frames || []).length ? `
-      <div class="section-block">
-        <div class="section-title"><span>Every Step, With the Correction If It Goes Wrong (Click a Step to Jump There)</span><span>${c.frames.length} steps</span></div>
-        <div class="card">
-          ${c.frames.map((f, i) => {
-            const st = (c.steps && c.steps[i]) || {};
-            const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
-            const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
-            const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
-            const fixLine = st.fix ? `<div class="cue-line fix"><span class="cue-k">🛠 If it goes wrong</span><span>${esc(st.fix)}</span></div>` : '';
-            return `
-            <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
-              <span class="sighting-badge ${String(f[11] || '').startsWith('bs_') ? 'warn' : ''}">STEP ${i + 1}</span>
-              <div>
-                <strong>${esc(f[12])}</strong> <span class="step-meta">(${f[0].toFixed(1)}s · Gear ${esc(f[9])})</span>
-                ${markLine}${mirLine}${actLine}
-                <div class="step-desc">${esc(f[13])}</div>
-                ${fixLine}
-              </div>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    ` : '';
+    const stepsHtml = buildCorrectionsHTML(c);
 
     const penRows = c.tpPenalties.map((p) => `
       <tr>
