@@ -3,12 +3,15 @@
   const D = window.BBDC_STAGE3;
   const DIAG = window.STAGE3_DIAGRAMS;
   const R = window.BBDC_ROUTES || { ROUTES: [] };
+  const SEQ = window.BBDC_SEQUENCES || { sequences: [] };
+  const SEQUI = window.BBDC_SEQ_UI;
 
   // Build ordered navigation list for Prev/Next and progress tracking
   const NAV_PAGES = [
     { id: 'overview', kind: 'overview', code: 'MAP', title: 'Stage 3 & 4 Master Map & Audit' },
     ...D.stage31Spots.map((s) => ({ id: s.id, kind: 'spot', code: s.code, title: s.shortTitle, item: s })),
     ...D.courses.map((c) => ({ id: c.id, kind: 'course', code: c.code, title: c.title, item: c })),
+    ...(SEQUI ? SEQ.sequences : []).map((q) => ({ id: q.id, kind: 'seq', code: q.code, title: q.shortTitle, item: q })),
     { id: 'checklist', kind: 'checklist', code: '3.11', title: 'Official TP Checklist & Scorer' },
     { id: 'quiz', kind: 'quiz', code: 'QUIZ', title: 'Stage 3 Mastery Quiz (16 Qs)' },
     ...R.ROUTES.map((rt) => ({ id: 'route-' + rt.id, kind: 'route', code: rt.code, title: rt.shortTitle, item: rt }))
@@ -55,7 +58,7 @@
   }
 
   function renderSidebar() {
-    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'route');
+    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'seq' || p.kind === 'route');
     const doneCount = trackable.filter((p) => state.reviewed[p.id]).length;
     const pct = trackable.length ? Math.round((doneCount / trackable.length) * 100) : 0;
     document.getElementById('prog-text').textContent = `${doneCount} / ${trackable.length} reviewed`;
@@ -106,6 +109,20 @@
         ${pill}${done}
       </button>`;
     });
+
+    // Stage 3.12 Test sequences (14 Dec 2026): ten hard station orders, each step linked to its 3D drill
+    if (SEQ.sequences.length && SEQUI) {
+      html += `<div class="nav-section-hdr"><span>Stage 3.12 · Test Sequences (${SEQ.sequences.length})</span><span class="nav-section-badge">CHAINS</span></div>`;
+      SEQ.sequences.forEach((q) => {
+        const active = state.cur === q.id ? 'active' : '';
+        const done = state.reviewed[q.id] ? '<span class="nav-check">✓</span>' : '';
+        html += `<button class="nav-item ${active}" data-nav="${q.id}">
+          <span class="nav-code">${esc(q.code.replace('SEQ ', 'Q'))}</span>
+          <span class="nav-label">${esc(q.shortTitle)}</span>
+          ${done}
+        </button>`;
+      });
+    }
 
     // Stage 3.11 Checklist & Quiz
     html += `<div class="nav-section-hdr"><span>Stage 3.11 · Evaluation</span></div>`;
@@ -315,6 +332,38 @@
       body.innerHTML = buildCourseHTML(c);
       bindReviewButton(c.id);
       document.querySelectorAll('[data-nav-to]').forEach((el) => el.addEventListener('click', () => openPage(el.getAttribute('data-nav-to'))));
+    } else if (page.kind === 'seq') {
+      const q = page.item;
+      const done = !!state.reviewed[q.id];
+      hdr.innerHTML = `
+        <div>
+          <div class="lesson-kicker">Stage 3.12 · Test Sequences · ${esc(q.code)} <span class="kicker-tag red">${q.tight} tight moves</span> <span class="kicker-tag blue">Handbook p. 128–131 &amp; p. 208</span></div>
+          <h1 class="lesson-title">${esc(q.title)}</h1>
+          <p class="lesson-subtitle">${esc(SEQUI.orderLine(q))}</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn ${done ? 'reviewed' : ''}" id="btn-review">${done ? '✓ Reviewed' : 'Mark Reviewed'}</button>
+        </div>`;
+      updateRoutesViewport(false);
+      const first = SEQUI.firstClip(q);
+      updateViewportVisibility(true, SEQUI.scenById(D, first.scen) || D.stage31Spots[0], false);
+      body.innerHTML = SEQUI.build(q, { D, DIAG, active: first.idx });
+      bindReviewButton(q.id);
+      // Play another step's drill in the same viewport, keeping the camera the user chose
+      const playClip = (id) => {
+        const sc = SEQUI.scenById(D, id);
+        if (!sc || !engine) return;
+        lastStepIdx = -1;
+        engine.setMode('watch');
+        syncModeUI('watch');
+        engine.loadScenario(sc);
+        renderStepPills(sc);
+        const scrub = document.getElementById('vp-scrubber');
+        scrub.max = String(sc.duration);
+        scrub.value = '0';
+        document.getElementById('btn-play').textContent = engine.playing ? '⏸' : '▶';
+      };
+      SEQUI.bind(body, q, { D, play: playClip, open: openPage, active: first.idx });
     } else if (page.kind === 'checklist') {
       hdr.innerHTML = `
         <div>
