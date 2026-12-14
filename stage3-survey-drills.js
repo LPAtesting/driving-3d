@@ -1650,7 +1650,7 @@
    "Kerb check, 10 Dec 2026: the track is about 3.6 m between kerbs. The simulated car gets round with about 0.4 m at every corner if the wheel is at full lock by the time the corner of the kerb is level with your shoulder.",
    "Kerb check, 10 Dec 2026: starting to wind when the corner is at the door handle and reaching full lock about a metre later matches that. A door-handle mark moves with your seat position, so this one cannot be confirmed closer than about half a metre from the survey.",
    "Every-lot check, 10 Dec 2026: there are four crank tracks, two in the north block and two in the south block. The path of this drill was laid on each of them and fits all four with 0.3 to 0.4 m clear. Two are this track turned round, none is a mirror image. So the bends come in the same order and the same marks apply on every crank track entered from the same end.",
-   "Correction: stop before the wheel touches, check, reverse straight until the car is parallel, then turn again slightly later. The 1st reverse is free."
+   "Correction: stop before the wheel touches, check, reverse on the same lock until the car is parallel, straightening while still creeping, then turn again slightly later. The 1st reverse is free."
   ],
   "sightings": [
    {

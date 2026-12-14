@@ -1915,7 +1915,7 @@ window.BBDC_STAGE3 = (function () {
       ],
       corrective: [
         { tag: 'EARLY REV', title: 'Rear-Right Wheel Closing on Right Kerb (p.149)', desc: '1. STOP before rear-right wheel hits kerb. 2. Select D, check ahead, move forward slowly until car is parallel with kerb. 3. Straighten & stop before turning point. 4. Re-select R, check safety & reverse to sighting point.' },
-        { tag: 'TOO LEFT', title: 'Reversed Too Close to Left Kerb in Bay (p.150)', desc: 'Select D, check safety ahead, move forward slowly steering slightly right to re-centre, then reverse straight cleanly into recess!' }
+        { tag: 'TOO LEFT', title: 'Reversed Too Close to Left Kerb in Bay (p.150)', desc: 'Select D, signal right, check safety ahead, creep forward on near full lock right then back to the left so the car shifts right and ends straight, then reverse straight cleanly into recess!' }
       ],
       tpPenalties: [
         { item: '#1c', text: 'Strike kerb', pen: '10 DP' },
@@ -2152,8 +2152,8 @@ window.BBDC_STAGE3 = (function () {
         { tag: 'EXIT', title: 'Delayed Turn — ¾ of Front-Left Door (p.165)', desc: 'Creep straight out until left horizontal kerb passes ~¾ of front-left door → FULL LOCK LEFT. Guards rear-left wheel; watch wide front-right swing!' }
       ],
       corrective: [
-        { tag: 'ACTION A', title: 'Turned Too Early — Rear-Left Closing on Left Kerb (p.166)', desc: 'Straighten wheels & continue reversing ~1.5 m to gain clearance, then check Right Blind Spot & apply FULL LOCK LEFT again. (If it swings too wide toward right kerb → switch to Action B!)' },
-        { tag: 'ACTION B', title: 'Turned Too Late — Rear-Right Closing on Right Kerb (p.166)', desc: '1. STOP. Shift to D, straighten steering & move forward ~1 m. 2. Check rear & engage R. 3. Check Right Blind Spot & reverse with FULL LOCK LEFT! Repeat if needed.' }
+        { tag: 'ACTION A', title: 'Turned Too Early — Rear-Left Closing on Left Kerb (p.166)', desc: 'Caught early: straighten wheels & continue reversing about as far as you turned early (~1 m) to gain clearance, then check Right Blind Spot & apply FULL LOCK LEFT again. (If it swings too wide toward right kerb → switch to Action B!)' },
+        { tag: 'ACTION B', title: 'Turned Too Late — Rear-Right Closing on Right Kerb (p.166)', desc: '1. STOP. Shift to D, straighten steering while moving forward, then ~1 m more (~2 m in all). 2. Check rear & engage R. 3. Check Right Blind Spot & reverse with FULL LOCK LEFT! Repeat if needed.' }
       ],
       tpPenalties: [
         { item: '#6b', text: 'Strike kerb', pen: '10 DP' },
@@ -2651,12 +2651,12 @@ window.BBDC_STAGE3 = (function () {
       q: 'In Vertical Parking (3-minute IF limit), your REAR-RIGHT wheel is closing in on the right kerb of the lot (turned too late). What is Official Corrective Action B?',
       opts: [
         'Keep full lock left and reverse faster',
-        'Stop, shift to D, straighten steering & move forward ~1 m, check rear & shift R, check Right Blind Spot & reverse with full lock left',
+        'Stop, shift to D, straighten steering while moving forward, then ~1 m more (~2 m in all), check rear & shift R, check Right Blind Spot & reverse with full lock left',
         'Open the door while reversing slowly to look at the wheel',
         'Turn full lock right while reversing'
       ],
       a: 1,
-      why: 'Handbook p.166 Corrective Action B: Forward ~1 m straight in D resets the arc cleanly so the rear-right wheel clears! (Never open the door while the car is in motion — 4 DP #11!)'
+      why: 'Handbook p.166 Corrective Action B: Straightening while moving forward, then ~1 m more in D, resets the arc cleanly so the rear-right wheel clears! (Never open the door while the car is in motion — 4 DP #11!)'
     },
     {
       tag: 'Stage 3.08 & 3.09 · Ramp & Emergency Brake',

@@ -2910,8 +2910,10 @@ window.Stage3Engine = (function () {
           // only a kerb running along the car on its left (not a stopper or a kerb in front or behind)
           if (v[0] <= -0.05 || Math.abs(v[1]) > 0.9) return;
           if (Math.abs(f.dx * Math.cos(pose.yaw * DEG) - f.dz * Math.sin(pose.yaw * DEG)) > 0.6) return; // piece runs across the car
-          const gap = Math.max(0, v[0] - st.hw);
-          if (gap < 2.5 && (!best || gap < best)) best = gap;
+          // beside the tyre: square to the car; ahead of or behind the tyre (angled kerb): to the tyre's front or back edge
+          const off = Math.max(0, Math.abs(v[1]) - 0.35);
+          const gap = Math.max(0, (off ? Math.hypot(Math.max(0, v[0]), off) : v[0]) - st.hw);
+          if (gap < 2.5 && (best === null || gap < best)) best = gap;
         });
       }
       return best;

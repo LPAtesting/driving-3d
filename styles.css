@@ -1745,3 +1745,18 @@ html, body {
 .madj-ctl .madj-val { min-width: 64px; font-variant-numeric: tabular-nums; }
 .madj-ctl .mz-lbl:first-child { min-width: 0; }
 .corr-row .corr-fix { font-size: 14.5px; color: var(--ink-muted); margin-top: 2px; line-height: 1.42; }
+
+/* 14 Dec 2026: correction drills (3.05.1 …) listed under their lesson and on the lesson page */
+.nav-item.sub-item { padding: 6px 14px 6px 34px; font-size: 14px; }
+.nav-item.sub-item .nav-code { width: 50px; font-size: 12px; color: #a3132a; }
+.nav-item.sub-item .nav-label { color: var(--ink-muted); }
+.nav-item.sub-item.active .nav-label { color: #10192c; }
+.nav-pill.fix-pill { background: #fdecec; color: #a3132a; border-color: #f0b4b4; text-transform: none; letter-spacing: 0; }
+.drill-list { display: flex; flex-direction: column; gap: 8px; }
+.drill-row { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid #e5dccb; border-radius: 8px; padding: 10px 12px; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.drill-row:hover { background: #fff6e3; border-color: #e7b25a; }
+.drill-code { font-family: var(--font-mono); font-weight: 700; font-size: 13px; color: #a3132a; flex: none; width: 58px; }
+.drill-body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.drill-body span { font-size: 14px; color: var(--ink-muted); line-height: 1.35; }
+.drill-go { flex: none; font-weight: 700; font-size: 13px; color: #8f5200; white-space: nowrap; }
+.btn.drill-btn { flex: none; align-self: center; white-space: nowrap; }

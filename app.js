@@ -55,7 +55,7 @@
   }
 
   function renderSidebar() {
-    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || p.kind === 'course' || p.kind === 'route');
+    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'route');
     const doneCount = trackable.filter((p) => state.reviewed[p.id]).length;
     const pct = trackable.length ? Math.round((doneCount / trackable.length) * 100) : 0;
     document.getElementById('prog-text').textContent = `${doneCount} / ${trackable.length} reviewed`;
@@ -84,13 +84,26 @@
 
     // Stage 3.02 - 3.10 Courses
     html += `<div class="nav-section-hdr"><span>Stage 3.02–3.10 · Manoeuvres</span></div>`;
+    const curPage = getPage(state.cur);
+    const openFamily = curPage.kind === 'course' ? (curPage.item.parent || curPage.item.id) : null;
     D.courses.forEach((c) => {
       const active = state.cur === c.id ? 'active' : '';
       const done = state.reviewed[c.id] ? '<span class="nav-check">✓</span>' : '';
+      if (c.parent) {
+        if (c.parent !== openFamily) return;
+        html += `<button class="nav-item sub-item ${active}" data-nav="${c.id}">
+          <span class="nav-code">${esc(c.code)}</span>
+          <span class="nav-label">${esc(c.title.replace(/^Fix:\s*/, ''))}</span>
+          ${done}
+        </button>`;
+        return;
+      }
+      const nFix = D.courses.filter((x) => x.parent === c.id).length;
+      const pill = nFix ? `<span class="nav-pill fix-pill" title="${nFix} correction drills">${nFix} fixes</span>` : '';
       html += `<button class="nav-item ${active}" data-nav="${c.id}">
         <span class="nav-code">${esc(c.code)}</span>
         <span class="nav-label">${esc(c.title.replace(/ \(.*\)/, ''))}</span>
-        ${done}
+        ${pill}${done}
       </button>`;
     });
 
@@ -278,7 +291,17 @@
     } else if (page.kind === 'course') {
       const c = page.item;
       const done = !!state.reviewed[c.id];
-      hdr.innerHTML = `
+      const par = c.parent ? D.courses.find((x) => x.id === c.parent) : null;
+      hdr.innerHTML = par ? `
+        <div>
+          <div class="lesson-kicker">Correction drill ${esc(c.code)} · ${esc(par.code)} ${esc(par.title.replace(/ \(.*\)/, ''))} <span class="kicker-tag red">MISTAKE → FIX</span> <span class="kicker-tag green">${esc(c.stationLabel)}</span></div>
+          <h1 class="lesson-title">${esc(c.title)}</h1>
+          <p class="lesson-subtitle">${esc(c.subtitle)}</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" data-nav-to="${esc(par.id)}">← Back to ${esc(par.code)}</button>
+          <button class="btn ${done ? 'reviewed' : ''}" id="btn-review">${done ? '✓ Reviewed' : 'Mark Reviewed'}</button>
+        </div>` : `
         <div>
           <div class="lesson-kicker">Stage 3 · Subject ${esc(c.code)} <span class="kicker-tag blue">${esc(c.handbookRef)}</span> <span class="kicker-tag green">${esc(c.stationLabel)}</span></div>
           <h1 class="lesson-title">${esc(c.title)}</h1>
@@ -291,6 +314,7 @@
       updateViewportVisibility(true, c, false);
       body.innerHTML = buildCourseHTML(c);
       bindReviewButton(c.id);
+      document.querySelectorAll('[data-nav-to]').forEach((el) => el.addEventListener('click', () => openPage(el.getAttribute('data-nav-to'))));
     } else if (page.kind === 'checklist') {
       hdr.innerHTML = `
         <div>
@@ -389,7 +413,7 @@
             <div class="card">
               <h3>Quick Jump: Stage 3.02–3.10 Courses</h3>
               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                ${D.courses.map((c) => `<button class="btn sm" data-open-course="${c.id}">${esc(c.code)} ${esc(c.title.split('(')[0].trim())}</button>`).join('')}
+                ${D.courses.filter((c) => !c.parent).map((c) => `<button class="btn sm" data-open-course="${c.id}">${esc(c.code)} ${esc(c.title.split('(')[0].trim())}</button>`).join('')}
               </div>
             </div>
             ${R.ROUTES && R.ROUTES.length ? `
@@ -530,7 +554,8 @@
           ${c.corrective.map((x) => `
             <div class="sighting-row">
               <span class="sighting-badge warn">${esc(x.tag)}</span>
-              <div><strong>${esc(x.title)}</strong><div style="font-size:14.5px;color:var(--ink-muted);margin-top:2px;">${esc(x.desc)}</div></div>
+              <div style="flex:1;"><strong>${esc(x.title)}</strong><div style="font-size:14.5px;color:var(--ink-muted);margin-top:2px;">${esc(x.desc)}</div></div>
+              ${x.drill ? `<button class="btn sm drill-btn" data-nav-to="${esc(x.drill)}">▶ Watch ${esc(x.drill)}</button>` : ''}
             </div>
           `).join('')}
         </div>
@@ -538,6 +563,20 @@
     ` : '';
 
     const stepsHtml = buildCorrectionsHTML(c);
+    const drills = D.courses.filter((x) => x.parent === c.id);
+    const drillsHtml = drills.length ? `
+      <div class="section-block">
+        <div class="section-title"><span>Correction Drills: Watch Each Fix in 3D</span><span>${drills.length} drills · ${esc(drills[0].code)}–${esc(drills[drills.length - 1].code)}</span></div>
+        <div class="card drill-list">
+          ${drills.map((d) => `
+            <button class="drill-row" data-nav-to="${esc(d.id)}">
+              <span class="drill-code">${esc(d.code)}</span>
+              <span class="drill-body"><strong>${esc(d.title.replace(/^Fix:\s*/, ''))}</strong><span>${esc(d.subtitle)}</span></span>
+              <span class="drill-go">▶ Watch</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>` : '';
 
     const penRows = c.tpPenalties.map((p) => `
       <tr>
@@ -557,7 +596,7 @@
       </div>
 
       <div class="section-block">
-        <div class="section-title"><span>Official Handbook Procedure &amp; Key Points</span><span>${esc(c.handbookRef)}</span></div>
+        <div class="section-title"><span>${c.parent ? 'The Mistake, How You Notice It, and the Fix' : 'Official Handbook Procedure &amp; Key Points'}</span><span>${esc(c.handbookRef)}</span></div>
         <div class="kp-grid">${kpHtml}</div>
       </div>
 
@@ -570,6 +609,8 @@
       </div>
 
       ${stepsHtml}
+
+      ${drillsHtml}
 
       ${corrHtml}
 
