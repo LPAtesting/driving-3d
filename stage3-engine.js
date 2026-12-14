@@ -3095,7 +3095,7 @@ window.Stage3Engine = (function () {
       let pose = null;
       if (this.mode === 'watch' && this.activeScenario) {
         if (this.playing) {
-          this.time += dt * this.speedMult;
+          if (!this.voiceHold) this.time += dt * this.speedMult; // voiceHold: the voice-over is still reading this step
           const fr = this.activeScenario.frames || [];
           if (this.stepByStep && this.camMode !== 'overview') {
             if (this.nextPauseStepIdx < fr.length) {

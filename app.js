@@ -905,6 +905,7 @@
 
   function openPage(id) {
     state.cur = id;
+    if (window.Stage3Voice) window.Stage3Voice.stop();
     lastStepIdx = -1;
     persist();
     renderSidebar();
@@ -943,6 +944,7 @@
   }
 
   function updateHUD(t) {
+    if (window.Stage3Voice) window.Stage3Voice.onTelemetry(t, engine);
     // Active Callout Banner (cached to avoid unnecessary DOM writes every frame)
     const isBS = t.focus === 'bs_left' || t.focus === 'bs_right';
     const isWarn = (t.title || '').includes('⚠️') || (t.title || '').includes('DO NOT') || (t.title || '').includes('STOP');
@@ -1548,6 +1550,17 @@
         syncCamUI(cm);
       });
     });
+
+    const vBtn = document.getElementById('btn-voice');
+    if (vBtn) {
+      const V = window.Stage3Voice;
+      if (!V || !V.supported) vBtn.style.display = 'none';
+      else {
+        const sync = () => { vBtn.classList.toggle('active', V.isOn()); vBtn.textContent = V.isOn() ? '🔊 Voice: ON' : '🔇 Voice: OFF'; };
+        sync();
+        vBtn.addEventListener('click', () => { V.setOn(!V.isOn()); sync(); });
+      }
+    }
 
     document.getElementById('btn-mirrors').addEventListener('click', (e) => {
       mirrorsUserPref = !mirrorsUserPref;
