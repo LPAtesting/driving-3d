@@ -5,6 +5,7 @@
   const R = window.BBDC_ROUTES || { ROUTES: [] };
   const SEQ = window.BBDC_SEQUENCES || { sequences: [] };
   const SEQUI = window.BBDC_SEQ_UI;
+  const DRV = window.BBDC_SEQ_DRIVES;
 
   // Build ordered navigation list for Prev/Next and progress tracking
   const NAV_PAGES = [
@@ -12,6 +13,7 @@
     ...D.stage31Spots.map((s) => ({ id: s.id, kind: 'spot', code: s.code, title: s.shortTitle, item: s })),
     ...D.courses.map((c) => ({ id: c.id, kind: 'course', code: c.code, title: c.title, item: c })),
     ...(SEQUI ? SEQ.sequences : []).map((q) => ({ id: q.id, kind: 'seq', code: q.code, title: q.shortTitle, item: q })),
+    ...(DRV ? DRV.drives : []).map((dv) => ({ id: dv.id, kind: 'drive', code: dv.code, title: dv.shortTitle, item: dv })),
     { id: 'checklist', kind: 'checklist', code: '3.11', title: 'Official TP Checklist & Scorer' },
     { id: 'quiz', kind: 'quiz', code: 'QUIZ', title: 'Stage 3 Mastery Quiz (16 Qs)' },
     ...R.ROUTES.map((rt) => ({ id: 'route-' + rt.id, kind: 'route', code: rt.code, title: rt.shortTitle, item: rt }))
@@ -58,7 +60,7 @@
   }
 
   function renderSidebar() {
-    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'seq' || p.kind === 'route');
+    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'seq' || p.kind === 'drive' || p.kind === 'route');
     const doneCount = trackable.filter((p) => state.reviewed[p.id]).length;
     const pct = trackable.length ? Math.round((doneCount / trackable.length) * 100) : 0;
     document.getElementById('prog-text').textContent = `${doneCount} / ${trackable.length} reviewed`;
@@ -119,6 +121,20 @@
         html += `<button class="nav-item ${active}" data-nav="${q.id}">
           <span class="nav-code">${esc(q.code.replace('SEQ ', 'Q'))}</span>
           <span class="nav-label">${esc(q.shortTitle)}</span>
+          ${done}
+        </button>`;
+      });
+    }
+
+    // Stage 3.13 Full sequence drives (15 Dec 2026): each test sequence driven from its start to the gate in one clip
+    if (DRV && DRV.drives.length) {
+      html += `<div class="nav-section-hdr"><span>Stage 3.13 · Full Sequence Drives (${DRV.drives.length})</span><span class="nav-section-badge">DRIVE</span></div>`;
+      DRV.drives.forEach((dv) => {
+        const active = state.cur === dv.id ? 'active' : '';
+        const done = state.reviewed[dv.id] ? '<span class="nav-check">✓</span>' : '';
+        html += `<button class="nav-item ${active}" data-nav="${dv.id}">
+          <span class="nav-code">${esc(dv.code)}</span>
+          <span class="nav-label">${esc(dv.shortTitle)}</span>
           ${done}
         </button>`;
       });
@@ -263,8 +279,23 @@
     });
   }
 
+  // Stage 3.13 drive pages switch Step-by-Step off; this remembers what it was so it can be put back
+  let driveStepPrev = null;
+  function setStepMode(on) {
+    if (!engine) return;
+    if (!!engine.stepByStep !== !!on) engine.setStepByStep(!!on);
+    const b = document.getElementById('btn-step-mode');
+    if (b) { b.classList.toggle('active', !!on); b.textContent = on ? '⏸ Step-by-Step: ON' : '▶ Continuous'; }
+  }
+  function leaveDrivePages() {
+    if (driveStepPrev != null) { setStepMode(driveStepPrev); driveStepPrev = null; }
+    const strip = document.getElementById('step-strip'); if (strip) strip.classList.remove('drv-strip');
+    if (engine && engine.speedMult > 1.5) { engine.setSpeed(1.0); const sb = document.getElementById('btn-speed'); if (sb) sb.textContent = '1×'; }
+  }
+
   function renderPageContent() {
     const page = getPage(state.cur);
+    if (page.kind !== 'drive') leaveDrivePages();
     const body = document.getElementById('page-content');
     const hdr = document.getElementById('page-header');
     const idx = NAV_PAGES.findIndex((p) => p.id === state.cur);
@@ -364,6 +395,33 @@
         document.getElementById('btn-play').textContent = engine.playing ? '⏸' : '▶';
       };
       SEQUI.bind(body, q, { D, play: playClip, open: openPage, active: first.idx });
+    } else if (page.kind === 'drive') {
+      const dv = page.item;
+      const done = !!state.reviewed[dv.id];
+      hdr.innerHTML = `
+        <div>
+          <div class="lesson-kicker">Stage 3.13 · Full Sequence Drives · ${esc(dv.code)} <span class="kicker-tag red">${dv.tight} tight moves</span> <span class="kicker-tag blue">about ${Math.round(dv.approxDur / 60)} min at 1×</span> <span class="kicker-tag green">SEQ ${dv.n} · start to gate</span></div>
+          <h1 class="lesson-title">${esc(dv.title)}</h1>
+          <p class="lesson-subtitle">${esc(DRV.orderLine(dv))}</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn ${done ? 'reviewed' : ''}" id="btn-review">${done ? '✓ Reviewed' : 'Mark Reviewed'}</button>
+        </div>`;
+      updateRoutesViewport(false);
+      // the drive runs without stopping: Step-by-Step goes off here and comes back when you leave the 3.13 pages
+      const wasDrive = !!(engine && engine.activeScenario && engine.activeScenario.isDrive);
+      const camBefore = engine ? engine.camMode : '';
+      if (engine && driveStepPrev == null) driveStepPrev = !!engine.stepByStep;
+      setStepMode(false);
+      updateViewportVisibility(true, dv, false);
+      if (engine) {
+        const cm = (wasDrive && ['chase', 'driver', 'top', 'orbit'].includes(camBefore)) ? camBefore : 'chase';
+        engine.setCameraMode(cm, true);
+        syncCamUI(cm);
+      }
+      body.innerHTML = DRV.build(dv);
+      bindReviewButton(dv.id);
+      DRV.bind(body, dv, { engine: () => engine, open: openPage });
     } else if (page.kind === 'checklist') {
       hdr.innerHTML = `
         <div>
@@ -1149,7 +1207,7 @@
 
     // Watch scrubber & active step pill
     if (t.mode === 'watch' && t.duration > 0) {
-      const timeStr = `${t.time.toFixed(1)}s / ${t.duration.toFixed(1)}s`;
+      const timeStr = (DRV && t.duration > 180) ? `${DRV.mmss(t.time)} / ${DRV.mmss(t.duration)}` : `${t.time.toFixed(1)}s / ${t.duration.toFixed(1)}s`;
       if (hudCache.timeStr !== timeStr) {
         hudCache.timeStr = timeStr;
         document.getElementById('vp-scrubber').value = t.time.toFixed(2);
@@ -1598,7 +1656,9 @@
       engine.seek(parseFloat(e.target.value));
     });
     document.getElementById('btn-speed').addEventListener('click', (e) => {
-      const next = engine.speedMult === 1.0 ? 0.5 : (engine.speedMult === 0.5 ? 1.5 : 1.0);
+      // a full drive (Stage 3.13) is about 10 minutes long, so its pages get 2× and 4× instead of 1.5×
+      const sm = engine.speedMult, isDrv = !!(engine.activeScenario && engine.activeScenario.isDrive);
+      const next = isDrv ? (sm === 1.0 ? 2 : (sm === 2 ? 4 : (sm === 4 ? 0.5 : 1.0))) : (sm === 1.0 ? 0.5 : (sm === 0.5 ? 1.5 : 1.0));
       engine.setSpeed(next);
       e.target.textContent = `${next}×`;
     });

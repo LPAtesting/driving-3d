@@ -21,9 +21,9 @@ window.BBDC_SEQUENCES = {
    "spot": "spot-13"
   },
   "D": {
-   "name": "41 then 45",
-   "room": "at once",
-   "text": "Left after 41 into the corridor, change right immediately, right before 45 into the bay.",
+   "name": "41, then the bay after 45",
+   "room": "about 25 m",
+   "text": "Left after 41 into the corridor's left lane, change right at once, pass sign 45, right into the bay before 46.",
    "spot": "spot-04"
   },
   "E": {
@@ -466,14 +466,14 @@ window.BBDC_SEQUENCES = {
      "gap": 14
     },
     {
-     "title": "Right into the corridor, then right again BEFORE sign 45",
-     "say": "Turn right. Then directional change, right at 45.",
-     "mark": "Stop line · straight-or-right arrow · bay entrance about 10 m down the corridor on the right",
-     "action": "Signal right. Give way to both corridor lanes. Turn into the near (right) lane, keep the signal on, turn right before sign 45.",
-     "desc": "Two right turns about a car length and a half apart.",
+     "title": "Right into the corridor, then right again just after sign 45",
+     "say": "Turn right. Then directional change, the bay after 45.",
+     "mark": "Stop line · straight-or-right arrow · sign 45 on the corner to your right · bay opening about 10 m down the corridor",
+     "action": "Signal right. Give way to both corridor lanes. Turn into the near (right) lane, keep the signal on, pass sign 45 and turn right into the bay.",
+     "desc": "Two right turns about two car lengths apart.",
      "scen": "spot-04",
      "kind": "sq",
-     "clip": "The 3D drill reaches this same right turn from the 41 side."
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier."
     },
     {
      "title": "Directional change 45/46",
@@ -591,8 +591,8 @@ window.BBDC_SEQUENCES = {
   {
    "id": "seq-02",
    "code": "SEQ 2",
-   "title": "41 to 45, then 5 metres to the blind wall",
-   "shortTitle": "41 → 45 → 47",
+   "title": "41 to the bay after 45, then 5 metres to the blind wall",
+   "shortTitle": "41 → bay → 47",
    "order": [
     {
      "type": "Directional change",
@@ -687,7 +687,7 @@ window.BBDC_SEQUENCES = {
     },
     {
      "title": "Left AFTER sign 41 into the corridor's left lane",
-     "say": "Turn left at 41. Then directional change, right at 45.",
+     "say": "Turn left at 41. Then directional change, the bay after 45.",
      "mark": "Cross road westbound, left lane · straight-or-left arrow · sign 41 on your left",
      "action": "Signal left. Turn after sign 41 into the LEFT lane of the one-way corridor.",
      "desc": "Finish in the left lane. The corridor is one-way southbound with two lanes.",
@@ -695,12 +695,13 @@ window.BBDC_SEQUENCES = {
      "kind": "sq"
     },
     {
-     "title": "Change right at once, then right BEFORE sign 45",
-     "mark": "Left lane · bay entrance on the right between 45 and 46",
-     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Turn right before sign 45.",
-     "desc": "The handbook marks a right turn from the left lane with a red cross.",
+     "title": "Change right at once, then right into the bay after sign 45",
+     "mark": "Left lane · on the right: the road before sign 45, sign 45, the bay opening, sign 46",
+     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Pass sign 45, then turn right into the bay before sign 46.",
+     "desc": "The handbook (p. 130) marks a right turn from the left lane with a red cross. \"Right at 45\" on its own means the road BEFORE sign 45, not the bay.",
      "scen": "spot-04",
-     "kind": "sq"
+     "kind": "sq",
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier. The lane change is the same."
     },
     {
      "title": "Directional change 45/46",
@@ -1359,14 +1360,14 @@ window.BBDC_SEQUENCES = {
      "gap": 14
     },
     {
-     "title": "Right into the corridor, then right again BEFORE sign 45",
-     "say": "Turn right. Then directional change, right at 45.",
-     "mark": "Stop line · straight-or-right arrow · bay entrance about 10 m down the corridor on the right",
-     "action": "Signal right. Give way to both corridor lanes. Turn into the near (right) lane, keep the signal on, turn right before sign 45.",
-     "desc": "Two right turns about a car length and a half apart.",
+     "title": "Right into the corridor, then right again just after sign 45",
+     "say": "Turn right. Then directional change, the bay after 45.",
+     "mark": "Stop line · straight-or-right arrow · sign 45 on the corner to your right · bay opening about 10 m down the corridor",
+     "action": "Signal right. Give way to both corridor lanes. Turn into the near (right) lane, keep the signal on, pass sign 45 and turn right into the bay.",
+     "desc": "Two right turns about two car lengths apart.",
      "scen": "spot-04",
      "kind": "sq",
-     "clip": "The 3D drill reaches this same right turn from the 41 side."
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier."
     },
     {
      "title": "Directional change 45/46",
@@ -1795,7 +1796,7 @@ window.BBDC_SEQUENCES = {
     },
     {
      "title": "Left AFTER sign 41 into the corridor's left lane",
-     "say": "Turn left at 41. Then directional change, right at 45.",
+     "say": "Turn left at 41. Then directional change, the bay after 45.",
      "mark": "Cross road westbound, left lane · straight-or-left arrow · sign 41 on your left",
      "action": "Signal left. Turn after sign 41 into the LEFT lane of the one-way corridor.",
      "desc": "Finish in the left lane. The corridor is one-way southbound with two lanes.",
@@ -1803,12 +1804,13 @@ window.BBDC_SEQUENCES = {
      "kind": "sq"
     },
     {
-     "title": "Change right at once, then right BEFORE sign 45",
-     "mark": "Left lane · bay entrance on the right between 45 and 46",
-     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Turn right before sign 45.",
-     "desc": "The handbook marks a right turn from the left lane with a red cross.",
+     "title": "Change right at once, then right into the bay after sign 45",
+     "mark": "Left lane · on the right: the road before sign 45, sign 45, the bay opening, sign 46",
+     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Pass sign 45, then turn right into the bay before sign 46.",
+     "desc": "The handbook (p. 130) marks a right turn from the left lane with a red cross. \"Right at 45\" on its own means the road BEFORE sign 45, not the bay.",
      "scen": "spot-04",
-     "kind": "sq"
+     "kind": "sq",
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier. The lane change is the same."
     },
     {
      "title": "Directional change 45/46",
@@ -3033,7 +3035,7 @@ window.BBDC_SEQUENCES = {
     },
     {
      "title": "Left AFTER sign 41 into the corridor's left lane",
-     "say": "Turn left at 41. Then directional change, right at 45.",
+     "say": "Turn left at 41. Then directional change, the bay after 45.",
      "mark": "Cross road westbound, left lane · straight-or-left arrow · sign 41 on your left",
      "action": "Signal left. Turn after sign 41 into the LEFT lane of the one-way corridor.",
      "desc": "Finish in the left lane. The corridor is one-way southbound with two lanes.",
@@ -3041,12 +3043,13 @@ window.BBDC_SEQUENCES = {
      "kind": "sq"
     },
     {
-     "title": "Change right at once, then right BEFORE sign 45",
-     "mark": "Left lane · bay entrance on the right between 45 and 46",
-     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Turn right before sign 45.",
-     "desc": "The handbook marks a right turn from the left lane with a red cross.",
+     "title": "Change right at once, then right into the bay after sign 45",
+     "mark": "Left lane · on the right: the road before sign 45, sign 45, the bay opening, sign 46",
+     "action": "Signal right as soon as the wheels are straight. Right mirror, right blind spot, move across. Pass sign 45, then turn right into the bay before sign 46.",
+     "desc": "The handbook (p. 130) marks a right turn from the left lane with a red cross. \"Right at 45\" on its own means the road BEFORE sign 45, not the bay.",
      "scen": "spot-04",
-     "kind": "sq"
+     "kind": "sq",
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier. The lane change is the same."
     },
     {
      "title": "Directional change 45/46",
@@ -4209,20 +4212,20 @@ window.BBDC_SEQUENCES = {
     },
     {
      "title": "Leave the 18 lane: left into the corridor's LEFT lane",
-     "say": "Turn left. Then directional change, right at 45.",
+     "say": "Turn left. Then directional change, the bay after 45.",
      "mark": "Stop line at the lane exit · LEFT-ONLY arrow in this lane · two southbound corridor lanes from your right",
      "action": "Signal left. Look right up both lanes. Turn into the LEFT lane and straighten.",
      "desc": "Finish the turn in the left lane first.",
      "kind": "link"
     },
     {
-     "title": "About 18 m: change right, then right BEFORE sign 45",
-     "mark": "Left lane of the corridor · bay entrance on the right between 45 and 46",
-     "action": "Signal right at once. Right mirror, right blind spot, move to the right lane. Turn right before sign 45 into the bay.",
-     "desc": "Turning right from the left lane is drawn with a red cross in the handbook.",
+     "title": "About 20 m: change right, then right into the bay after sign 45",
+     "mark": "Left lane of the corridor · sign 45 on the right, then the bay opening, then sign 46",
+     "action": "Signal right at once. Right mirror, right blind spot, move to the right lane. Pass sign 45, then turn right into the bay before sign 46.",
+     "desc": "Turning right from the left lane is drawn with a red cross in the handbook (p. 130).",
      "scen": "spot-04",
      "kind": "sq",
-     "clip": "The 3D drill reaches this same right turn from the 41 side."
+     "clip": "The 3D drill shows the handbook's 41 → 45 turn, one opening earlier. The lane change is the same."
     },
     {
      "title": "Directional change 45/46",

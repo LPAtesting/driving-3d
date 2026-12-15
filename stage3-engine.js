@@ -1313,7 +1313,22 @@ window.Stage3Engine = (function () {
       const dur = (scenario && scenario.duration) ? scenario.duration : 15.0;
       const sp = (scenario && scenario.signalPhases) || {};
 
-      if (mode === 'spot1_cycle') {
+      if (mode === 'timeline') {
+        // Stage 3.13 full drives: scenario.signalTimeline = [[time, phase], ...] keeps the light in step with the car.
+        // Phases: NS, NSA (amber), EW, EWA, ARR (SB right arrow), ARF (arrow flashing), SBA (SB amber), RED.
+        const tl = scenario.signalTimeline || [];
+        let ph = 'NS';
+        for (let i = 0; i < tl.length && tl[i][0] <= t; i++) ph = tl[i][1];
+        const flashT = Math.floor(this.simElapsed * 4.0) % 2 === 0;
+        if (ph === 'NS') { nbG = true; sbG = true; ewR = true; label = 'NB+SB Green · EW Red'; dot = 'green'; }
+        else if (ph === 'NSA') { nbA = true; sbA = true; ewR = true; label = 'NB+SB Amber'; dot = 'amber'; }
+        else if (ph === 'EW') { nbR = true; sbR = true; ewG = true; label = 'EW Green · NB+SB Red'; dot = 'green'; }
+        else if (ph === 'EWA') { nbR = true; sbR = true; ewA = true; label = 'EW Amber'; dot = 'amber'; }
+        else if (ph === 'ARR') { nbR = true; sbG = true; sbArr = true; ewR = true; label = 'SB Right Arrow SOLID (NB Red)'; dot = 'green'; }
+        else if (ph === 'ARF') { nbR = true; sbG = true; sbArr = flashT; ewR = true; label = 'SB Right Arrow FLASHING'; dot = 'amber'; }
+        else if (ph === 'SBA') { nbR = true; sbA = true; ewR = true; label = 'SB Amber (NB Red)'; dot = 'amber'; }
+        else { nbR = true; sbR = true; ewR = true; label = 'All Red'; dot = 'red'; }
+      } else if (mode === 'spot1_cycle') {
         const greenAt = sp.greenAt != null ? sp.greenAt : dur * 0.54;
         if (t < greenAt - 1.5) {
           nbR = true; sbR = true; ewG = true;
@@ -2841,6 +2856,11 @@ window.Stage3Engine = (function () {
 
     _updateCamera(pose, dt) {
       if (!pose || !this.heroCar) return;
+      // Stage 3.13 full drives cross the whole circuit: Orbit and Top View travel with the car (your angle and zoom stay)
+      if (this.mode === 'watch' && this.activeScenario && this.activeScenario.followCam && (this.camMode === 'orbit' || this.camMode === 'top') && this.controls) {
+        const tg = this.controls.target, fx = pose.x - tg.x, fz = pose.z - tg.z;
+        if (fx || fz) { tg.x += fx; tg.z += fz; this.camera.position.x += fx; this.camera.position.z += fz; this.controls.update(); }
+      }
       if (this.camMode === 'chase') {
         const rad = pose.yaw * DEG;
         const dist = pose.gear === 'R' ? 8.2 : 7.2;
