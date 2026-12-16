@@ -1107,7 +1107,7 @@
  },
  "3.05": {
   "frame": "survey",
-  "subtitle": "Start further right, left mirror then right mirror, three turning points, reverse a little, simple exit.",
+  "subtitle": "Start further right, left mirror then right mirror, three turning points, reverse a little, then move out: forward a little, reverse on full lock left to the yellow stopper, out on full lock right.",
   "coord": {
    "x": 115.25,
    "z": 130.35
@@ -1119,7 +1119,7 @@
   "objectives": [
    "Start parallel and further right than the handbook position, without crossing the centre line",
    "Use the left mirror for the first turning point and the right mirror for the second and third",
-   "Finish parallel, reverse a little towards the stopper, and drive out in one sweep inside 5 minutes"
+   "Finish parallel, reverse a little towards the stopper, then move out in three moves (forward a little, back on full lock left, out on full lock right) inside 5 minutes"
   ],
   "keyPoints": [
    "Position: parallel to the kerb but further right, towards the centre line of the road. The car must stay in its own lane. Here that is about 1.2 m from the left kerb.",
@@ -1128,7 +1128,7 @@
    "2nd point, right mirror: the yellow part of the wheel stopper comes out beside the car body. When the black part just starts to show, straighten the wheel.",
    "3rd point, right mirror: reverse straight until the right rear wheel touches the white line of the lot. Check, then full lock right. Watch the left mirror so the left rear wheel stays off the back kerb.",
    "When the car is parallel, straighten, then reverse a little more. Stop before the wheel stopper. Handbrake, P.",
-   "Moving out: mirrors down again, gear D, signal right, checks. In the mirror the rear wheel is right back at the yellow stopper, so the nose has room. Drive forward on full lock right, then straighten into the lane.",
+   "Moving out, 3 moves: (A) D, signal right, mirrors twice, right blind spot, forward about 1 m and stop before the front kerb. (B) R, mirrors twice, rear windscreen, left blind spot, reverse on full lock LEFT until the right rear wheel is about 20 cm from the YELLOW stopper, wheel straight. (C) D, mirrors twice, right blind spot, forward on full lock right and straighten into the lane.",
    "Kerb check, 10 Dec 2026: the lot is 7.1 m long but only 5.5 m from the front kerb to the stopper, and the S-shaped reverse needs 6.5 to 6.8 m. So the first turn has to start before the lot opening, and earlier the further right you start: about 1 kerb stone before it from the handbook position (0.65 m from the kerb), 1½ stones from 0.95 m, 2 stones from 1.2 m (this drill) and 2½ stones from 1.5 m.",
    "Kerb check, 10 Dec 2026: from this further-right start, turning when the wheel is on the LAST straight kerb stone is too late: the rear wheels reach the stopper before the car is straight.",
    "Kerb check, 10 Dec 2026: starting further right has a cost. During the first lock the front right corner swings about 0.7 m across the centre line (about 0.1 m from the handbook position). Check the right blind spot before you turn.",
@@ -1158,8 +1158,8 @@
    },
    {
     "tag": "OUT",
-    "title": "Rear wheel at the yellow stopper, full lock right",
-    "desc": "Mirrors down, D, signal right, checks. Forward on full lock right, straighten into the lane."
+    "title": "Forward a little, back on full lock left to the yellow stopper, out right",
+    "desc": "D, signal right, checks, forward about 1 m. R, checks, full lock left back until the rear wheel is 20 cm from the yellow stopper. D, checks, full lock right out into the lane."
    }
   ],
   "kinematics": {
@@ -1249,15 +1249,48 @@
     },
     {
      "op": "hold",
-     "dur": 2.8,
+     "dur": 5.0,
      "gear": "D",
      "hb": 0,
      "brake": 1
     },
     {
+     "op": "straight",
+     "dist": 1.0,
+     "v0": 0,
+     "v1": 0,
+     "vPeak": 0.45,
+     "gear": "D",
+     "brake": 0
+    },
+    {
+     "op": "hold",
+     "dur": 4.6,
+     "gear": "R",
+     "brake": 1
+    },
+    {
+     "op": "turn",
+     "dir": "L",
+     "arcDeg": 12,
+     "steerMag": 720,
+     "v0": 0,
+     "v1": 0,
+     "vPeak": 0.4,
+     "gear": "R",
+     "rampIn": 0.14,
+     "rampOut": 0.16
+    },
+    {
+     "op": "hold",
+     "dur": 5.4,
+     "gear": "D",
+     "brake": 1
+    },
+    {
      "op": "turn",
      "dir": "R",
-     "arcDeg": 45,
+     "arcDeg": 38,
      "steerMag": 720,
      "v0": 0,
      "v1": 1.0,
@@ -1266,18 +1299,11 @@
      "rampOut": 0.1
     },
     {
-     "op": "straight",
-     "dist": 0.2,
-     "v0": 1.0,
-     "v1": 1.2,
-     "gear": "D"
-    },
-    {
      "op": "turn",
      "dir": "L",
-     "arcDeg": 45,
+     "arcDeg": 50,
      "steerMag": 620,
-     "v0": 1.2,
+     "v0": 1.0,
      "v1": 1.8,
      "gear": "D",
      "rampIn": 0.12,
@@ -1579,25 +1605,154 @@
    },
    {
     "seg": 9,
-    "frac": 0.12,
+    "frac": 0,
+    "hb": 0,
+    "sig": -1,
+    "focus": "center",
+    "mirrorTilt": "LR",
+    "title": "MOVE OUT A · GEAR D · SIGNAL RIGHT · HANDBRAKE DOWN",
+    "desc": "Footbrake, select D, signal right, release the handbrake. Keep the mirrors tilted down.",
+    "action": "Footbrake · D · signal right · handbrake down"
+   },
+   {
+    "seg": 9,
+    "frac": 0.36,
+    "hb": 0,
+    "sig": -1,
+    "focus": "left",
+    "mirrorTilt": "LR",
+    "title": "MIRROR CHECK 1 OF 2",
+    "desc": "Centre mirror, left mirror, right mirror.",
+    "mirrorNote": "MIRRORS 1st time: centre → left → right"
+   },
+   {
+    "seg": 9,
+    "frac": 0.68,
     "hb": 0,
     "sig": -1,
     "focus": "bs_right",
-    "title": "MOVE OUT: MIRRORS DOWN · D · SIGNAL RIGHT · CHECK (GSM)",
-    "desc": "Same mirror set-up as going in. Select D, signal right, release the handbrake, mirrors and right blind spot.",
     "mirrorTilt": "LR",
-    "mark": "Mirror: rear wheel right back at the YELLOW stopper, so the nose has room",
-    "mirrorNote": "RIGHT MIRROR and RIGHT BLIND SPOT: wait for a gap"
+    "title": "MIRROR CHECK 2 OF 2 · RIGHT BLIND SPOT",
+    "desc": "Mirrors again, then the right blind spot.",
+    "mirrorNote": "MIRRORS 2nd time: centre → left → right, then the blind spot"
    },
    {
     "seg": 10,
+    "frac": 0.05,
+    "hb": 0,
+    "sig": -1,
+    "focus": "left",
+    "mirrorTilt": "LR",
+    "title": "1 · DRIVE FORWARD A LITTLE (ABOUT 1 m) · STOP BEFORE THE FRONT KERB",
+    "desc": "Wheel straight. Creep forward about 1 m to make room behind, then stop with a clear gap to the front kerb.",
+    "mark": "Front kerb about 0.7 m ahead of the bumper",
+    "action": "Creep forward straight · stop",
+    "sight": {
+     "part": "front",
+     "target": [
+      113.75,
+      131.45
+     ],
+     "label": "STOP BEFORE THE FRONT KERB"
+    }
+   },
+   {
+    "seg": 11,
+    "frac": 0,
+    "hb": 0,
+    "sig": -1,
+    "focus": "center",
+    "mirrorTilt": "LR",
+    "title": "MOVE OUT B · GEAR R · KEEP SIGNAL RIGHT",
+    "desc": "Footbrake, select R. The right signal stays on.",
+    "action": "Footbrake · R"
+   },
+   {
+    "seg": 11,
+    "frac": 0.36,
+    "hb": 0,
+    "sig": -1,
+    "focus": "center",
+    "mirrorTilt": "LR",
+    "title": "MIRROR CHECK 1 OF 2 · REAR WINDSCREEN",
+    "desc": "Centre mirror, left mirror, right mirror, then look through the rear windscreen.",
+    "mirrorNote": "MIRRORS 1st time: centre → left → right"
+   },
+   {
+    "seg": 11,
+    "frac": 0.68,
+    "hb": 0,
+    "sig": -1,
+    "focus": "bs_left",
+    "mirrorTilt": "LR",
+    "title": "MIRROR CHECK 2 OF 2 · LEFT BLIND SPOT",
+    "desc": "Mirrors again and the left blind spot: the tail swings towards the back kerb.",
+    "mirrorNote": "MIRRORS 2nd time: centre → left → right, then the LEFT blind spot"
+   },
+   {
+    "seg": 12,
+    "frac": 0.05,
+    "hb": 0,
+    "sig": -1,
+    "focus": "right",
+    "mirrorTilt": "LR",
+    "title": "2 · REVERSE ON FULL LOCK LEFT TO THE YELLOW STOPPER",
+    "desc": "Creep back winding to full lock LEFT. The tail goes left, the nose turns out to the right. Right mirror: the rear wheel closes on the yellow stopper.",
+    "mirrorNote": "RIGHT MIRROR: wheel to the YELLOW block · LEFT MIRROR: tail off the back kerb",
+    "action": "FULL LOCK LEFT while creeping back",
+    "sight": {
+     "part": "wheel_rr",
+     "target": [
+      119.11,
+      130.8
+     ],
+     "label": "WHEEL TO THE YELLOW STOPPER"
+    }
+   },
+   {
+    "seg": 13,
+    "frac": 0,
+    "hb": 0,
+    "sig": -1,
+    "focus": "right",
+    "mirrorTilt": "LR",
+    "title": "STOP ABOUT 20 cm FROM THE YELLOW STOPPER · WHEEL STRAIGHT",
+    "desc": "Stop just before the stopper and return the wheel to straight. The car now points out towards the lane.",
+    "mark": "RIGHT MIRROR: rear wheel about 20 cm from the YELLOW block",
+    "action": "Stop · wheel straight"
+   },
+   {
+    "seg": 13,
+    "frac": 0.3,
+    "hb": 0,
+    "sig": -1,
+    "focus": "left",
+    "mirrorTilt": "LR",
+    "title": "MOVE OUT C · GEAR D · MIRROR CHECK 1 OF 2",
+    "desc": "Footbrake, select D, signal still right. Centre, left, right mirror.",
+    "action": "Footbrake · D",
+    "mirrorNote": "MIRRORS 1st time: centre → left → right"
+   },
+   {
+    "seg": 13,
+    "frac": 0.65,
+    "hb": 0,
+    "sig": -1,
+    "focus": "bs_right",
+    "mirrorTilt": "LR",
+    "title": "MIRROR CHECK 2 OF 2 · RIGHT BLIND SPOT",
+    "desc": "Mirrors again, then the right blind spot. Wait for a gap.",
+    "mirrorNote": "MIRRORS 2nd time: centre → left → right, then the blind spot"
+   },
+   {
+    "seg": 14,
     "frac": 0.03,
     "hb": 0,
     "sig": -1,
     "focus": "left",
-    "title": "FORWARD ON FULL LOCK RIGHT",
-    "desc": "Drive forward winding to full lock right. The nose clears the front kerb in one sweep.",
     "mirrorTilt": "LR",
+    "title": "3 · FORWARD ON FULL LOCK RIGHT",
+    "desc": "Drive forward winding to full lock right. The nose clears the front kerb corner.",
     "mirrorNote": "FRONT LEFT corner passes the front kerb · LEFT MIRROR: rear wheel leaves the lot cleanly",
     "action": "FULL LOCK RIGHT",
     "sight": {
@@ -1610,7 +1765,7 @@
     }
    },
    {
-    "seg": 12,
+    "seg": 15,
     "frac": 0,
     "hb": 0,
     "sig": -1,
@@ -1619,7 +1774,7 @@
     "desc": "Steer left to line up with the lane. Reset the mirrors when you are clear."
    },
    {
-    "seg": 13,
+    "seg": 16,
     "frac": 0.3,
     "hb": 0,
     "sig": 0,
