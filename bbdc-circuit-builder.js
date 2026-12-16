@@ -187,6 +187,49 @@ window.BBDC_CIRCUIT = (function () {
     // Kerb stones that are plain concrete, not painted black and white: dc1 has a bare-earth crossing (x 90.8 to 93.5)
     // with an unpainted concrete kerb top and bottom, where the paved pad between dc1 and dc2 meets it.
     SV.plainKerb = [[90.8, 98.4, 93.5, 99.0], [90.8, 102.5, 93.2, 103.1]];
+    // 16 Dec 2026 (stone-by-stone check against the current satellite view): real kerb stones are about 0.86 to 1.0 m and
+    // are not cut to fit each straight; the pattern runs on and the corner pieces are part stones. Straight runs at the
+    // parallel parking, vertical parking and directional change lots: [ax, az, bx, bz, colour of the first piece from a,
+    // stone joints in metres from a]. Measured with each run's end anchored to the corner kerb in the same picture.
+    SV.stoneRuns = [
+      [120.51, 102.25, 112.8, 102.25, "w", [0.58, 1.5, 2.42, 3.34, 4.26, 5.18, 6.1, 7.02]],
+      [112.3, 99.72, 105.9, 99.72, "w", [0.435, 1.32, 2.205, 3.09, 3.975, 4.86, 5.745]],
+      [104.99, 109.31, 113.3, 109.3, "w", [0.415, 1.3, 2.185, 3.07, 3.955, 4.84, 5.725, 6.61, 7.495]],
+      [120.51, 112.75, 112.8, 112.75, "w", [0.505, 1.44, 2.375, 3.31, 4.245, 5.18, 6.115, 7.05]],
+      [112.3, 110.17, 105.9, 110.17, "w", [0.49, 1.38, 2.27, 3.16, 4.05, 4.94, 5.83]],
+      [104.99, 119.86, 113.3, 119.85, "b", [0.98, 1.905, 2.83, 3.755, 4.68, 5.605, 6.53, 7.455]],
+      [113.8, 122.33, 120.4, 122.33, "b", [0.46, 1.365, 2.27, 3.175, 4.08, 4.985, 5.89]],
+      [120.511, 123.25, 112.8, 123.25, "w", [0.665, 1.56, 2.455, 3.35, 4.245, 5.14, 6.035, 6.93]],
+      [112.3, 120.72, 105.9, 120.72, "w", [0.57, 1.48, 2.39, 3.3, 4.21, 5.12, 6.03]],
+      [105.767, 130.35, 113.3, 130.35, "b", [0.28, 1.21, 2.14, 3.07, 4.0, 4.93, 5.86, 6.79]],
+      [113.8, 132.88, 120.4, 132.88, "b", [0.32, 1.27, 2.22, 3.17, 4.12, 5.07, 6.02]],
+      [39.07, 130.86, 34.83, 130.8, "b", [0.88, 1.875, 2.87, 3.865]],
+      [34.91, 128.06, 38.75, 128.12, "b", [0.26, 1.255, 2.25, 3.245]],
+      [48.98, 119.41, 49.01, 116.1, "b", [0.44, 1.355, 2.27]],
+      [51.53, 116.28, 51.53, 120.15, "b", [0.88, 1.745, 2.61, 3.475]],
+      [52.08, 120.7, 61.184, 120.7, "w", [0.525, 1.46, 2.395, 3.33, 4.265, 5.2, 6.135, 7.07, 8.005, 8.94]],
+      [58.49, 117.77, 58.48, 113.57, "b", [0.98, 1.845, 2.71, 3.575]],
+      [58.16, 113.25, 48.762, 113.269, "w", [0.69, 1.62, 2.55, 3.48, 4.41, 5.34, 6.27, 7.2, 8.13, 9.06]],
+      [48.95, 132.45, 48.98, 129.25, "w", [1.075, 2.07]],
+      [51.55, 129.03, 51.6, 133.32, "b", [0.46, 1.455, 2.45, 3.445]],
+      [52.04, 133.72, 61.02, 133.808, "b", [0.7, 1.625, 2.55, 3.475, 4.4, 5.325, 6.25, 7.175, 8.1]],
+      [87.05, 107.997, 87.05, 110.85, "w", [0.335, 1.28, 2.225]],
+      [86.5, 111.3, 84.0, 111.3, "w", [0.295, 1.2, 2.105]],
+      [83.5, 110.85, 83.5, 106.9, "w", [0.3, 1.26, 2.22, 3.18]],
+      [83.0, 106.33, 79.468, 106.317, "w", [0.875, 1.82, 2.765]],
+      [80.03, 111.9, 80.03, 108.2, "b", [0.42, 1.355, 2.29, 3.225]],
+      [82.5, 108.15, 82.5, 112.05, "b", [0.66, 1.625, 2.59, 3.555]],
+      [96.6, 111.18, 96.6, 106.27, "b", [0.68, 1.63, 2.58, 3.53, 4.48]],
+      [96.7, 102.4, 96.7, 106.5, "w", [0.515, 1.46, 2.405, 3.35]],
+      [77.641, 121.203, 77.55, 126.35, "w", [0.9, 1.82, 2.74, 3.66, 4.58]],
+      [77.55, 126.35, 85.91, 126.3, "w", [0.61, 1.56, 2.51, 3.46, 4.41, 5.36, 6.31, 7.26, 8.21]],
+      [87.61, 121.28, 90.18, 121.28, "b", [0.9, 1.845]],
+      [90.5, 121.72, 90.5, 125.64, "b", [0.9, 1.775, 2.65, 3.525]],
+      [91.48, 123.85, 91.41, 120.19, "w", [0.175, 1.04, 1.905, 2.77]],
+      [90.88, 119.75, 79.659, 119.73, "w", [0.445, 1.32, 2.195, 3.07, 3.945, 4.82, 5.695, 6.57, 7.445, 8.32, 9.195, 10.07, 10.945]],
+      [77.6, 126.0, 77.6, 130.1, "b", [0.66, 1.57, 2.48, 3.39]],
+      [96.6, 106.27, 88.721, 106.298, "b", [0.82, 1.77, 2.72, 3.67, 4.62, 5.57, 6.52, 7.47]]
+    ];
   })(SURVEY);
   let LEGACY = false, MUTE = false;
   const WARP_X = [[12,12.0],[26,25.95],[43,39.65],[50,46.5],[68,63.7],[82,77.5],[100,96.65],[107,103.7],[125,122.6],[139,137.1]];
@@ -1565,19 +1608,85 @@ window.BBDC_CIRCUIT = (function () {
       if (!closed) cuts.push(total);
       const cs = Array.from(new Set(cuts.map((v) => Math.round(v * 1000) / 1000))).sort((a, b) => a - b);
       const stones = []; // [sa, sb] in arc length (sb may exceed total on a closed path)
+      const fixedCol = []; // colour measured for that stone ('w' / 'b'), or null
+      const runsOv = (SURVEY && SURVEY.stoneRuns) || [];
       const nCut = closed ? cs.length : cs.length - 1;
+      const ptAt = (sv) => { const sm = closed ? ((sv % total) + total) % total : Math.min(total, Math.max(0, sv)); let j = 0; while (j < nSeg - 1 && S[j + 1] < sm - 1e-4) j++; const t = sm - S[j]; return [P[j][0] + dir[j][0] * t, P[j][1] + dir[j][1] * t]; };
       for (let k = 0; k < nCut; k++) {
         const sa = cs[k], sb = k + 1 < cs.length ? cs[k + 1] : cs[0] + total;
         const L = sb - sa;
         if (L < 0.02) continue;
+        const pa = ptAt(sa), pb = ptAt(sb - 1e-4);
+        const proj = (x, z) => { // arc length from sa along the path, and distance off it
+          let best = [0, 1e9];
+          for (let j = 0; j < nSeg; j++) {
+            for (const lap of (closed ? [0, total] : [0])) {
+              const s0 = S[j] + lap, s1 = S[j + 1] + lap;
+              if (s1 < sa - 1e-6 || s0 > sb + 1e-6) continue;
+              const a = P[j], ex = dir[j][0], ez = dir[j][1];
+              let t = (x - a[0]) * ex + (z - a[1]) * ez; t = Math.max(Math.max(0, sa - s0), Math.min(Math.min(s1 - s0, sb - s0), t));
+              const d = Math.hypot(a[0] + ex * t - x, a[1] + ez * t - z);
+              if (d < best[1]) best = [s0 + t - sa, d];
+            }
+          }
+          return best;
+        };
+        let ov = null, ta = 0, tb = 0;
+        runsOv.forEach((o) => {
+          const A = proj(o[0], o[1]), Bq = proj(o[2], o[3]), Lo = Math.abs(Bq[0] - A[0]);
+          if (ov || A[1] > 0.15 || Bq[1] > 0.15 || Lo < 1) return;
+          const lo = Math.max(0, Math.min(A[0], Bq[0])), hi = Math.min(L, Math.max(A[0], Bq[0]));
+          if (hi - lo < 0.7 * Lo) return;
+          ov = o; ta = A[0]; tb = Bq[0];
+        });
+        if (ov) {
+          const sgn = tb >= ta ? 1 : -1, Lo = Math.hypot(ov[2] - ov[0], ov[3] - ov[1]), sc = Math.abs(tb - ta) / Lo;
+          const other = (c) => (c === 'w' ? 'b' : 'w');
+          // pieces of the measured run, in interval coordinates
+          let ed = [0].concat(ov[5], [Lo]).map((c) => ta + sgn * c * sc);
+          let col = ed.slice(1).map((_, i) => (i % 2 === 0 ? ov[4] : other(ov[4])));
+          if (sgn < 0) { ed = ed.reverse(); col = col.reverse(); }
+          const lo = Math.max(0, ed[0]), hi = Math.min(L, ed[ed.length - 1]);
+          const pieces = [];
+          if (lo > 0.12) { const n = Math.max(1, Math.round(lo / blk)); for (let j = 0; j < n; j++) pieces.push([lo * j / n, lo * (j + 1) / n, null]); }
+          for (let j = 0; j < ed.length - 1; j++) {
+            const a0 = Math.max(ed[j], lo <= 0.12 ? 0 : lo), b0 = Math.min(ed[j + 1], hi >= L - 0.12 ? L : hi);
+            if (b0 - a0 > 0.02) pieces.push([a0, b0, col[j]]);
+          }
+          if (hi < L - 0.12) { const r = L - hi, n = Math.max(1, Math.round(r / blk)); for (let j = 0; j < n; j++) pieces.push([hi + r * j / n, hi + r * (j + 1) / n, null]); }
+          // stretch the outer pieces to the interval ends and fold slivers into their neighbour
+          pieces[0][0] = 0; pieces[pieces.length - 1][1] = L;
+          for (let j = pieces.length - 1; j >= 0 && pieces.length > 1; j--) {
+            if (pieces[j][1] - pieces[j][0] >= 0.12) continue;
+            if (j > 0) { pieces[j - 1][1] = pieces[j][1]; } else { pieces[1][0] = pieces[0][0]; }
+            pieces.splice(j, 1);
+          }
+          pieces.forEach((q) => { stones.push([sa + q[0], sa + q[1]]); fixedCol.push(q[2]); });
+          continue;
+        }
         const n = Math.max(1, Math.round(L / blk));
-        for (let j = 0; j < n; j++) stones.push([sa + L * j / n, sa + L * (j + 1) / n]);
+        for (let j = 0; j < n; j++) { stones.push([sa + L * j / n, sa + L * (j + 1) / n]); fixedCol.push(null); }
       }
-      if (closed && stones.length % 2 === 1 && stones.length > 1) { // keep black/white alternating all the way round
+      if (closed && !fixedCol.some((c) => c) && stones.length % 2 === 1 && stones.length > 1) { // keep black/white alternating all the way round
         let bi = 0;
         stones.forEach((st, i) => { if (st[1] - st[0] > stones[bi][1] - stones[bi][0]) bi = i; });
         const st = stones[bi], mid = (st[0] + st[1]) / 2;
         stones.splice(bi, 1, [st[0], mid], [mid, st[1]]);
+        fixedCol.splice(bi, 1, null, null);
+      }
+      // colours: measured runs keep theirs; the others alternate on from the stone before them
+      const colOf = new Array(stones.length);
+      const f0 = fixedCol.findIndex((c) => c);
+      if (f0 < 0) stones.forEach((_, k) => { colOf[k] = k % 2 === 0 ? 'w' : 'b'; });
+      else {
+        const start = closed ? f0 : 0;
+        for (let q = 0; q < stones.length; q++) {
+          const k = (start + q) % stones.length;
+          if (fixedCol[k]) colOf[k] = fixedCol[k];
+          else if (q === 0) { // open path starting before the first measured run: count back from it
+            colOf[k] = ((f0 - k) % 2 === 0) ? fixedCol[f0] : (fixedCol[f0] === 'w' ? 'b' : 'w');
+          } else { const pc = colOf[(k - 1 + stones.length) % stones.length]; colOf[k] = pc === 'w' ? 'b' : 'w'; }
+        }
       }
       const section = (s) => { // cross-section at arc length s
         let sm = closed ? ((s % total) + total) % total : Math.min(total, Math.max(0, s));
@@ -1602,7 +1711,7 @@ window.BBDC_CIRCUIT = (function () {
       stones.forEach((st, k) => {
         const mid = section((st[0] + st[1]) / 2);
         const plain = plainBoxes.some((b) => mid.x >= b[0] && mid.x <= b[2] && mid.z >= b[1] && mid.z <= b[3]);
-        const B = plain ? bConcrete : (k % 2 === 0 ? bKerbW : bKerbB);
+        const B = plain ? bConcrete : (colOf[k] === 'w' ? bKerbW : bKerbB);
         const stations = [st[0]];
         for (let lap = 0; lap <= (closed ? 1 : 0); lap++) for (let i = 0; i < (closed ? N : N); i++) {
           const sv = S[i] + lap * total;
@@ -1611,7 +1720,7 @@ window.BBDC_CIRCUIT = (function () {
         stations.push(st[1]);
         stations.sort((a, b) => a - b);
         const kp = stations.map((sv) => { const q = section(sv); return [+q.x.toFixed(3), +q.z.toFixed(3)]; });
-        kStones.push({ path: kPathId, k, c: plain ? 'p' : (k % 2 === 0 ? 'w' : 'b'), a: kp[0], b: kp[kp.length - 1], pts: kp, hw, h, fh: followH ? 1 : 0 });
+        kStones.push({ path: kPathId, k, c: plain ? 'p' : colOf[k], a: kp[0], b: kp[kp.length - 1], pts: kp, hw, h, fh: followH ? 1 : 0 });
         kPath.n++;
         for (let q = 0; q < stations.length - 1; q++) {
           emit(B, section(stations[q]), section(stations[q + 1]), !closed && k === 0 && q === 0, !closed && k === stones.length - 1 && q === stations.length - 2);

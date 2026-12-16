@@ -14,9 +14,10 @@
   if (!s) return;
 
   const KERB_STONES = {
-    part: 'wheel_rl', to: [111.545, 130.35], tol: 0.1, n: 2, label: '2 kerbs to the lot',
+    part: 'wheel_rl', to: [111.6, 130.35], tol: 0.1, n: 2, label: '2 kerbs to the lot',
     corner: [113.42, 130.4], cornerTag: 'LOT',
-    stones: [[113.42, 130.4, null, 'corner'], [112.83, 130.35, '1', 'count'], [111.89, 130.35, '2', 'mark']]
+    // 16 Dec 2026: stones as measured on the satellite view (corner piece 0.74 m, then full 0.93 m stones)
+    stones: [[113.42, 130.4, null, 'corner'], [112.93, 130.35, '1', 'count'], [112.1, 130.35, '2', 'mark']]
   };
   const kc = (ref) => Object.assign({}, KERB_STONES, { ref });
   const LR = 'LR';
