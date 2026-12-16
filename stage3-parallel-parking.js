@@ -21,7 +21,7 @@
   const kc = (ref) => Object.assign({}, KERB_STONES, { ref });
   const LR = 'LR';
 
-  s.subtitle = 'Start 1.2 m from the kerb, three turning points, then the 4-step move-out. Gear, signal and mirrors twice at every stage, with the fix for every mistake.';
+  s.subtitle = 'Drive forward past the lot, stop 1.2 m from the kerb, reverse in on three turning points, then the 4-step move-out. Gear, signal and mirrors twice at every stage, with the fix for every mistake.';
   s.curbGauge = 'L';
 
   s.kinematics = {
@@ -267,6 +267,22 @@
     { tag: 'NOT STRAIGHT', title: 'Kerb gauge front and rear differ', desc: 'Forward a little on the opposite lock, straighten, reverse straight.' },
     { tag: 'OUT', title: 'Nose heading for the front kerb corner', desc: 'Stop, R, reverse a little on left lock to gain angle, then out again on full lock right.' }
   ];
+
+  // 16 Dec 2026: the lesson starts with the approach. You drive forward along the lot, stop slightly ahead of it,
+  // and only then reverse in. s._park keeps the stopped-start version: the correction drills (3.05.1 and on) build on it.
+  // Checked in node: the 12 m approach keeps the left wheels 1.24 m from the kerb all the way.
+  s._park = { kinematics: JSON.parse(JSON.stringify(s.kinematics)), steps: JSON.parse(JSON.stringify(s.steps)) };
+  const APPROACH = 12;
+  s.kinematics.start = Object.assign({}, s.kinematics.start, { x: s.kinematics.start.x + APPROACH });
+  s.kinematics.maneuvers.unshift({ op: 'straight', dist: APPROACH, v0: 0, v1: 0, vPeak: 2.2, gear: 'D', brake: 0 });
+  s.steps.forEach((st) => { st.seg += 1; });
+  s.steps.unshift({ seg: 0, frac: 0.04, hb: 0, sig: 0, focus: 'left',
+    title: 'DRIVE FORWARD PAST THE LOT · 1.2 m FROM THE KERB',
+    desc: 'Drive forward slowly in D along the kerb and past the parking lot. You stop just ahead of the lot first, and only then reverse in on the left.',
+    mark: 'KERB gauge: about 1.2 m as you pass the lot',
+    fix: 'Drifting towards the kerb or the centre line? Ease back to about 1.2 m while still moving forward, before you stop.' });
+  s.sightings.unshift({ tag: 'FORWARD', title: 'Drive forward past the lot', desc: 'In D, about 1.2 m from the kerb. Stop just ahead of the lot.' });
+  s.keyPoints.unshift('Drive forward first: in D, along the kerb and past the lot, about 1.2 m from it. Stop just ahead of the lot, then reverse in.');
 
   delete s.frames; delete s._compiledTrack;
   s.__resync = true;

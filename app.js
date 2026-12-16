@@ -1614,9 +1614,18 @@
       const V = window.Stage3Voice;
       if (!V || !V.supported) vBtn.style.display = 'none';
       else {
-        const sync = () => { vBtn.classList.toggle('active', V.isOn()); vBtn.textContent = V.isOn() ? '🔊 Voice: ON' : '🔇 Voice: OFF'; };
+        const pick = document.getElementById('voice-pick');
+        const fillPick = () => {
+          if (!pick) return;
+          const vs = V.voices(), cur = V.currentVoice();
+          pick.innerHTML = vs.map((v, i) => `<option value="${esc(v.name)}"${v.name === cur ? ' selected' : ''}>${i === 0 ? '★ ' : ''}${esc(v.name.replace(/^Microsoft |^Google /, ''))} (${esc(v.lang)})${V.isGood(v) ? '' : ' · basic'}</option>`).join('');
+          pick.style.display = vs.length > 1 && V.isOn() ? '' : 'none';
+        };
+        const sync = () => { vBtn.classList.toggle('active', V.isOn()); vBtn.textContent = V.isOn() ? '🔊 Voice: ON' : '🔇 Voice: OFF'; fillPick(); };
         sync();
+        V.onVoicesChanged(fillPick);
         vBtn.addEventListener('click', () => { V.setOn(!V.isOn()); sync(); });
+        if (pick) pick.addEventListener('change', () => { V.setVoice(pick.value); V.sample(); });
       }
     }
 

@@ -48,7 +48,9 @@
 
   // ============================== 3.05 PARALLEL PARKING ==============================
   (function parallel() {
-    const p = byId('3.05');
+    // the parent lesson now opens with a forward drive past the lot; the drills start stopped, so they use the park-only copy
+    const p0 = byId('3.05');
+    const p = p0 && p0._park ? Object.assign({}, p0, p0._park) : p0;
     if (!p || !p.kinematics || !p.steps || p.steps.length < 31) return;
     const P = p.kinematics.maneuvers;
     const m = (i, over) => Object.assign(clone(P[i]), over || {});

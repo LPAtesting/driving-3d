@@ -2,23 +2,47 @@
 // Each step's coaching text is read out as the step starts. In continuous play the car waits until the sentence is finished,
 // so no step is cut off; in Step-by-Step mode the step is read while the drill waits for you to go on.
 // Voice ON/OFF and the voice choice are kept in localStorage.
+// 16 Dec 2026: voices ranked by how natural they sound (neural, Premium, Siri, Google first), a voice picker beside
+// the Voice button with a sample, and a slightly calmer default speed.
 (function () {
   const synth = window.speechSynthesis;
   const KEY = 'bbdc_voice_v1';
-  let prefs = { on: true, voice: '', rate: 1 };
+  let prefs = { on: true, voice: '', rate: 0.95 };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (e) {} };
 
   let lastKey = null, token = 0, holdTimer = null, blocked = false, lastT = null, eng = null;
 
+  // Browsers ship very different voices. The good ones are the neural "Natural" / "Online" voices (Edge, Windows),
+  // Apple's Premium / Enhanced and Siri voices (once downloaded in the device settings) and Google's voices (Chrome).
+  // The old robotic voices (Fred, Albert, the novelty voices, eSpeak) are pushed to the bottom of the list.
+  const ROBOT = /\b(fred|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|kathy|ralph|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley|espeak|compact)\b/i;
+  function score(v) {
+    let s = 0;
+    const n = v.name || '';
+    if (/natural|neural/i.test(n)) s += 100;
+    else if (/premium/i.test(n)) s += 95;
+    else if (/enhanced/i.test(n)) s += 90;
+    else if (/siri/i.test(n)) s += 85;
+    else if (/online/i.test(n)) s += 80;
+    else if (/google/i.test(n)) s += 60;
+    else if (/\b(samantha|daniel|karen|serena|moira|tessa|kate|oliver|arthur|martha|catherine|gordon|libby|sonia|ryan|aria|jenny|guy|wayne|luna)\b/i.test(n)) s += 40;
+    if (ROBOT.test(n)) s -= 200;
+    if (/en[-_]SG/i.test(v.lang)) s += 15; else if (/en[-_]GB/i.test(v.lang)) s += 10; else if (/en[-_](AU|IE|NZ)/i.test(v.lang)) s += 6; else if (/en[-_]US/i.test(v.lang)) s += 5;
+    return s;
+  }
+  function ranked() {
+    if (!synth) return [];
+    return (synth.getVoices() || []).filter((v) => /^en/i.test(v.lang)).sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+  }
   function pickVoice() {
     if (!synth) return null;
     const vs = synth.getVoices() || [];
     if (prefs.voice) { const v = vs.find((x) => x.name === prefs.voice); if (v) return v; }
-    const en = vs.filter((v) => /^en/i.test(v.lang));
-    return en.find((v) => /en[-_]SG/i.test(v.lang)) || en.find((v) => /en[-_]GB/i.test(v.lang) && /google|natural|online/i.test(v.name)) ||
-      en.find((v) => /en[-_]GB/i.test(v.lang)) || en.find((v) => /google|natural|online/i.test(v.name)) || en[0] || vs[0] || null;
+    return ranked()[0] || vs[0] || null;
   }
+  // "good" = a natural-sounding voice is available on this device
+  const isGood = (v) => !!v && score(v) >= 60;
 
   // Turn the on-screen coaching text into something that sounds natural when read out
   function clean(s) {
@@ -96,7 +120,7 @@
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-    u.rate = Math.max(0.7, Math.min(1.6, (prefs.rate || 1) * (engine && engine.speedMult > 1 ? Math.min(1.4, engine.speedMult) : 1)));
+    u.rate = Math.max(0.7, Math.min(1.6, (prefs.rate || 0.95) * (engine && engine.speedMult > 1 ? Math.min(1.4, engine.speedMult) : 1)));
     const done = () => { if (my === token) release(); };
     u.onend = done;
     u.onerror = (e) => { if (e && e.error === 'not-allowed') { blocked = true; lastKey = null; } done(); };
@@ -136,7 +160,19 @@
   }
   document.addEventListener('pointerdown', unlock, true);
   document.addEventListener('keydown', unlock, true);
-  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => {});
+  const vcb = [];
+  if (synth && synth.addEventListener) synth.addEventListener('voiceschanged', () => { vcb.forEach((f) => { try { f(); } catch (e) {} }); });
+
+  // Say a short sample in the chosen voice (used by the voice picker)
+  function sample() {
+    if (!synth) return;
+    token++; synth.cancel(); release();
+    const u = new SpeechSynthesisUtterance('Gear R, signal left. Check your mirrors twice, then the blind spot.');
+    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+    u.rate = prefs.rate || 0.95;
+    lastKey = null;
+    synth.speak(u);
+  }
 
   function setOn(on) {
     prefs.on = !!on;
@@ -152,7 +188,12 @@
     stop,
     onTelemetry,
     sentence,
-    voices: () => (synth ? synth.getVoices().filter((v) => /^en/i.test(v.lang)) : []),
+    voices: ranked,
+    score,
+    isGood,
+    sample,
+    onVoicesChanged: (f) => vcb.push(f),
+    chosen: () => prefs.voice || '',
     setVoice: (name) => { prefs.voice = name || ''; save(); lastKey = null; },
     currentVoice: () => { const v = pickVoice(); return v ? v.name : ''; }
   };
