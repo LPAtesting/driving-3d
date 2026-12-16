@@ -167,6 +167,26 @@ window.BBDC_CIRCUIT = (function () {
       }
       isl.pts = pts;
     });
+    // 16 Dec 2026 (satellite cross-check): where a bay-end buffer box meets a directional change island, the real kerb
+    // runs straight on into the island side; there is no rounded corner. dc1 bottom-right, dc2 top-right, dc3 bottom-left,
+    // dc4 top-left become square corners on the buffer's end kerb line.
+    const SQUARE = [
+      ['dc1', [95.5, 101.6, 97, 103], [96.7, 102.8]],
+      ['dc2', [95.5, 106, 97, 107.1], [96.6, 106.27]],
+      ['dc3', [77.3, 125.8, 78.2, 126.5], [77.55, 126.35]],
+      ['dc4', [77.3, 129.6, 79.6, 131.6], [77.55, 129.75]]
+    ];
+    SQUARE.forEach(([id, box, corner]) => {
+      const isl = SV.islands.find((q) => q.id === id);
+      if (!isl) return;
+      const P = isl.pts, inBox = (p) => p[0] >= box[0] && p[0] <= box[2] && p[1] >= box[1] && p[1] <= box[3];
+      const idx = P.map((p, i) => (inBox(p) ? i : -1)).filter((i) => i >= 0);
+      if (!idx.length) return;
+      P.splice(idx[0], idx.length, corner.slice());
+    });
+    // Kerb stones that are plain concrete, not painted black and white: dc1 has a bare-earth crossing (x 90.8 to 93.5)
+    // with an unpainted concrete kerb top and bottom, where the paved pad between dc1 and dc2 meets it.
+    SV.plainKerb = [[90.8, 98.4, 93.5, 99.0], [90.8, 102.5, 93.2, 103.1]];
   })(SURVEY);
   let LEGACY = false, MUTE = false;
   const WARP_X = [[12,12.0],[26,25.95],[43,39.65],[50,46.5],[68,63.7],[82,77.5],[100,96.65],[107,103.7],[125,122.6],[139,137.1]];
@@ -1578,8 +1598,11 @@ window.BBDC_CIRCUIT = (function () {
         if (capA) B.addQuad(aRx, ya, aRz, aLx, ya, aLz, aLx, ya + h, aLz, aRx, ya + h, aRz);
         if (capB) B.addQuad(bLx, yb, bLz, bRx, yb, bRz, bRx, yb + h, bRz, bLx, yb + h, bLz);
       };
+      const plainBoxes = (SURVEY && SURVEY.plainKerb) || [];
       stones.forEach((st, k) => {
-        const B = k % 2 === 0 ? bKerbW : bKerbB;
+        const mid = section((st[0] + st[1]) / 2);
+        const plain = plainBoxes.some((b) => mid.x >= b[0] && mid.x <= b[2] && mid.z >= b[1] && mid.z <= b[3]);
+        const B = plain ? bConcrete : (k % 2 === 0 ? bKerbW : bKerbB);
         const stations = [st[0]];
         for (let lap = 0; lap <= (closed ? 1 : 0); lap++) for (let i = 0; i < (closed ? N : N); i++) {
           const sv = S[i] + lap * total;
@@ -1588,7 +1611,7 @@ window.BBDC_CIRCUIT = (function () {
         stations.push(st[1]);
         stations.sort((a, b) => a - b);
         const kp = stations.map((sv) => { const q = section(sv); return [+q.x.toFixed(3), +q.z.toFixed(3)]; });
-        kStones.push({ path: kPathId, k, c: k % 2 === 0 ? 'w' : 'b', a: kp[0], b: kp[kp.length - 1], pts: kp, hw, h, fh: followH ? 1 : 0 });
+        kStones.push({ path: kPathId, k, c: plain ? 'p' : (k % 2 === 0 ? 'w' : 'b'), a: kp[0], b: kp[kp.length - 1], pts: kp, hw, h, fh: followH ? 1 : 0 });
         kPath.n++;
         for (let q = 0; q < stations.length - 1; q++) {
           emit(B, section(stations[q]), section(stations[q + 1]), !closed && k === 0 && q === 0, !closed && k === stones.length - 1 && q === stations.length - 2);
