@@ -6,6 +6,7 @@
   const SEQ = window.BBDC_SEQUENCES || { sequences: [] };
   const SEQUI = window.BBDC_SEQ_UI;
   const DRV = window.BBDC_SEQ_DRIVES;
+  const LC = window.BBDC_LANE_CHANGES || { clips: [] };
 
   // Build ordered navigation list for Prev/Next and progress tracking
   const NAV_PAGES = [
@@ -14,6 +15,7 @@
     ...D.courses.map((c) => ({ id: c.id, kind: 'course', code: c.code, title: c.title, item: c })),
     ...(SEQUI ? SEQ.sequences : []).map((q) => ({ id: q.id, kind: 'seq', code: q.code, title: q.shortTitle, item: q })),
     ...(DRV ? DRV.drives : []).map((dv) => ({ id: dv.id, kind: 'drive', code: dv.code, title: dv.shortTitle, item: dv })),
+    ...LC.clips.map((lc) => ({ id: lc.id, kind: 'lc', code: lc.code, title: lc.shortTitle, item: lc })),
     { id: 'checklist', kind: 'checklist', code: '3.11', title: 'Official TP Checklist & Scorer' },
     { id: 'quiz', kind: 'quiz', code: 'QUIZ', title: 'Stage 3 Mastery Quiz (16 Qs)' },
     ...R.ROUTES.map((rt) => ({ id: 'route-' + rt.id, kind: 'route', code: rt.code, title: rt.shortTitle, item: rt }))
@@ -60,7 +62,7 @@
   }
 
   function renderSidebar() {
-    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'seq' || p.kind === 'drive' || p.kind === 'route');
+    const trackable = NAV_PAGES.filter((p) => p.kind === 'spot' || (p.kind === 'course' && !p.item.parent) || p.kind === 'seq' || p.kind === 'drive' || p.kind === 'lc' || p.kind === 'route');
     const doneCount = trackable.filter((p) => state.reviewed[p.id]).length;
     const pct = trackable.length ? Math.round((doneCount / trackable.length) * 100) : 0;
     document.getElementById('prog-text').textContent = `${doneCount} / ${trackable.length} reviewed`;
@@ -135,6 +137,20 @@
         html += `<button class="nav-item ${active}" data-nav="${dv.id}">
           <span class="nav-code">${esc(dv.code)}</span>
           <span class="nav-label">${esc(dv.shortTitle)}</span>
+          ${done}
+        </button>`;
+      });
+    }
+
+    // Stage 3.14 Short lane changes (16 Dec 2026): every lane change in the circuit with little room before a turn or stop line
+    if (LC.clips.length) {
+      html += `<div class="nav-section-hdr"><span>Stage 3.14 · Short Lane Changes (${LC.clips.length})</span><span class="nav-section-badge">LANES</span></div>`;
+      LC.clips.forEach((lc) => {
+        const active = state.cur === lc.id ? 'active' : '';
+        const done = state.reviewed[lc.id] ? '<span class="nav-check">✓</span>' : '';
+        html += `<button class="nav-item ${active}" data-nav="${lc.id}">
+          <span class="nav-code">${esc(lc.code)}</span>
+          <span class="nav-label">${esc(lc.shortTitle)}</span>
           ${done}
         </button>`;
       });
@@ -422,6 +438,23 @@
       body.innerHTML = DRV.build(dv);
       bindReviewButton(dv.id);
       DRV.bind(body, dv, { engine: () => engine, open: openPage });
+    } else if (page.kind === 'lc') {
+      const lc = page.item;
+      const done = !!state.reviewed[lc.id];
+      hdr.innerHTML = `
+        <div>
+          <div class="lesson-kicker">Stage 3.14 · Short Lane Changes · ${esc(lc.code)} <span class="kicker-tag red">${esc(lc.badge)}</span> <span class="kicker-tag blue">${esc(lc.handbookRef)}</span> <span class="kicker-tag green">${esc(lc.distance)} to get across</span></div>
+          <h1 class="lesson-title">${esc(lc.title)}</h1>
+          <p class="lesson-subtitle">${esc(lc.location)}</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn ${done ? 'reviewed' : ''}" id="btn-review">${done ? '✓ Reviewed' : 'Mark Reviewed'}</button>
+        </div>`;
+      updateRoutesViewport(false);
+      updateViewportVisibility(true, lc, false);
+      body.innerHTML = buildLaneHTML(lc);
+      bindReviewButton(lc.id);
+      document.querySelectorAll('[data-nav-to]').forEach((el) => el.addEventListener('click', () => openPage(el.getAttribute('data-nav-to'))));
     } else if (page.kind === 'checklist') {
       hdr.innerHTML = `
         <div>
@@ -562,6 +595,69 @@
               </div>
             </div>`).join('')}
         </div>
+      </div>`;
+  }
+
+  // Stage 3.14 short lane change page: briefing, the routine, the clip's steps, faults
+  function buildLaneHTML(lc) {
+    const whyHtml = lc.whyHard.map((t, i) => `
+      <div class="kp-row"><span class="kp-num">${String(i + 1).padStart(2, '0')}</span><span class="kp-text">${esc(t)}</span></div>`).join('');
+    const routine = ['Centre mirror and ease off', 'Signal', 'Side mirror on that side', 'Blind spot (about 1 second)', 'Move across smoothly, no diagonal sweep', 'Straighten in the new lane', 'Blind spot again before the turn']
+      .map((t, i) => `<div class="kp-row"><span class="kp-num">${i + 1}</span><span class="kp-text">${esc(t)}</span></div>`).join('');
+    const frames = lc.frames || [];
+    const stepsHtml = lc.steps.map((st, i) => {
+      const f = frames[i];
+      const markLine = st.mark ? `<div class="cue-line mark"><span class="cue-k">👁️ Mark</span><span>${esc(st.mark)}</span></div>` : '';
+      const mirLine = st.mirrorNote ? `<div class="cue-line mirror"><span class="cue-k">🪞 Mirror</span><span>${esc(st.mirrorNote)}</span></div>` : '';
+      const actLine = st.action ? `<div class="cue-line action"><span class="cue-k">🎯 Do now</span><span>${esc(st.action)}</span></div>` : '';
+      const meta = f ? `<span class="step-meta">(${f[0].toFixed(1)}s · ${String(f[11] || 'none').toUpperCase()})</span>` : '';
+      const warn = f && String(f[11] || '').startsWith('bs_') ? 'warn' : '';
+      return `
+      <div class="sighting-row" style="cursor:pointer;" data-jump-step="${i}">
+        <span class="sighting-badge ${warn}">STEP ${i + 1}</span>
+        <div><strong>${esc(st.title)}</strong> ${meta}${markLine}${mirLine}${actLine}<div class="step-desc">${esc(st.desc)}</div></div>
+      </div>`;
+    }).join('');
+    const penRows = lc.tpPenalties.map((p) => `
+      <tr><td style="font-family:var(--font-mono);font-weight:700;width:72px;">${esc(p.item)}</td><td>${esc(p.text)}</td>
+      <td style="text-align:right;width:130px;"><span class="pen-tag ${p.pen.includes('IF') ? 'if' : 'dp'}">${esc(p.pen)}</span></td></tr>`).join('');
+    const rel = D.stage31Spots.find((s) => s.id === lc.related);
+    const others = LC.clips.map((c) => `<button class="btn ${c.id === lc.id ? 'reviewed' : ''}" data-nav-to="${esc(c.id)}">${esc(c.code)} ${esc(c.shortTitle)}</button>`).join(' ');
+    return `
+      <div class="alert-banner crimson">
+        <div class="alert-icon">🚨</div>
+        <div class="alert-body">
+          <h4>Short lane change · ${esc(lc.distance)} to get across</h4>
+          <p>${esc(lc.summary)}</p>
+          <p><strong>Tester:</strong> "${esc(lc.say)}"</p>
+        </div>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>The routine, every time, however short the gap</span><span>Mirror · signal · mirror · blind spot</span></div>
+        <div class="kp-grid">${routine}</div>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>Why this one catches learners</span></div>
+        <div class="kp-grid">${whyHtml}</div>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>Step-by-Step 3D Clip (Click Any Step to Scrub 3D Scene)</span><span>${lc.steps.length} Steps</span></div>
+        <div class="card">${stepsHtml}</div>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>Diagram</span><span>${rel ? `<button class="btn" data-nav-to="${esc(rel.id)}">Circuit spot ${esc(rel.code)}</button>` : ''}</span></div>
+        <div class="grid-2" style="grid-template-columns: 1.35fr 0.85fr; align-items: start;">
+          <div>${DIAG.renderDiagram(lc.diagram)}</div>
+          <div class="diagram-frame">${DIAG.renderCircuitMapSVG(lc.related)}</div>
+        </div>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>Faults the tester marks here</span><span>Handbook p. 204–207</span></div>
+        <table class="tp-table"><tbody>${penRows}</tbody></table>
+      </div>
+      <div class="section-block">
+        <div class="section-title"><span>All short lane changes</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${others}</div>
       </div>`;
   }
 

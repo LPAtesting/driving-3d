@@ -1,0 +1,187 @@
+// Builds stage3-lane-changes.js: Stage 3.14 short lane change clips, cut from the 3.13 drive road links.
+const L = require('/home/claude/harness/load.js');
+const D = require('/tmp/drv.js');
+const fs = require('fs');
+const S = (title, desc, extra) => Object.assign({ title, desc }, extra || {});
+// each clip: seg = drive segment, a = first maneuver kept, b = last kept, pre = maneuvers put before, post = maneuvers after,
+// over = {driveIdx: patch}, steps = [[driveIdx or 'p0'/'e0', frac, step]]
+const CLIPS = [
+ { id: 'lc-1', code: '3.14.1', short: '3 / 38 · very short', seg: 12, a: 5, b: 9, startAt: 2,
+   pre: [{ op: 'straight', dist: 11.5, v0: 3.5, v1: 2.6, sig: 0, focus: 'center' }],
+   post: [{ op: 'straight', dist: 10, v0: 2.7, v1: 0, brake: 1, sig: 0, focus: 'center' }],
+   spot: 'spot-03', diagram: 'short-lane-change-west', dist: 'about 13 m', badge: 'VERY SHORT',
+   title: 'West road → Station 3 / 38: left lane to right lane in a very short distance',
+   where: 'West road northbound, left lane · right turn past the keep-left island toward 3 and 38',
+   say: 'Turn right to 3 and 38.',
+   summary: 'You are in the left lane of the west road. The right turn to 3 and 38 comes only about 13 m after the lane line allows you across, so the whole routine (mirror, signal, mirror, blind spot, move across, straighten, blind spot again, turn) has to fit into a few car lengths.',
+   why: ['Learners cut across in one diagonal sweep straight into the turn. That is an abrupt lane change (#37) and, without the checks, a lane change without due care (#38, immediate failure).',
+     'Slow down first. At about 10 km/h the short distance is enough for every check.',
+     'Straighten in the right lane for a moment before you turn, and check the right blind spot again.',
+     'Watch southbound cars on the far side before you turn across them.'],
+   steps: [['p0', 0, S('WEST ROAD, LEFT LANE · CENTRE MIRROR', 'The tester says "Turn right to 3 and 38". Ease off to about 10 km/h now, because the right lane is only a few car lengths long before the turn.', { mirrorNote: 'CENTRE MIRROR: anyone close behind?' })],
+     [5, 0, S('SIGNAL RIGHT · RIGHT MIRROR', 'Signal right, then look in the right mirror for a car in the inner lane.', { mirrorNote: 'RIGHT MIRROR: inner lane clear' })],
+     [6, 0, S('RIGHT BLIND SPOT (~1 s)', 'Quick look over your right shoulder. If a car is beside you, hold your lane and let it go first.')],
+     [7, 0.05, S('MOVE ACROSS GENTLY · NOT ONE DIAGONAL SWEEP', 'Small, steady steering: one lane across in about 9 m at crawl speed. Keep the signal on.', { action: 'Steer a little right, then a little left to settle in the lane' })],
+     [8, 0, S('STRAIGHTEN IN THE RIGHT LANE · BLIND SPOT AGAIN', 'Wheels straight for a moment before the turn. The signal stays on for the turn. Check the right blind spot again and look for southbound cars.')],
+     [9, 0.05, S('TURN RIGHT PAST THE KEEP-LEFT ISLAND', 'Start steering when the kerb is at the middle of your right front window. Pass the island on the correct side and finish in your lane without cutting the corner.', { mark: 'Kerb at the MIDDLE of the right front window' })],
+     ['e0', 0.1, S('CANCEL SIGNAL · CENTRE MIRROR', 'Straighten, cancel the signal and check the centre mirror.')]] },
+ { id: 'lc-2', code: '3.14.2', short: '41 → 45 · change at once', seg: 20, a: 7, b: 17, startAt: 7,
+   spot: 'spot-04', diagram: 'right-before-sign-45', dist: 'about 10 m', badge: 'SHARP',
+   title: 'Left after 41, then change right at once and turn right just after 45',
+   where: 'Cross road → corridor beside 41 to 45 · bay after sign 45 leads to directional change 45/46',
+   say: 'Turn left after 41, then turn right after 45.',
+   summary: 'You turn left after sign 41 into the LEFT lane of the corridor. The right turn after sign 45 is so close that the lane change has to start the moment your wheels are straight, and it is a sharp one: about 9 m to get across, then a short straight before the turn.',
+   why: ['Learners cut straight into the right lane during the left turn. That is a lane change at a bend (#31) and the wrong lane after a turn (#51c).',
+     'Finish the left turn in the LEFT lane first. Then mirror, signal right, right mirror and right blind spot, all at once.',
+     'Sharp does not mean abrupt: crawl speed and small steering. If someone is in the right lane, slow down and let them pass.',
+     'Keep the right signal on through the lane change and the turn after 45, and check the right blind spot again before you turn.'],
+   steps: [[7, 0, S('CROSS ROAD · SIGNAL LEFT FOR SIGN 41', 'The tester says "Turn left after 41, then turn right after 45". Centre mirror, left mirror, signal left, slow to crawl.', { mirrorNote: 'LEFT MIRROR: nothing on your left' })],
+     [8, 0, S('LEFT BLIND SPOT · TURN LEFT AFTER SIGN 41', 'Turn into the corridor\'s LEFT lane. Do not aim for the right lane during the turn.')],
+     [9, 0.6, S('FINISH THE TURN IN THE LEFT LANE', 'Straighten first. Changing lane while still turning counts as a lane change at a bend.')],
+     [10, 0, S('AT ONCE: SIGNAL RIGHT · RIGHT MIRROR', 'The bay after sign 45 is very close, so start the moment the wheels are straight: centre mirror, signal right, right mirror.', { mirrorNote: 'RIGHT MIRROR: right lane clear' })],
+     [11, 0, S('RIGHT BLIND SPOT (~1 s)', 'Quick look over the right shoulder before you move.')],
+     [12, 0.05, S('MOVE ACROSS SMOOTHLY · ABOUT 9 m', 'Sharp but not abrupt: small steady steering at crawl speed.', { action: 'If a car is in the right lane, slow down and let it pass' })],
+     [13, 0, S('STRAIGHTEN · KEEP THE RIGHT SIGNAL ON', 'You turn right again just after sign 45, so the signal stays on.')],
+     [14, 0, S('RIGHT BLIND SPOT AGAIN · PASSING SIGN 45', 'One more check over the right shoulder before the turn.')],
+     [15, 0.05, S('TURN RIGHT JUST AFTER SIGN 45', 'Turn into the bay right after the sign, not before it.', { mark: 'Sign 45 level with your right shoulder' })],
+     [16, 0, S('CANCEL SIGNAL · DIRECTIONAL CHANGE 45/46 AHEAD', 'Straighten and cancel the signal.')],
+     [17, 0.5, S('STOP · READY FOR DIRECTIONAL CHANGE 45/46', 'Stop smoothly at the start of the directional change.')]] },
+ { id: 'lc-3', code: '3.14.3', short: '9 m steep · blind wall', seg: 6, a: 0, b: 9, startAt: 0,
+   spot: 'spot-14', diagram: 'east-block-two-exits', dist: 'about 9 m', badge: 'STEEP',
+   title: 'Out of the 17 lane: left, then a steep 9 m change to the right lane before the blind wall',
+   where: 'Lane in front of 17 → corridor → blind-wall stop line before crank 47',
+   say: 'Turn left. Then go straight into the crank.',
+   summary: 'You leave the 17 lane with a left turn into the corridor\'s LEFT lane. The blind-wall stop line is only about 9 m ahead and you need the right lane, so the change is steep: mirror, signal, mirror and blind spot come one after another right after the turn.',
+   why: ['There is no room to build speed. Stay at crawl speed through the turn and the change.',
+     'Do every check even though the distance is tiny. Skipping the blind spot here is a lane change without due care (#38).',
+     'Finish the change before the stop line and stop fully there, then creep to see past the wall.'],
+   steps: [[0, 0, S('LEAVING THE 17 LANE · SIGNAL LEFT · STOP', 'Stop at the line with the left signal on.')],
+     [1, 0.3, S('GIVE WAY · LOOK BOTH WAYS', 'Look right, left and right again for cars in the corridor.')],
+     [2, 0, S('LEFT BLIND SPOT · MOVE OFF', 'Check the left blind spot and move off slowly.')],
+     [3, 0.3, S('TURN LEFT INTO THE LEFT LANE', 'Finish the turn in the LEFT lane.')],
+     [4, 0, S('SIGNAL RIGHT · RIGHT MIRROR · RIGHT BLIND SPOT', 'Only about 9 m to the stop line. Mirror, signal right, right mirror and right blind spot in quick order.', { mirrorNote: 'RIGHT MIRROR: right lane clear', sig: -1 })],
+     [5, 0.05, S('STEEP BUT SMOOTH CHANGE · CRAWL SPEED', 'Move across in one steady movement and straighten before the line.')],
+     [6, 0, S('STOP AT THE BLIND-WALL LINE', 'Full stop behind the line.')],
+     [8, 0, S('CREEP FORWARD · LOOK PAST THE WALL', 'Creep until you can see both ways past the wall.')],
+     [9, 0.5, S('STOP AGAIN UNTIL IT IS CLEAR', 'Go only when no car is coming.')]] },
+ { id: 'lc-4', code: '3.14.4', short: '12 m · after the yellow box', seg: 4, a: 0, b: 12, startAt: 0,
+   post: [{ op: 'straight', dist: 8, v0: 2.7, v1: 0, brake: 1, sig: 0, focus: 'center' }],
+   spot: 'spot-02', diagram: 'pre-post-turn-lane-switch', dist: 'about 12 m', badge: '12 m',
+   title: 'Left at 51, past the yellow box, then left lane to right lane in about 12 m for the right turn at the light',
+   where: 'Bottom stop line at 51 → road past 31/35 and the small yellow box → right turn at the traffic light',
+   say: 'Turn left. Then at the traffic light, turn right.',
+   summary: 'After the left turn at 51 you pass the small yellow box by 31/35. From there only about 12 m are left to get into the right lane for the right turn at the light.',
+   why: ['Do not stop inside the small yellow box. Clear it first, then start the lane change.',
+     'Start the mirror, signal and blind spot checks right after the box. A change straight after the box without checks is #38.',
+     'Be in the right lane and straight before the stop line. Turning right from the left lane is failing to form up (#53).'],
+   steps: [[0, 0, S('STOP LINE AT 51 · SIGNAL LEFT', 'Hold at the line for 2 seconds, signal left.')],
+     [1, 0, S('LEFT BLIND SPOT · TURN LEFT', 'Check left and turn into the left lane.')],
+     [3, 0, S('SMALL YELLOW BOX BY 31/35 · DO NOT STOP IN IT', 'Enter the box only when you can clear it.')],
+     [5, 0, S('CENTRE MIRROR · ONLY ABOUT 12 m LEFT', 'Ease off. The right lane for the turn at the light starts here.', { mirrorNote: 'CENTRE MIRROR' })],
+     [6, 0, S('SIGNAL RIGHT · RIGHT MIRROR', 'Signal right and check the right mirror.', { mirrorNote: 'RIGHT MIRROR: right lane clear' })],
+     [7, 0, S('RIGHT BLIND SPOT (~1 s)', 'Quick look over the right shoulder.')],
+     [8, 0.05, S('MOVE ACROSS · LEFT LANE TO RIGHT LANE', 'Smooth steering over about 10 m.')],
+     [9, 0.2, S('STRAIGHTEN · FORM UP FOR THE RIGHT TURN', 'Wheels straight in the right lane, signal still on.')],
+     [10, 0.3, S('STOP AT THE LIGHT IF IT IS RED', 'Stop behind the line and wait for the green.')],
+     [11, 0, S('RIGHT BLIND SPOT · GO ON GREEN', 'Check the right blind spot before you move.')],
+     [12, 0.3, S('TURN RIGHT AT THE LIGHT', 'Turn into your lane without cutting the corner.')],
+     ['e0', 0.2, S('CANCEL SIGNAL · CENTRE MIRROR', 'Straighten, cancel the signal, check the centre mirror.')]] },
+ { id: 'lc-5', code: '3.14.5', short: '18 lane → 45 · about 20 m', seg: 96, a: 0, b: 10, startAt: 0,
+   spot: 'spot-04', diagram: 'right-before-sign-45', dist: 'about 20 m', badge: '20 m',
+   title: 'Out of the 18 lane: left into the corridor, change right in about 20 m, right after 45',
+   where: 'Lane in front of 18 → corridor left lane → bay after sign 45 → directional change 45/46',
+   say: 'Turn left. Then turn right after 45.',
+   summary: 'Coming out of the 18 lane you turn left into the corridor\'s LEFT lane. You have about 20 m to get into the right lane before the right turn just after sign 45.',
+   why: ['Finish the left turn in the left lane, then do the checks. Cutting into the right lane during the turn is #31 and #51c.',
+     'Keep the right signal on after the lane change, because the turn after 45 comes straight after.',
+     'Turn after sign 45, not before it.'],
+   steps: [[0, 0, S('LEAVING THE 18 LANE · SIGNAL LEFT · STOP', 'Stop at the line with the left signal on.')],
+     [1, 0.3, S('GIVE WAY · LOOK BOTH WAYS', 'Look right, left and right again.')],
+     [2, 0, S('LEFT BLIND SPOT · MOVE OFF', 'Check the left blind spot and move off slowly.')],
+     [3, 0.3, S('TURN LEFT INTO THE LEFT LANE', 'Finish the turn in the LEFT lane.')],
+     [4, 0, S('CENTRE MIRROR · SIGNAL RIGHT · RIGHT MIRROR', 'About 20 m to the turn. Start the checks now.', { mirrorNote: 'RIGHT MIRROR: right lane clear' })],
+     [5, 0, S('RIGHT BLIND SPOT (~1 s)', 'Quick look over the right shoulder.')],
+     [6, 0.05, S('MOVE ACROSS IN ABOUT 9 m', 'Smooth steering, signal still on.')],
+     [7, 0, S('RIGHT BLIND SPOT AGAIN', 'One more check before the turn.')],
+     [8, 0.05, S('TURN RIGHT JUST AFTER SIGN 45', 'Into the bay after the sign.')],
+     [9, 0, S('CANCEL SIGNAL', 'Straighten and cancel the signal.')],
+     [10, 0.5, S('STOP · READY FOR DIRECTIONAL CHANGE 45/46', 'Stop smoothly at the start of the directional change.')]] },
+ { id: 'lc-6', code: '3.14.6', short: '18 lane → blind wall · 25 m', seg: 24, a: 0, b: 14, startAt: 0,
+   over: { 7: { sig: -1 }, 8: { sig: -1 }, 9: { sig: -1 }, 10: { sig: -1 }, 13: { sig: 0 }, 14: { sig: 0 } },
+   spot: 'spot-14', diagram: 'blind-wall-stop-line', dist: 'about 25 m', badge: '25 m',
+   title: 'Out of the 18 lane: left, change right in about 25 m, stop at the blind wall, turn right',
+   where: 'Lane in front of 18 → corridor → blind-wall stop line → right turn at the wall',
+   say: 'Turn left. Then at the end, turn right.',
+   summary: 'You turn left into the corridor\'s LEFT lane and have about 25 m to reach the right lane before the blind-wall stop line, where you stop, creep and turn right.',
+   why: ['Do the lane change early, so you are straight in the right lane before the stop line.',
+     'Keep the right signal on while you stop and creep at the wall, because you are turning right there.',
+     'Stop fully at the line, then creep to see past the wall. Pulling out without seeing is #46 (immediate failure).'],
+   steps: [[0, 0, S('LEAVING THE 18 LANE · SIGNAL LEFT · STOP', 'Stop at the line with the left signal on.')],
+     [2, 0, S('LEFT BLIND SPOT · MOVE OFF', 'Check the left blind spot and move off slowly.')],
+     [3, 0.3, S('TURN LEFT INTO THE LEFT LANE', 'Finish the turn in the LEFT lane.')],
+     [4, 0, S('CENTRE MIRROR · SIGNAL RIGHT · RIGHT MIRROR', 'About 25 m to the blind wall. Start the checks now.', { mirrorNote: 'RIGHT MIRROR: right lane clear' })],
+     [5, 0, S('RIGHT BLIND SPOT (~1 s)', 'Quick look over the right shoulder.')],
+     [6, 0.05, S('MOVE ACROSS OVER ABOUT 11 m', 'Smooth steering, signal still on.')],
+     [7, 0, S('STRAIGHTEN · STOP AT THE BLIND-WALL LINE', 'Full stop behind the line, right signal still on.')],
+     [9, 0, S('CREEP FORWARD · LOOK PAST THE WALL', 'Creep until you can see both ways.')],
+     [11, 0, S('CLEAR · RIGHT BLIND SPOT', 'Check the right blind spot before you go.')],
+     [12, 0.3, S('TURN RIGHT AT THE BLIND WALL', 'Into your lane without cutting the corner.')],
+     [13, 0.2, S('CANCEL SIGNAL · STOP AT THE END', 'Straighten, cancel the signal, stop at the end of the road.')]] },
+ { id: 'lc-7', code: '3.14.7', short: 'North road → light · 25 m', seg: 0, a: 0, b: 9, startAt: 0,
+   spot: 'spot-15', diagram: 'turn-before-short-switch', dist: 'about 25 m', badge: '25 m',
+   title: 'North road → central road: left, then change right in about 25 m for the right turn at the light',
+   where: 'North road westbound → central road left lane → right-turn lane at the traffic light',
+   say: 'Turn left. Then at the traffic light, turn right.',
+   summary: 'You turn left from the north road into the central road\'s LEFT lane. About 25 m later is the stop line for the light, and the right turn needs the right lane.',
+   why: ['Finish the left turn in the left lane. Cutting straight into the right lane is #51c and a lane change at a bend (#31).',
+     'A car may be overtaking on your right. Check the right blind spot and let it pass before you move.',
+     'Be straight in the right lane behind the stop line, signal on, and go on the solid green arrow only.'],
+   steps: [[0, 0, S('NORTH ROAD WESTBOUND · CENTRE MIRROR', 'The tester says "Turn left, then at the traffic light turn right".', { mirrorNote: 'CENTRE MIRROR' })],
+     [1, 0, S('SIGNAL LEFT · LEFT MIRROR', 'Signal left and slow down for the turn.', { mirrorNote: 'LEFT MIRROR' })],
+     [2, 0, S('LEFT BLIND SPOT', 'Quick look over the left shoulder.')],
+     [3, 0.3, S('TURN LEFT INTO THE LEFT LANE', 'Finish the turn in the LEFT lane.')],
+     [4, 0, S('CENTRE MIRROR · SIGNAL RIGHT · RIGHT MIRROR', 'About 25 m to the stop line. Start the checks the moment the wheels are straight.', { mirrorNote: 'RIGHT MIRROR: right lane clear' })],
+     [5, 0, S('RIGHT BLIND SPOT · LET OVERTAKING CARS PASS', 'Quick look over the right shoulder.')],
+     [6, 0.05, S('MOVE ACROSS IN ABOUT 11 m', 'Smooth steering, signal still on.')],
+     [7, 0.2, S('STRAIGHTEN · FORM UP BEHIND THE STOP LINE', 'Wheels straight in the right lane.')],
+     [8, 0.3, S('WAIT FOR THE SOLID GREEN ARROW', 'A blinking arrow or amber light means stay behind the line.')],
+     [9, 0.3, S('GO ON THE GREEN ARROW', 'Move off and turn right.')]] },
+];
+const PEN = [
+  { item: '#38', text: 'Change lane without due care (missing mirror, signal or blind spot)', pen: 'IF' },
+  { item: '#37', text: 'Change lane abruptly (one diagonal sweep)', pen: '4 DP' },
+  { item: '#31', text: 'Change lane at a bend (during the turn)', pen: '6 DP' },
+  { item: '#53', text: 'Fail to form up correctly (turning right from the left lane)', pen: 'IF' },
+  { item: '#55', text: 'Fail to check blind spot', pen: '4 DP (2 free)' }];
+const out = [];
+for (const c of CLIPS) {
+  const g = D.segs[c.seg];
+  if (g.f !== 0) throw new Error('survey frame seg');
+  const st0 = { x: g.s[0], z: g.s[1], yaw: g.s[2], gear: 'D' };
+  let start = st0;
+  if (c.startAt > 0) { const tr = L.compileTrack(st0, g.m.slice(0, c.startAt), 0.02); const s = tr.samples[tr.samples.length - 1]; start = { x: +s.x.toFixed(4), z: +s.z.toFixed(4), yaw: +s.yaw.toFixed(3), gear: 'D' }; }
+  const pre = c.pre || [], post = c.post || [];
+  const from = c.pre ? c.a : c.startAt;
+  const body = g.m.slice(from, c.b + 1).map((m, k) => Object.assign({}, m, (c.over || {})[from + k] || {}));
+  const man = pre.concat(body, post);
+  const segOf = (k) => typeof k === 'string' ? (k[0] === 'p' ? +k.slice(1) : pre.length + body.length + +k.slice(1)) : pre.length + (k - from);
+  const steps = c.steps.map(([k, frac, s]) => { const seg = segOf(k); if (seg < 0 || seg >= man.length) throw new Error(c.id + ' bad step ' + k); return Object.assign({ seg, frac, focus: man[seg].focus || 'center' }, s); });
+  const tr = L.compileTrack(start, man, 0.02);
+  const mid = tr.samples[Math.floor(tr.samples.length / 2)];
+  out.push({ id: c.id, code: c.code, shortTitle: c.short, title: c.title, location: c.where, badge: c.badge, distance: c.dist,
+    say: c.say, related: c.spot, diagram: c.diagram, summary: c.summary, whyHard: c.why, tpPenalties: PEN,
+    handbookRef: 'Handbook p. 130 (short lane change)', priority: true, signalMode: 'auto',
+    coord: { x: +mid.x.toFixed(2), z: +mid.z.toFixed(2) }, camOffset: { x: -14, y: 15, z: 16 }, lookAt: { x: +mid.x.toFixed(2), z: +mid.z.toFixed(2) },
+    duration: +tr.duration.toFixed(2), kinematics: { start, maneuvers: man }, steps });
+  console.log(c.id, 'dur', tr.duration.toFixed(1), 'man', man.length, 'start', JSON.stringify(start));
+}
+const js = `// stage3-lane-changes.js — Stage 3.14 "Short lane changes" (16 Dec 2026).
+// GENERATED by _lc-tools/gen.js. Each clip is cut from the Stage 3.13 drive road links (same lanes, same paths),
+// and shows the full routine for a lane change with little room: centre mirror, signal, side mirror, blind spot,
+// move across, straighten, blind spot again, turn.
+(function () {
+  'use strict';
+  window.BBDC_LANE_CHANGES = ${JSON.stringify({ clips: out })};
+})();
+`;
+fs.writeFileSync('/home/claude/driving-3d/stage3-lane-changes.js', js);
